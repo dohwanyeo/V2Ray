@@ -1,0 +1,32 @@
+---
+import "../styles/theme.css";
+import { BASE_PATH, MAIN_SITE_ORIGIN } from "../data/specContent";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 Specification Not Found</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="icon" type="image/svg+xml" href={`${BASE_PATH}/favicon.svg`} />
+  </head>
+  <body class="min-h-svh flex items-center justify-center bg-background text-foreground p-6 font-sans">
+    <div class="max-w-md rounded-2xl border border-muted bg-surface p-8 text-center">
+      <p class="font-mono text-xs text-accent font-semibold">HTTP 404</p>
+      <h1 class="mt-2 text-xl font-semibold">Specification Endpoint Not Found</h1>
+      <p class="mt-2 text-sm text-muted-foreground">
+        Return to the protocol specification index or visit the official production installer hub.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-medium">
+        <a href={`${BASE_PATH}/`} class="rounded-lg bg-foreground px-3.5 py-2 text-surface">
+          Specification Index
+        </a>
+        <a href={`${MAIN_SITE_ORIGIN}/`} class="rounded-lg border border-muted px-3.5 py-2 text-foreground">
+          v2ray.now Main Site ↗
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

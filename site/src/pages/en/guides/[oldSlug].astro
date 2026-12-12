@@ -1,0 +1,21 @@
+---
+import RedirectStub from "../../../components/RedirectStub.astro";
+import { LEGACY_V120_REDIRECTS, MIGRATED_USER_SLUGS, mainSiteGuideUrl } from "../../../data/specContent";
+
+export function getStaticPaths() {
+  return LEGACY_V120_REDIRECTS.map((r) => {
+    const m = MIGRATED_USER_SLUGS.find((x) => x.slug === r.newSlug);
+    return {
+      params: { oldSlug: r.oldSlug },
+      props: {
+        targetUrl: mainSiteGuideUrl("en", r.newSlug),
+        anchorLabel: m ? m.enAnchor : "Official V2Ray Guide",
+      },
+    };
+  });
+}
+
+const { targetUrl, anchorLabel } = Astro.props;
+---
+
+<RedirectStub lang="en" targetUrl={targetUrl} anchorLabel={anchorLabel} />

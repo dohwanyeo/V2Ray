@@ -1,0 +1,39 @@
+---
+import "../styles/theme.css";
+import { BASE_PATH, type Lang } from "../data/specContent";
+
+interface Props {
+  lang: Lang;
+  targetUrl: string;
+  anchorLabel: string;
+}
+
+const { lang, targetUrl, anchorLabel } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang === "zh" ? "zh-CN" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{anchorLabel}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="icon" type="image/svg+xml" href={`${BASE_PATH}/favicon.svg`} />
+    <link rel="canonical" href={targetUrl} />
+    <meta http-equiv="refresh" content={`0;url=${targetUrl}`} />
+    <script is:inline define:vars={{ targetUrl }}>
+      window.location.replace(targetUrl);
+    </script>
+  </head>
+  <body class="min-h-svh flex items-center justify-center bg-background text-foreground p-6 font-sans">
+    <div class="max-w-md rounded-2xl border border-muted bg-surface p-6 text-center">
+      <p class="font-mono text-xs uppercase text-muted-foreground">Canonical Endpoint Moved</p>
+      <p class="mt-2 text-sm text-muted-foreground">
+        {lang === "zh" ? "该终端教程已统一迁移至官方生产主站：" : "This end-user tutorial is canonically hosted on the official main site:"}
+      </p>
+      <a href={targetUrl} class="mt-4 inline-block text-sm font-semibold text-accent underline underline-offset-4">
+        {anchorLabel} ↗
+      </a>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+---
+import SpecShell from "../../layouts/SpecShell.astro";
+import SpecArticle from "../../components/SpecArticle.astro";
+import {
+  BASE_PATH,
+  MAIN_SITE_ORIGIN,
+  RELEASE_TAG,
+  REPO_URL,
+  SPEC_ORIGIN,
+  getSpecDoc,
+  specHref,
+} from "../../data/specContent";
+
+const doc = getSpecDoc("en", "");
+const zhPath = specHref("zh", "");
+const enPath = specHref("en", "");
+const mdPath = `${BASE_PATH}/en/index.md`;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: doc.h1,
+    description: doc.description,
+    inLanguage: "en-US",
+    dateModified: doc.updatedAt,
+    proficiencyLevel: "Expert",
+    url: `${SPEC_ORIGIN}${enPath}`,
+    isPartOf: {
+      "@type": "SoftwareSourceCode",
+      name: "V2Ray Mode 4 Controller",
+      version: RELEASE_TAG,
+      codeRepository: REPO_URL,
+      targetProduct: {
+        "@type": "SoftwareApplication",
+        name: "V2Ray Mode 4 One-Click Deployment Stack",
+        url: `${MAIN_SITE_ORIGIN}/en/`,
+      },
+    },
+    sameAs: [REPO_URL, `${MAIN_SITE_ORIGIN}/en/`],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "V2Ray Mode 4 Engineering Spec",
+        item: `${SPEC_ORIGIN}${enPath}`,
+      },
+    ],
+  },
+];
+---
+
+<SpecShell
+  lang="en"
+  activeSlug=""
+  title={doc.seoTitle}
+  description={doc.description}
+  keywords={doc.keywords}
+  updatedAt={doc.updatedAt}
+  canonicalPath={enPath}
+  zhPath={zhPath}
+  enPath={enPath}
+  markdownPath={mdPath}
+  jsonLd={jsonLd}
+>
+  <SpecArticle doc={doc} markdownHref={mdPath} />
+</SpecShell>

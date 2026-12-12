@@ -1,0 +1,361 @@
+---
+import { Code } from "astro:components";
+import {
+  BASE_PATH,
+  REPO_URL,
+  getSpecsByLang,
+  mainSiteGuideUrl,
+  renderSpecMarkdown,
+  specHref,
+  type SpecDoc,
+} from "../data/specContent";
+
+interface Props {
+  doc: SpecDoc;
+  markdownHref: string;
+}
+
+const { doc, markdownHref } = Astro.props;
+const lang = doc.lang;
+const allSpecs = getSpecsByLang(lang);
+const idx = allSpecs.findIndex((s) => s.slug === doc.slug);
+const prevDoc = idx > 0 ? allSpecs[idx - 1] : null;
+const nextDoc = idx < allSpecs.length - 1 ? allSpecs[idx + 1] : null;
+const rawMarkdown = renderSpecMarkdown(doc);
+const copyIdleText = lang === "zh" ? "复制规范" : "Copy page";
+const copyDoneText = lang === "zh" ? "已复制" : "Copied";
+---
+
+<div class="flex justify-center gap-14 px-4 py-10 sm:px-8 lg:px-12 lg:py-14">
+  <article id="spec-article" class="w-full max-w-2xl min-w-0">
+    <nav aria-label="Breadcrumb" class="mb-4 text-xs text-muted-foreground">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li>
+          <a href={specHref(lang, "")} class="font-medium text-foreground hover:text-accent">
+            {lang === "zh" ? "V2Ray Mode 4 协议规范" : "V2Ray Mode 4 Spec"}
+          </a>
+        </li>
+        {doc.slug && (
+          <>
+            <li aria-hidden="true">/</li>
+            <li>{doc.navTitle}</li>
+          </>
+        )}
+      </ol>
+    </nav>
+
+    <header class="flex flex-col gap-3 border-b border-muted pb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+          <span class="rounded-md border border-accent/25 bg-accent/10 px-2 py-0.5 font-semibold text-accent">
+            {doc.specId}
+          </span>
+          <span>·</span>
+          <span>{doc.readingTime}</span>
+          <span>·</span>
+          <time datetime={doc.updatedAt}>{doc.updatedAt}</time>
+        </div>
+
+        <div class="relative flex shrink-0 items-center rounded-lg border border-muted bg-surface text-xs font-medium text-foreground" data-copy-page>
+          <button
+            type="button"
+            class="flex h-8 items-center gap-1.5 rounded-l-lg pr-2.5 pl-3 transition-colors duration-200 hover:text-muted-foreground cursor-pointer"
+            data-copy-page-btn
+            data-idle-text={copyIdleText}
+            data-done-text={copyDoneText}
+          >
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="11" height="11" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span data-copy-label>{copyIdleText}</span>
+          </button>
+          <details class="group border-l border-muted" data-copy-menu>
+            <summary
+              class="flex h-8 cursor-pointer list-none items-center rounded-r-lg px-2 text-muted-foreground hover:text-foreground"
+              aria-label="Markdown options"
+            >
+              <svg class="size-3.5 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <div class="absolute top-full right-0 z-20 mt-2 flex w-56 flex-col gap-0.5 rounded-xl border border-muted bg-surface p-1 shadow-lg">
+              <a
+                href={markdownHref}
+                class="flex flex-col rounded-lg px-3 py-2 text-left text-xs text-foreground hover:bg-muted"
+              >
+                <span class="font-medium">{lang === "zh" ? "查看纯文本 Markdown" : "View raw Markdown"}</span>
+                <span class="text-[11px] text-muted-foreground">index.md</span>
+              </a>
+              <a
+                href={`${BASE_PATH}/llms-full.txt`}
+                class="flex flex-col rounded-lg px-3 py-2 text-left text-xs text-foreground hover:bg-muted"
+              >
+                <span class="font-medium">{lang === "zh" ? "完整技术规范语料" : "Full Specification Corpus"}</span>
+                <span class="text-[11px] text-muted-foreground">llms-full.txt</span>
+              </a>
+            </div>
+          </details>
+          <pre id="raw-spec-md" class="hidden">{rawMarkdown}</pre>
+        </div>
+      </div>
+
+      <h1 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-pretty text-foreground leading-snug">
+        {doc.h1}
+      </h1>
+      <p class="text-base leading-relaxed text-pretty text-muted-foreground">
+        {doc.description}
+      </p>
+    </header>
+
+    <div class="mt-10 space-y-12">
+      {doc.sections.map((sec) => (
+        <section id={sec.id} class="scroll-mt-16">
+          <h2 class="text-xl font-semibold tracking-tight text-foreground">
+            {sec.heading}
+          </h2>
+
+          <div class="mt-3.5 space-y-3.5 text-[15px] leading-relaxed text-foreground/90">
+            {sec.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+
+          {sec.bullets && (
+            <ul class="mt-4 space-y-2 rounded-xl border border-muted bg-background/50 p-4 text-sm text-foreground/90">
+              {sec.bullets.map((b) => (
+                <li class="flex items-start gap-2.5 leading-relaxed">
+                  <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {sec.table && (
+            <div class="mt-5 overflow-x-auto rounded-xl border border-muted">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="border-b border-muted bg-background/60 font-mono text-[11px] uppercase text-muted-foreground">
+                  <tr>
+                    {sec.table.headers.map((th) => (
+                      <th class="px-3.5 py-2.5 font-semibold">{th}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-muted">
+                  {sec.table.rows.map((row) => (
+                    <tr class="bg-surface">
+                      {row.map((cell, cIdx) => (
+                        <td class:list={["px-3.5 py-3 leading-snug", cIdx === 0 ? "font-mono text-xs font-semibold text-foreground" : "text-muted-foreground"]}>
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {sec.code && (
+            <div class="mt-5 overflow-hidden rounded-xl border border-muted">
+              <div class="flex items-center justify-between border-b border-muted bg-background/60 px-4 py-2">
+                <span class="font-mono text-xs text-muted-foreground">{sec.code.label}</span>
+                <button
+                  type="button"
+                  data-copy-snippet={sec.code.content}
+                  data-done-text={copyDoneText}
+                  class="rounded-md border border-muted bg-surface px-2 py-0.5 font-mono text-[11px] text-foreground hover:bg-muted cursor-pointer"
+                >
+                  {lang === "zh" ? "复制" : "Copy"}
+                </button>
+              </div>
+              <Code
+                class="overflow-x-auto p-4 text-xs sm:text-[13px] leading-relaxed"
+                code={sec.code.content}
+                lang={sec.code.lang as any}
+                theme="css-variables"
+              />
+            </div>
+          )}
+
+          {sec.callout && (
+            <div
+              class:list={[
+                "mt-5 rounded-xl border p-4 text-sm",
+                sec.callout.tone === "success"
+                  ? "border-success/30 bg-success/8"
+                  : sec.callout.tone === "warn"
+                    ? "border-warning/40 bg-warning/10"
+                    : "border-accent/25 bg-accent/6",
+              ]}
+            >
+              <div class="font-semibold text-foreground">{sec.callout.title}</div>
+              <p class="mt-1 text-muted-foreground leading-relaxed">{sec.callout.body}</p>
+            </div>
+          )}
+
+          {sec.citations && sec.citations.length > 0 && (
+            <div class="mt-5 grid grid-cols-1 gap-3">
+              {sec.citations.map((c) => (
+                <a
+                  href={c.href}
+                  class="group flex flex-col gap-1 rounded-xl border border-muted bg-background/45 p-4 transition-colors duration-200 hover:border-accent/50 hover:bg-background/80"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-semibold text-accent group-hover:underline underline-offset-4">
+                      {c.anchor}
+                    </span>
+                    <span class="shrink-0 font-mono text-[11px] text-muted-foreground">v2ray.now ↗</span>
+                  </div>
+                  <p class="text-xs text-muted-foreground leading-relaxed">{c.context}</p>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
+    </div>
+
+    <footer class="mt-14 space-y-6 border-t border-muted pt-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span>
+          {lang === "zh" ? `最后校订: ${doc.updatedAt}` : `Last verified: ${doc.updatedAt}`}
+        </span>
+        <div class="flex items-center gap-4">
+          <a href={mainSiteGuideUrl(lang)} class="font-medium text-accent hover:underline">
+            {lang === "zh" ? "生产安装与客户端主站 (v2ray.now)" : "Production Installer & Client Hub (v2ray.now)"}
+          </a>
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="hover:text-foreground">
+            dohwanyeo/V2Ray ↗
+          </a>
+        </div>
+      </div>
+
+      {(prevDoc || nextDoc) && (
+        <nav class="flex flex-col gap-3 rounded-2xl bg-background/60 p-1.5 sm:flex-row" aria-label="Specification pagination">
+          {prevDoc && (
+            <a
+              href={specHref(lang, prevDoc.slug)}
+              class="flex min-w-0 flex-1 flex-col gap-0.5 rounded-xl border border-muted bg-surface p-4 shadow-2xs transition-colors duration-200 hover:border-foreground/25"
+            >
+              <span class="font-mono text-[11px] text-muted-foreground">
+                ← {lang === "zh" ? "上一篇规范" : "Previous Spec"} · {prevDoc.specId}
+              </span>
+              <span class="truncate text-sm font-semibold text-foreground">{prevDoc.navTitle}</span>
+            </a>
+          )}
+          {nextDoc && (
+            <a
+              href={specHref(lang, nextDoc.slug)}
+              class="flex min-w-0 flex-1 flex-col items-end gap-0.5 rounded-xl border border-muted bg-surface p-4 text-right shadow-2xs transition-colors duration-200 hover:border-foreground/25"
+            >
+              <span class="font-mono text-[11px] text-muted-foreground">
+                {nextDoc.specId} · {lang === "zh" ? "下一篇规范" : "Next Spec"} →
+              </span>
+              <span class="truncate text-sm font-semibold text-foreground">{nextDoc.navTitle}</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </footer>
+  </article>
+
+  <aside class="hidden w-52 shrink-0 xl:block">
+    <nav class="sticky top-10 flex flex-col gap-3" aria-label="On this page">
+      <p class="text-xs font-semibold uppercase tracking-wider text-foreground">
+        {lang === "zh" ? "本页规范目录" : "On this page"}
+      </p>
+      <ul class="relative flex flex-col border-l border-muted">
+        <span
+          class="absolute top-0 -left-px w-0.5 bg-accent opacity-0 transition-all duration-300 ease-out data-ready:opacity-100"
+          data-toc-marker
+          aria-hidden="true"
+        />
+        {doc.sections.map((sec) => (
+          <li>
+            <a
+              href={`#${sec.id}`}
+              data-toc-link={sec.id}
+              class="block py-1.5 pl-3 text-xs leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground data-active:font-medium data-active:text-foreground"
+            >
+              {sec.heading}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
+</div>
+
+<script is:inline>
+  document.addEventListener("DOMContentLoaded", function () {
+    var pageBtn = document.querySelector("[data-copy-page-btn]");
+    var rawEl = document.getElementById("raw-spec-md");
+    if (pageBtn && rawEl) {
+      pageBtn.addEventListener("click", function () {
+        var label = pageBtn.querySelector("[data-copy-label]");
+        var idle = pageBtn.getAttribute("data-idle-text") || "Copy";
+        var done = pageBtn.getAttribute("data-done-text") || "Copied";
+        navigator.clipboard.writeText(rawEl.textContent || "").then(function () {
+          if (label) label.textContent = done;
+          setTimeout(function () {
+            if (label) label.textContent = idle;
+          }, 1500);
+        });
+      });
+    }
+
+    document.querySelectorAll("[data-copy-snippet]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var txt = btn.getAttribute("data-copy-snippet") || "";
+        var orig = btn.textContent;
+        var done = btn.getAttribute("data-done-text") || "Copied";
+        navigator.clipboard.writeText(txt).then(function () {
+          btn.textContent = done;
+          setTimeout(function () {
+            btn.textContent = orig;
+          }, 1400);
+        });
+      });
+    });
+
+    var links = Array.prototype.slice.call(document.querySelectorAll("[data-toc-link]"));
+    var marker = document.querySelector("[data-toc-marker]");
+    var wrapper = document.getElementById("spec-scroll-panel");
+    var root = wrapper && window.getComputedStyle(wrapper).overflowY === "auto" ? wrapper : null;
+    var targets = links
+      .map(function (l) {
+        return document.getElementById(l.getAttribute("data-toc-link") || "");
+      })
+      .filter(Boolean);
+
+    function setActive(id) {
+      links.forEach(function (l) {
+        var match = l.getAttribute("data-toc-link") === id;
+        l.toggleAttribute("data-active", match);
+        if (match && marker) {
+          marker.style.height = l.offsetHeight + "px";
+          marker.style.transform = "translateY(" + l.offsetTop + "px)";
+          marker.toggleAttribute("data-ready", true);
+        }
+      });
+    }
+
+    if ("IntersectionObserver" in window && targets.length > 0) {
+      var obs = new IntersectionObserver(
+        function (entries) {
+          var vis = entries.filter(function (e) {
+            return e.isIntersecting;
+          });
+          if (vis.length > 0) setActive(vis[0].target.id);
+        },
+        { root: root, rootMargin: "0px 0px -68% 0px" }
+      );
+      targets.forEach(function (t) {
+        obs.observe(t);
+      });
+      setActive(targets[0].id);
+    }
+  });
+</script>

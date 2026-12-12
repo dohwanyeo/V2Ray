@@ -1,0 +1,21 @@
+---
+import RedirectStub from "../../components/RedirectStub.astro";
+import { LEGACY_V120_REDIRECTS, MIGRATED_USER_SLUGS, mainSiteGuideUrl } from "../../data/specContent";
+
+export function getStaticPaths() {
+  return LEGACY_V120_REDIRECTS.map((r) => {
+    const m = MIGRATED_USER_SLUGS.find((x) => x.slug === r.newSlug);
+    return {
+      params: { oldSlug: r.oldSlug },
+      props: {
+        targetUrl: mainSiteGuideUrl("zh", r.newSlug),
+        anchorLabel: m ? m.zhAnchor : "V2Ray 官方配置指南",
+      },
+    };
+  });
+}
+
+const { targetUrl, anchorLabel } = Astro.props;
+---
+
+<RedirectStub lang="zh" targetUrl={targetUrl} anchorLabel={anchorLabel} />

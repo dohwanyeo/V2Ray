@@ -1,0 +1,97 @@
+---
+import SpecShell from "../../layouts/SpecShell.astro";
+import SpecArticle from "../../components/SpecArticle.astro";
+import RedirectStub from "../../components/RedirectStub.astro";
+import {
+  BASE_PATH,
+  MIGRATED_USER_SLUGS,
+  REPO_URL,
+  SPEC_ORIGIN,
+  getSpecsByLang,
+  mainSiteGuideUrl,
+  specHref,
+} from "../../data/specContent";
+
+export function getStaticPaths() {
+  const specs = getSpecsByLang("en")
+    .filter((d) => d.slug !== "")
+    .map((doc) => ({
+      params: { slug: doc.slug },
+      props: { kind: "spec" as const, doc },
+    }));
+
+  const migrated = MIGRATED_USER_SLUGS.map((m) => ({
+    params: { slug: m.slug },
+    props: {
+      kind: "redirect" as const,
+      targetUrl: mainSiteGuideUrl("en", m.slug),
+      anchorLabel: m.enAnchor,
+    },
+  }));
+
+  return [...specs, ...migrated];
+}
+
+const props = Astro.props;
+---
+
+{
+  props.kind === "redirect" ? (
+    <RedirectStub lang="en" targetUrl={props.targetUrl} anchorLabel={props.anchorLabel} />
+  ) : (
+    (() => {
+      const doc = props.doc;
+      const zhPath = specHref("zh", doc.slug);
+      const enPath = specHref("en", doc.slug);
+      const mdPath = `${BASE_PATH}/en/${doc.slug}/index.md`;
+      const jsonLd = [
+        {
+          "@context": "https://schema.org",
+          "@type": "TechArticle",
+          headline: doc.h1,
+          description: doc.description,
+          inLanguage: "en-US",
+          dateModified: doc.updatedAt,
+          proficiencyLevel: "Expert",
+          url: `${SPEC_ORIGIN}${enPath}`,
+          codeRepository: REPO_URL,
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "V2Ray Mode 4 Engineering Spec",
+              item: `${SPEC_ORIGIN}${specHref("en", "")}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: doc.navTitle,
+              item: `${SPEC_ORIGIN}${enPath}`,
+            },
+          ],
+        },
+      ];
+      return (
+        <SpecShell
+          lang="en"
+          activeSlug={doc.slug}
+          title={doc.seoTitle}
+          description={doc.description}
+          keywords={doc.keywords}
+          updatedAt={doc.updatedAt}
+          canonicalPath={enPath}
+          zhPath={zhPath}
+          enPath={enPath}
+          markdownPath={mdPath}
+          jsonLd={jsonLd}
+        >
+          <SpecArticle doc={doc} markdownHref={mdPath} />
+        </SpecShell>
+      );
+    })()
+  )
+}
