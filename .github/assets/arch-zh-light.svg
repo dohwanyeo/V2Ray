@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 342" width="100%" height="100%" role="img" aria-label="Traffic Isolation Architecture">
+  <rect width="1280" height="342" rx="16" fill="#F6F8FB"/>
+  <rect x="1" y="1" width="1278" height="340" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <text x="40" y="30" fill="#1D4ED8" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" letter-spacing="0.6">§01 // TRAFFIC ISOLATION BLUEPRINT</text>
+  <text x="40" y="53" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="18.5" font-weight="800">三层流量硬件级分流：为什么这套架构能连续多年不封 IP？</text>
+  <line x1="40" y1="66" x2="1240" y2="66" stroke="#E2E8F0" stroke-width="1"/>
+  
+  <g transform="translate(40, 80)">
+    <rect x="0" y="0" width="384" height="236" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <path d="M 8 15 L 8 8 L 15 8 M 369 8 L 376 8 L 376 15 M 8 221 L 8 228 L 15 228 M 369 228 L 376 228 L 376 221" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="18" y="18" width="348" height="26" rx="6" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1"/>
+    <text x="30" y="35" fill="#BE123C" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="700">LANE 01 · 全网扫描器与爬虫探测</text>
+
+    <text x="18" y="72" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800">扫纯 IP 或试探路径直接撞墙</text>
+
+    <rect x="18" y="88" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="104" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">外部请求特征</text>
+    <text x="28" y="123" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12.5" font-weight="600">直连 VPS 纯 IP:443 或普通访问路径</text>
+
+    <rect x="18" y="140" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">Nginx 前置门控动作</text>
+    <text x="28" y="175" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">ssl_reject_handshake + 非 WS 返 404</text>
+
+    <rect x="18" y="194" width="348" height="26" rx="6" fill="#FFF1F2"/>
+    <text x="30" y="211" fill="#BE123C" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="700">零域名泄露 · 零证书指纹 · 零 V2Ray 响应头</text>
+  </g>
+  <g transform="translate(448, 80)">
+    <rect x="0" y="0" width="384" height="236" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <path d="M 8 15 L 8 8 L 15 8 M 369 8 L 376 8 L 376 15 M 8 221 L 8 228 L 15 228 M 369 228 L 376 228 L 376 221" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="18" y="18" width="348" height="26" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="30" y="35" fill="#1D4ED8" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="700">LANE 02 · 浏览器访问与人工审查</text>
+
+    <text x="18" y="72" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800">打开域名看到真实海外学术站</text>
+
+    <rect x="18" y="88" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="104" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">外部请求特征</text>
+    <text x="28" y="123" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12.5" font-weight="600">携带正确域名访问 https://你的域名/</text>
+
+    <rect x="18" y="140" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">Nginx 前置门控动作</text>
+    <text x="28" y="175" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">SNI 动态反代海外公开学术文献归档库</text>
+
+    <rect x="18" y="194" width="348" height="26" rx="6" fill="#EFF6FF"/>
+    <text x="30" y="211" fill="#1D4ED8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="700">返回真实学术网页 HTTP 200 · 绝非静态假模板</text>
+  </g>
+  <g transform="translate(856, 80)">
+    <rect x="0" y="0" width="384" height="236" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <path d="M 8 15 L 8 8 L 15 8 M 369 8 L 376 8 L 376 15 M 8 221 L 8 228 L 15 228 M 369 228 L 376 228 L 376 221" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="18" y="18" width="348" height="26" rx="6" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+    <text x="30" y="35" fill="#047857" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="700">LANE 03 · 授权客户端加密隧道</text>
+
+    <text x="18" y="72" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800">四重凭证齐全才放行内环隧道</text>
+
+    <rect x="18" y="88" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="104" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">外部请求特征</text>
+    <text x="28" y="123" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12.5" font-weight="600">真域名 TLS 1.3 + 秘密路径 + WS + UUID</text>
+
+    <rect x="18" y="140" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">Nginx 前置门控动作</text>
+    <text x="28" y="175" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">转发至本机 127.0.0.1 随机内环端口</text>
+
+    <rect x="18" y="194" width="348" height="26" rx="6" fill="#ECFDF5"/>
+    <text x="30" y="211" fill="#047857" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="700">VMess AEAD 零特征传输 + TCP BBR 满速吞吐</text>
+  </g>
+</svg>
