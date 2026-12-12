@@ -1,0 +1,296 @@
+---
+import {
+  BASE_PATH,
+  INSTALL_COMMANDS,
+  REPO_URL,
+  getGuide,
+  getGuidesByLang,
+  guideHref,
+  renderGuideMarkdown,
+  type GuideArticle,
+} from "../data/siteContent";
+
+interface Props {
+  guide: GuideArticle;
+}
+
+const { guide } = Astro.props;
+const lang = guide.lang;
+const allGuides = getGuidesByLang(lang);
+const currentIndex = allGuides.findIndex((g) => g.slug === guide.slug);
+const prevGuide = currentIndex > 0 ? allGuides[currentIndex - 1] : null;
+const nextGuide = currentIndex < allGuides.length - 1 ? allGuides[currentIndex + 1] : null;
+const relatedGuides = guide.relatedSlugs.map((s) => getGuide(lang, s));
+const homeHref = lang === "zh" ? `${BASE_PATH}/` : `${BASE_PATH}/en/`;
+const rawMarkdown = renderGuideMarkdown(guide);
+const copyLabel = lang === "zh" ? "复制代码" : "Copy";
+const copiedLabel = lang === "zh" ? "✓ 已复制" : "✓ Copied";
+---
+
+<div class="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 lg:px-8">
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+    <!-- Left Sticky Chapter Sidebar -->
+    <aside class="lg:col-span-3">
+      <div class="lg:sticky lg:top-24 space-y-6">
+        <nav aria-label="Guides navigation" class="space-y-1.5">
+          <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted px-2.5 pb-1">
+            {lang === "zh" ? "V2Ray 搭建与客户端专题" : "V2Ray Guides & Clients"}
+          </div>
+          {allGuides.map((g) => {
+            const active = g.slug === guide.slug;
+            return (
+              <a
+                href={guideHref(lang, g.slug)}
+                aria-current={active ? "page" : undefined}
+                class:list={[
+                  "block rounded-xl px-3 py-2 text-sm transition-colors",
+                  active
+                    ? "border border-cobalt-line bg-cobalt-soft font-bold text-cobalt"
+                    : "text-ink-secondary hover:bg-surface-alt hover:text-ink font-medium",
+                ]}
+              >
+                <span class="block font-mono text-[10px] opacity-75">{g.code}</span>
+                <span>{g.navLabel}</span>
+              </a>
+            );
+          })}
+        </nav>
+
+        <div class="reg-card p-4">
+          <div class="font-mono text-[11px] font-bold uppercase text-ink-muted">
+            {lang === "zh" ? "服务端一键安装脚本" : "One-Click Server Install"}
+          </div>
+          <code id="sidebar-install-cmd" class="mt-2 block overflow-x-auto rounded-lg bg-[#0d1117] p-2.5 font-mono text-[11px] text-sky-300 whitespace-nowrap">
+            {INSTALL_COMMANDS.main}
+          </code>
+          <button
+            type="button"
+            data-copy-text="sidebar"
+            data-copy-target="sidebar-install-cmd"
+            data-copied-label={copiedLabel}
+            class="mt-2.5 w-full rounded-lg bg-cobalt py-1.5 text-xs font-bold text-white hover:opacity-95 cursor-pointer"
+          >
+            {lang === "zh" ? "一键复制安装命令" : "Copy Install Command"}
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Article Reading Column -->
+    <article class="lg:col-span-6 min-w-0">
+      <!-- Visible Semantic Breadcrumb (1-to-1 with BreadcrumbList JSON-LD) -->
+      <nav aria-label="Breadcrumb" class="mb-4 text-xs text-ink-muted">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          <li>
+            <a href={homeHref} class="font-semibold text-cobalt hover:underline">
+              {lang === "zh" ? "V2Ray 一键安装脚本首页" : "V2Ray Server Setup"}
+            </a>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li class="font-medium text-ink-secondary">{guide.navLabel}</li>
+        </ol>
+      </nav>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
+        <div class="flex items-center gap-2 font-mono text-xs text-ink-muted">
+          <span class="rounded bg-cobalt-soft px-2 py-0.5 font-bold text-cobalt">{guide.code}</span>
+          <span>·</span>
+          <span>{guide.readingTime}</span>
+          <span>·</span>
+          <time datetime={guide.updatedAt}>{guide.updatedAt}</time>
+        </div>
+
+        <button
+          type="button"
+          data-copy-text="page-md"
+          data-copy-target="hidden-page-markdown"
+          data-copied-label={lang === "zh" ? "✓ 已复制 Markdown" : "✓ Markdown Copied"}
+          class="inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3 py-1 text-xs font-bold text-ink-secondary hover:text-ink cursor-pointer"
+        >
+          <span>{lang === "zh" ? "复制本页 Markdown" : "Copy Page Markdown"}</span>
+        </button>
+        <pre id="hidden-page-markdown" class="hidden">{rawMarkdown}</pre>
+      </div>
+
+      <h1 class="mt-6 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl leading-snug">
+        {guide.h1}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-ink-secondary">
+        {guide.description}
+      </p>
+
+      <div class="mt-8 space-y-10">
+        {guide.sections.map((sec, sIdx) => (
+          <section id={sec.id} class="scroll-mt-24">
+            <h2 class="text-xl font-extrabold tracking-tight text-ink">
+              {sec.heading}
+            </h2>
+
+            <div class="mt-3 space-y-3.5 text-[15px] leading-relaxed text-ink-secondary">
+              {sec.paragraphs.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+
+            {sec.bullets && (
+              <ul class="mt-4 space-y-2 rounded-xl border border-hairline bg-surface p-4 text-sm text-ink-secondary">
+                {sec.bullets.map((b) => (
+                  <li class="flex items-start gap-2">
+                    <span class="font-bold text-cobalt">•</span>
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {sec.table && (
+              <div class="mt-4 overflow-hidden rounded-xl border border-hairline bg-surface">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs sm:text-sm">
+                    <thead class="border-b border-hairline bg-surface-alt font-bold text-ink">
+                      <tr>
+                        {sec.table.headers.map((th) => (
+                          <th class="px-3.5 py-2.5">{th}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-hairline text-ink-secondary">
+                      {sec.table.rows.map((row) => (
+                        <tr>
+                          {row.map((cell, cIdx) => (
+                            <td class:list={["px-3.5 py-2.5", cIdx === 0 ? "font-semibold text-ink" : ""]}>
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {sec.code && (
+              <div class="mt-4 overflow-hidden rounded-xl border border-slate-700/80 bg-[#0d1117]">
+                <div class="flex items-center justify-between border-b border-slate-800 bg-[#161b22] px-3.5 py-2">
+                  <span class="font-mono text-xs text-slate-300">{sec.code.label}</span>
+                  <button
+                    type="button"
+                    data-copy-text="codeblock"
+                    data-copy-target={`code-sec-${sIdx}`}
+                    data-copied-label={copiedLabel}
+                    class="rounded bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-sky-300 hover:bg-slate-700 cursor-pointer"
+                  >
+                    {copyLabel}
+                  </button>
+                </div>
+                <pre id={`code-sec-${sIdx}`} class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-100"><code>{sec.code.content}</code></pre>
+              </div>
+            )}
+
+            {sec.callout && (
+              <div
+                class:list={[
+                  "mt-4 rounded-xl border p-4 text-sm",
+                  sec.callout.tone === "warn"
+                    ? "border-amber-line bg-amber-soft text-amber"
+                    : "border-emerald-line bg-emerald-soft text-emerald",
+                ]}
+              >
+                <div class="font-extrabold">{sec.callout.title}</div>
+                <p class="mt-1 opacity-95 leading-relaxed">{sec.callout.body}</p>
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+
+      {guide.faqs.length > 0 && (
+        <section id="guide-faq" class="mt-12 border-t border-hairline pt-8 scroll-mt-24">
+          <h2 class="text-xl font-extrabold text-ink">
+            {lang === "zh" ? "常见问题解答" : "Frequently Asked Questions"}
+          </h2>
+          <div class="mt-4 space-y-3">
+            {guide.faqs.map((f) => (
+              <div class="reg-card p-4">
+                <h3 class="text-sm font-bold text-ink">{f.q}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- Related Cluster Guides Mesh (Descriptive Keyword Anchor Text) -->
+      <section class="mt-12 border-t border-hairline pt-8">
+        <h2 class="text-lg font-extrabold text-ink">
+          {lang === "zh" ? "相关 V2Ray 客户端与配置延伸阅读" : "Related V2Ray Setup & Client Guides"}
+        </h2>
+        <div class="mt-4 grid grid-cols-1 gap-3">
+          {relatedGuides.map((rg) => (
+            <a href={guideHref(lang, rg.slug)} class="reg-card block p-4 hover:border-cobalt-line">
+              <div class="text-sm font-bold text-cobalt">{rg.anchorText} →</div>
+              <p class="mt-1 text-xs text-ink-secondary">{rg.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <!-- Previous / Next Pagination -->
+      <nav aria-label="Pagination" class="mt-10 grid grid-cols-1 gap-4 border-t border-hairline pt-8 sm:grid-cols-2">
+        {prevGuide ? (
+          <a href={guideHref(lang, prevGuide.slug)} class="reg-card p-4 hover:border-cobalt-line">
+            <div class="font-mono text-[11px] text-ink-muted">← {lang === "zh" ? "上一篇" : "Previous"}</div>
+            <div class="mt-1 text-xs font-bold text-cobalt">{prevGuide.anchorText}</div>
+          </a>
+        ) : <div />}
+
+        {nextGuide && (
+          <a href={guideHref(lang, nextGuide.slug)} class="reg-card p-4 text-right hover:border-cobalt-line">
+            <div class="font-mono text-[11px] text-ink-muted">{lang === "zh" ? "下一篇" : "Next"} →</div>
+            <div class="mt-1 text-xs font-bold text-cobalt">{nextGuide.anchorText}</div>
+          </a>
+        )}
+      </nav>
+    </article>
+
+    <!-- Right Sticky On-This-Page Rail -->
+    <aside class="hidden lg:block lg:col-span-3">
+      <div class="sticky top-24 space-y-6">
+        <div class="border-l border-hairline pl-4">
+          <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+            {lang === "zh" ? "本页小节导航" : "On This Page"}
+          </div>
+          <ul class="mt-3 space-y-2.5 text-xs">
+            {guide.sections.map((sec) => (
+              <li>
+                <a href={`#${sec.id}`} class="text-ink-secondary hover:text-cobalt transition-colors block leading-snug">
+                  {sec.heading}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="reg-card p-4 text-xs">
+          <div class="font-bold text-ink">
+            {lang === "zh" ? "查看开源仓库源码" : "Inspect Open-Source Code"}
+          </div>
+          <p class="mt-1.5 text-ink-muted leading-relaxed">
+            {lang === "zh"
+              ? "安装脚本、自动域名向导与 11 项自愈源码均在 GitHub 公开可审。"
+              : "All installer scripts, DNS wizards, and 11-gate checks are auditable on GitHub."}
+          </p>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-3 inline-block font-bold text-cobalt hover:underline"
+          >
+            dohwanyeo/V2Ray ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
