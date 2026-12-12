@@ -1,0 +1,585 @@
+---
+import {
+  BASE_PATH,
+  DOCTOR_GATES,
+  HOME_DATA,
+  MORSE_URL,
+  NAMESILO_COUPON,
+  NAMESILO_URL,
+  RELEASE_TAG,
+  REPO_URL,
+  getGuidesByLang,
+  type Lang,
+} from "../data/siteContent";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const h = HOME_DATA[lang];
+const guides = getGuidesByLang(lang);
+const copyText = lang === "zh" ? "一键复制" : "Copy";
+const copiedText = lang === "zh" ? "✓ 已复制" : "✓ Copied";
+---
+
+<!-- Hero Section -->
+<section class="swiss-grid-bg border-b border-hairline">
+  <div class="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
+    <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+      <!-- Left Editorial Column -->
+      <div class="lg:col-span-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-cobalt-line bg-cobalt-soft px-3.5 py-1 text-xs font-bold tracking-wide text-cobalt">
+          <span class="h-2 w-2 rounded-full bg-emerald"></span>
+          <span class="font-mono">{h.kicker}</span>
+        </div>
+
+        <h1 class="mt-6 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl leading-[1.12]">
+          {h.h1Main}
+          <span class="mt-2 block text-xl sm:text-2xl font-bold text-cobalt">
+            {h.h1Accent}
+          </span>
+        </h1>
+
+        <p class="mt-5 text-base leading-relaxed text-ink-secondary">
+          {h.lead}
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href="#domain-tracks"
+            class="inline-flex items-center gap-2 rounded-xl bg-cobalt px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95 transition-opacity"
+          >
+            <span>{lang === "zh" ? "查看 $1 / $0 双轨自动域名" : "Explore $1 / $0 Domain Tracks"}</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a
+            href={`${REPO_URL}/releases/latest`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl border border-hairline-strong bg-surface px-4 py-2.5 text-sm font-bold text-ink hover:bg-surface-alt transition-colors"
+          >
+            <span>{lang === "zh" ? `正式版 ${RELEASE_TAG} 校验包` : `Release ${RELEASE_TAG} & SHA-256`}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <!-- 4 Metric Bento Strip -->
+        <div class="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {h.metrics.map((m) => (
+            <div class="reg-card p-3.5">
+              <div class="text-lg font-extrabold tracking-tight text-ink font-mono tabular-nums">{m.value}</div>
+              <div class="mt-1 text-xs font-medium text-ink-muted leading-snug">{m.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Right Interactive Command & Terminal Console -->
+      <div class="lg:col-span-6">
+        <div class="overflow-hidden rounded-2xl border border-slate-700/80 bg-[#0d1117] text-slate-100 shadow-xl">
+          <!-- Window Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="h-3 w-3 rounded-full bg-[#ff5f56]"></span>
+              <span class="h-3 w-3 rounded-full bg-[#ffbd2e]"></span>
+              <span class="h-3 w-3 rounded-full bg-[#27c93f]"></span>
+              <span class="ml-2 font-mono text-xs font-semibold text-slate-400">
+                root@ubuntu-debian:~ (x86_64 & arm64)
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="custom-port-input" class="font-mono text-[11px] text-slate-400">
+                {lang === "zh" ? "HTTPS 端口:" : "Port:"}
+              </label>
+              <input
+                id="custom-port-input"
+                type="number"
+                min="1"
+                max="65535"
+                value="443"
+                class="w-20 rounded-md border border-slate-700 bg-[#0d1117] px-2 py-0.5 font-mono text-xs font-bold text-sky-400 focus:border-sky-400"
+              />
+            </div>
+          </div>
+
+          <!-- Command Source Tabs -->
+          <div class="flex flex-wrap gap-1.5 border-b border-slate-800 bg-[#11161f] px-4 py-2.5" role="tablist">
+            {h.installTabs.map((t, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-cmd-tab={t.id}
+                data-raw-cmd={t.cmd}
+                aria-selected={idx === 0 ? "true" : "false"}
+                class:list={[
+                  "rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer",
+                  idx === 0
+                    ? "bg-blue-600 text-white"
+                    : "bg-slate-800/80 text-slate-300 hover:bg-slate-700",
+                ]}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <!-- Active Copyable Command Box -->
+          <div class="p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-700/80 bg-[#161b22] p-3.5">
+              <code
+                id="live-install-cmd"
+                class="block overflow-x-auto font-mono text-xs sm:text-[13px] font-semibold text-sky-300 whitespace-nowrap"
+              >
+                {h.installTabs[0].cmd}
+              </code>
+              <button
+                type="button"
+                data-copy-text="dynamic"
+                data-copy-target="live-install-cmd"
+                data-copied-label={copiedText}
+                class="shrink-0 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors cursor-pointer"
+              >
+                {copyText}
+              </button>
+            </div>
+
+            <!-- Simulated Live Preflight Output -->
+            <div class="mt-4 space-y-1.5 font-mono text-xs leading-relaxed text-slate-300">
+              <div><span class="font-bold text-emerald-400">[OK]</span> Purged default registrar parking IPs & synced DNS A record</div>
+              <div><span class="font-bold text-emerald-400">[OK]</span> Issued Let's Encrypt ECC P-256 TLS 1.3 certificate</div>
+              <div><span class="font-bold text-emerald-400">[OK]</span> Bare-IP:443  -&gt; ssl_reject_handshake (0 cert byte leaked)</div>
+              <div><span class="font-bold text-emerald-400">[OK]</span> HTTPS SNI    -&gt; 200 OK (Live Open-Access Academic Site)</div>
+              <div><span class="font-bold text-emerald-400">[OK]</span> WS Upgrade   -&gt; 101 Switching Protocols (127.0.0.1 + BBR)</div>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between rounded-lg border border-emerald-500/40 bg-emerald-950/50 px-3.5 py-2 text-xs font-bold text-emerald-300">
+              <span>
+                {lang === "zh"
+                  ? "AUDIT: 11/11 确定性门控全绿通过 · 终端二维码已就绪"
+                  : "AUDIT: 11/11 DETERMINISTIC GATES PASSED · QR & VMESS READY"}
+              </span>
+              <span class="font-mono">EXIT 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 0-to-5 Beginner Checklist -->
+<section class="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+      <div class="font-mono text-xs font-bold uppercase tracking-wider text-cobalt">§00 // STEP-BY-STEP ONBOARDING</div>
+      <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{h.stepsTitle}</h2>
+      <p class="mt-2 text-sm text-ink-secondary">{h.stepsSub}</p>
+    </div>
+    <div class="rounded-xl border border-amber-line bg-amber-soft px-4 py-2.5 text-xs font-semibold text-amber max-w-md">
+      {lang === "zh"
+        ? "云面板提醒：AWS / 甲骨文 / GCP / 阿里云国际请先在网页防火墙安全组放行入站 TCP 80 与 443。"
+        : "Cloud Preflight: Allow inbound TCP 80 & 443 in your AWS / Oracle / GCP / Alibaba Cloud web Security Group."}
+    </div>
+  </div>
+
+  <div class="mt-6 overflow-hidden rounded-2xl border border-hairline bg-surface">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-hairline bg-surface-alt font-mono text-xs uppercase text-ink-muted">
+          <tr>
+            <th class="px-4 py-3.5 w-20">{lang === "zh" ? "步骤" : "Step"}</th>
+            <th class="px-4 py-3.5">{lang === "zh" ? "你只需要做什么" : "What You Do"}</th>
+            <th class="px-4 py-3.5">{lang === "zh" ? "脚本在后台自动替你干了什么" : "What the Script Automates"}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-hairline">
+          {h.steps.map((st) => (
+            <tr class="hover:bg-surface-alt/50 transition-colors">
+              <td class="px-4 py-3.5 font-mono text-xs font-extrabold text-cobalt">STEP {st.step}</td>
+              <td class="px-4 py-3.5 font-semibold text-ink">{st.user}</td>
+              <td class="px-4 py-3.5 text-ink-secondary">{st.auto}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive 3-Lane Nginx Packet Simulator -->
+<section class="border-y border-hairline bg-surface py-14">
+  <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+    <div class="font-mono text-xs font-bold uppercase tracking-wider text-cobalt">§01 // TRAFFIC ISOLATION SIMULATOR</div>
+    <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{h.lanesTitle}</h2>
+    <p class="mt-2 text-sm text-ink-secondary">{h.lanesSub}</p>
+
+    <div class="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3" role="tablist">
+      {h.lanes.map((ln, idx) => (
+        <button
+          type="button"
+          data-lane-btn={ln.id}
+          class:list={[
+            "reg-card p-4 text-left cursor-pointer",
+            idx === 0 ? "ring-2 ring-cobalt" : "",
+          ]}
+        >
+          <div class="font-mono text-xs font-extrabold text-cobalt">{ln.badge}</div>
+          <div class="mt-2 text-xs font-mono text-ink-muted truncate">{ln.req}</div>
+        </button>
+      ))}
+    </div>
+
+    {h.lanes.map((ln, idx) => (
+      <div
+        data-lane-panel={ln.id}
+        class:list={[
+          "mt-4 rounded-2xl border border-hairline-strong bg-canvas p-5 sm:p-6",
+          idx === 0 ? "block" : "hidden",
+        ]}
+      >
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div class="rounded-xl border border-hairline bg-surface p-4">
+            <div class="font-mono text-[11px] font-bold uppercase text-ink-muted">
+              {lang === "zh" ? "1. 外部入站报文特征" : "1. Incoming Packet Signature"}
+            </div>
+            <div class="mt-2 font-mono text-xs font-semibold text-ink break-words">{ln.req}</div>
+          </div>
+          <div class="rounded-xl border border-hairline bg-surface p-4">
+            <div class="font-mono text-[11px] font-bold uppercase text-ink-muted">
+              {lang === "zh" ? "2. Nginx 前置门控动作" : "2. Nginx Front-Gate Action"}
+            </div>
+            <div class="mt-2 font-mono text-xs font-semibold text-cobalt break-words">{ln.nginx}</div>
+          </div>
+          <div class="rounded-xl border border-hairline bg-surface p-4">
+            <div class="font-mono text-[11px] font-bold uppercase text-ink-muted">
+              {lang === "zh" ? "3. 实际响应与防封判定" : "3. Wire Response & Verdict"}
+            </div>
+            <div class="mt-2 text-xs font-bold text-emerald">{ln.resp}</div>
+            <div class="mt-1.5 text-xs text-ink-secondary">{ln.verdict}</div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- Dual-Track Automated Domain Bento Cards -->
+<section id="domain-tracks" class="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
+  <div class="font-mono text-xs font-bold uppercase tracking-wider text-cobalt">§02 // ZERO-FRICTION DOMAIN & ECC TLS TRACKS</div>
+  <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+    {lang === "zh" ? "双轨全自动域名与真证书方案" : "Dual-Track Automated Domain & ECC TLS Onboarding"}
+  </h2>
+  <p class="mt-2 text-sm text-ink-secondary">
+    {lang === "zh"
+      ? "彻底消灭无域名纯 IP 裸奔，两条自动化通道均无需手工编辑任何 DNS 记录："
+      : "Eliminate bare-IP exposure completely with zero manual DNS zone editing:"}
+  </p>
+
+  <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <!-- Track A: $1 NameSilo -->
+    <div class="reg-card flex flex-col justify-between border-cobalt-line p-6 sm:p-7">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded-md bg-cobalt-soft px-2.5 py-1 font-mono text-xs font-bold text-cobalt">
+            {lang === "zh" ? "TRACK A · 主力推荐 (多年稳用首选)" : "TRACK A · RECOMMENDED FOR MULTI-YEAR UPTIME"}
+          </span>
+          <span class="font-mono text-3xl font-black text-cobalt">$1</span>
+        </div>
+
+        <h3 class="mt-4 text-xl font-extrabold text-ink">
+          {lang === "zh" ? "1 美元独立顶级域名 (NameSilo 支付宝约 7 元)" : "$1 Independent Top-Level Domain (NameSilo API)"}
+        </h3>
+
+        <p class="mt-2 text-sm text-ink-secondary leading-relaxed">
+          {lang === "zh"
+            ? "独立顶级域名信誉 100% 归你独享，无陌生邻居污染，自带永久免费 WHOIS 隐私保护。粘贴 API Key 后脚本自动清除 NameSilo 默认自带的广告停靠 IP 并签发 ECC 真证书。"
+            : "100% isolated domain reputation with free lifetime WHOIS privacy. Paste your API key and the installer automatically purges NameSilo's default parking A records and issues an ECC P-256 certificate."}
+        </p>
+
+        <!-- One-Click Coupon Box -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-line bg-amber-soft px-4 py-3">
+          <div>
+            <div class="text-xs font-bold text-amber">
+              {lang === "zh" ? "结账立减 $1.00 专属优惠码" : "Checkout Promo Code ($1.00 Off)"}
+            </div>
+            <code id="coupon-code-val" class="font-mono text-base font-black tracking-wider text-ink">
+              {NAMESILO_COUPON}
+            </code>
+          </div>
+          <button
+            type="button"
+            data-copy-text={NAMESILO_COUPON}
+            data-copied-label={copiedText}
+            class="rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-amber-500 transition-colors cursor-pointer"
+          >
+            {lang === "zh" ? "复制优惠码 NSCHINA" : "Copy NSCHINA"}
+          </button>
+        </div>
+
+        <ul class="mt-4 space-y-2 text-sm text-ink-secondary">
+          <li>✓ {lang === "zh" ? "支持支付宝扫码 / PayPal / 银行卡，无需国内实名备案" : "Supports Alipay, PayPal, and cards with free WHOIS privacy"}</li>
+          <li>✓ {lang === "zh" ? "API 自动清空出厂广告停靠记录，消灭新手签证书头号翻车点" : "Automatically purges default parking A records via NameSilo API"}</li>
+          <li>✓ {lang === "zh" ? "已有 Cloudflare 托管域名同样支持选 3 秒级接入" : "Existing Cloudflare domains also supported out of the box"}</li>
+        </ul>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+        <a
+          href={NAMESILO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-cobalt px-4 py-2.5 text-xs font-bold text-white hover:opacity-95 transition-opacity"
+        >
+          <span>{lang === "zh" ? "打开 NameSilo 选 $1 独立域名" : "Register $1 Domain on NameSilo"}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          href={lang === "zh" ? `${BASE_PATH}/guides/domain-and-ssl-setup/` : `${BASE_PATH}/en/guides/domain-and-ssl-setup/`}
+          class="text-xs font-bold text-cobalt hover:underline"
+        >
+          {lang === "zh" ? "查看完整图文步骤 →" : "Read full DNS & SSL guide →"}
+        </a>
+      </div>
+    </div>
+
+    <!-- Track B: $0 deSEC -->
+    <div class="reg-card flex flex-col justify-between border-emerald-line p-6 sm:p-7">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded-md bg-emerald-soft px-2.5 py-1 font-mono text-xs font-bold text-emerald">
+            {lang === "zh" ? "TRACK B · 零成本极速开户" : "TRACK B · ZERO-COST 60S ONBOARDING"}
+          </span>
+          <span class="font-mono text-3xl font-black text-emerald">$0</span>
+        </div>
+
+        <h3 class="mt-4 text-xl font-extrabold text-ink">
+          {lang === "zh" ? "0 元 1 分钟免费域名 (德国 deSEC 安全基金会)" : "60-Second Free Domain (German deSEC Foundation)"}
+        </h3>
+
+        <p class="mt-2 text-sm text-ink-secondary leading-relaxed">
+          {lang === "zh"
+            ? "直接打通德国网络安全非营利基金会 deSEC (*.dedyn.io) 官方注册接口，已正式收录于 Mozilla 公共后缀列表 PSL，免信用卡、免手机号，终端内输一次邮箱即开即用。"
+            : "Integrated directly with the German non-profit cybersecurity foundation deSEC (*.dedyn.io), listed on the Mozilla Public Suffix List with zero credit card or phone KYC."}
+        </p>
+
+        <div class="mt-4 rounded-xl border border-emerald-line bg-emerald-soft px-4 py-3 text-xs font-bold text-emerald">
+          {lang === "zh"
+            ? "走 DNS-01 接口签证书：就算你的云厂商封死了 80 端口，照样一次签出 Let's Encrypt 真证书"
+            : "Uses DNS-01 API validation: issues Let's Encrypt ECC TLS 1.3 certs even when port 80 is blocked"}
+        </div>
+
+        <ul class="mt-4 space-y-2 text-sm text-ink-secondary">
+          <li>✓ {lang === "zh" ? "安装终端选 2 并输入常用邮箱，点一下邮件激活链接即自动开户" : "Select option 2 in terminal, enter email once, and click activation link"}</li>
+          <li>✓ {lang === "zh" ? "每个子域独享每周 50 张真证书配额，默认开启基金会级 DNSSEC" : "Dedicated 50 certs/week Let's Encrypt quota with mandatory DNSSEC"}</li>
+          <li>✓ {lang === "zh" ? "自动签发永久续签令牌，VPS 换 IP 后同样支持自动同步解析" : "Auto-provisions permanent token for 15-minute dynamic IP DNS sync"}</li>
+        </ul>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-hairline flex items-center justify-between">
+        <span class="font-mono text-xs text-ink-muted">Mozilla PSL + DNSSEC</span>
+        <a
+          href={lang === "zh" ? `${BASE_PATH}/guides/domain-and-ssl-setup/` : `${BASE_PATH}/en/guides/domain-and-ssl-setup/`}
+          class="text-xs font-bold text-emerald hover:underline"
+        >
+          {lang === "zh" ? "查看免费域名开户说明 →" : "Read deSEC setup details →"}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11-Gate Doctor & Morse Zero-Retention AI Section -->
+<section class="border-y border-hairline bg-surface py-14">
+  <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+    <div class="font-mono text-xs font-bold uppercase tracking-wider text-cobalt">§03 // 11-GATE DOCTOR & US ZERO-RETENTION AI</div>
+    <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+      {lang === "zh" ? "11 项确定性自愈体检与美国零留存无审计 AI 排障" : "11-Gate Self-Healing & US AWS Zero-Retention AI Repair"}
+    </h2>
+
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left: 11 Gates List -->
+      <div class="lg:col-span-7 rounded-2xl border border-slate-700/80 bg-[#0d1117] p-5 text-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="font-mono text-xs font-bold text-sky-400">$ v2ray-ctl doctor</span>
+          <span class="rounded bg-emerald-950 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-400">
+            11/11 [PASS]
+          </span>
+        </div>
+        <ul class="mt-3 space-y-2 font-mono text-xs">
+          {DOCTOR_GATES.map((g) => (
+            <li class="flex items-start gap-2.5">
+              <span class="font-bold text-emerald-400 shrink-0">[PASS]</span>
+              <span class="font-semibold text-slate-100 w-44 shrink-0">{g.id}. {g.key}</span>
+              <span class="text-slate-400">{lang === "zh" ? g.zh : g.en}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Right: Morse US Zero-Retention AI Card -->
+      <div class="lg:col-span-5 reg-card flex flex-col justify-between p-6">
+        <div>
+          <span class="rounded-md border border-cobalt-line bg-cobalt-soft px-2.5 py-1 font-mono text-xs font-bold text-cobalt">
+            v2ray-ctl chat · US AWS ZERO-RETENTION
+          </span>
+          <h3 class="mt-4 text-xl font-extrabold text-ink">
+            {lang === "zh"
+              ? "免国内手机实名的无审计 AI 排障工程师"
+              : "Zero-Retention Uncensored AI Troubleshooting"}
+          </h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+            {lang === "zh"
+              ? "向国内大模型接口发送服务器日志既要手机号实名，遇到 V2Ray 或防火墙阻断字样还会触发审查拒答。v2ray-ctl chat 专门对接部署在美国 AWS 零日志环境的 Morse 推理平台，注册即送免费额度："
+              : "Domestic LLM APIs require phone KYC and censor V2Ray or firewall queries. v2ray-ctl chat connects to Morse on US AWS zero-log infrastructure with free signup credits:"}
+          </p>
+
+          <ul class="mt-4 space-y-2.5 text-xs font-medium text-ink-secondary">
+            <li class="rounded-lg bg-surface-alt p-2.5">
+              <strong class="text-ink">{lang === "zh" ? "护栏 1 · 本地强制脱敏：" : "Guardrail 1 · Local Secret Redaction:"}</strong>
+              {lang === "zh" ? " 发送诊断快照前自动剥离 UUID、API 令牌与私钥路径" : " Strips UUIDs, API tokens, and key paths locally before transmission"}
+            </li>
+            <li class="rounded-lg bg-surface-alt p-2.5">
+              <strong class="text-ink">{lang === "zh" ? "护栏 2 · 严格只读与修复白名单：" : "Guardrail 2 · Strict Command Allowlist:"}</strong>
+              {lang === "zh" ? " 仅允许读取体检状态与调用幂等 v2ray-ctl fix" : " Restricted to read-only diagnostics and idempotent v2ray-ctl fix"}
+            </li>
+            <li class="rounded-lg bg-surface-alt p-2.5">
+              <strong class="text-ink">{lang === "zh" ? "护栏 3 · 修完必过 11 项复验：" : "Guardrail 3 · Mandatory 11/11 Re-Verify:"}</strong>
+              {lang === "zh" ? " 执行修复后强制重跑体检，全绿通过才允许报修好" : " Forces a fresh 11-gate audit before reporting success"}
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+          <a
+            href={MORSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-sky-500 dark:text-slate-950 px-4 py-2.5 text-xs font-bold text-white hover:opacity-90 transition-opacity"
+          >
+            <span>{lang === "zh" ? "领取 Morse 免费 AI 排障额度" : "Claim Free Morse AI Credits"}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            href={lang === "zh" ? `${BASE_PATH}/guides/self-healing-and-ai-doctor/` : `${BASE_PATH}/en/guides/self-healing-and-ai-doctor/`}
+            class="text-xs font-bold text-cobalt hover:underline"
+          >
+            {lang === "zh" ? "自愈架构详解 →" : "Self-healing manual →"}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Deep Long-Tail Guides Hub -->
+<section class="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
+  <div class="font-mono text-xs font-bold uppercase tracking-wider text-cobalt">§04 // TECHNICAL DOCUMENTATION MATRIX</div>
+  <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+    {lang === "zh" ? "深度实战与客户端排障专题" : "In-Depth Architecture & Client Guides"}
+  </h2>
+
+  <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+    {guides.map((g) => {
+      const href =
+        lang === "zh"
+          ? `${BASE_PATH}/guides/${g.slug}/`
+          : `${BASE_PATH}/en/guides/${g.slug}/`;
+      return (
+        <a href={href} class="reg-card group block p-6 hover:border-cobalt-line">
+          <div class="flex items-center justify-between font-mono text-xs text-ink-muted">
+            <span class="font-bold text-cobalt">{g.code}</span>
+            <span>{g.readingTime}</span>
+          </div>
+          <h3 class="mt-3 text-lg font-extrabold text-ink group-hover:text-cobalt transition-colors">
+            {g.title}
+          </h3>
+          <p class="mt-2 text-sm text-ink-secondary leading-relaxed">
+            {g.description}
+          </p>
+          <div class="mt-4 text-xs font-bold text-cobalt">
+            {lang === "zh" ? "阅读完整指南 →" : "Read full guide →"}
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</section>
+
+<!-- Collapsible FAQ -->
+<section class="mx-auto max-w-[1320px] px-4 pb-10 sm:px-6 lg:px-8">
+  <div class="font-mono text-xs font-bold uppercase tracking-wider text-cobalt">§05 // FREQUENTLY ASKED QUESTIONS</div>
+  <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+    {lang === "zh" ? "高频排障问答" : "Troubleshooting FAQ"}
+  </h2>
+
+  <div class="mt-6 space-y-3">
+    {h.faqs.map((f, i) => (
+      <details class="reg-card group p-5" open={i === 0}>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-ink">
+          <span>{f.q}</span>
+          <span class="font-mono text-cobalt transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-ink-secondary border-t border-hairline pt-3">
+          {f.a}
+        </p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<script is:inline>
+  document.addEventListener("DOMContentLoaded", function () {
+    var tabs = document.querySelectorAll("[data-cmd-tab]");
+    var cmdEl = document.getElementById("live-install-cmd");
+    var portInput = document.getElementById("custom-port-input");
+    var currentBaseCmd = cmdEl ? cmdEl.textContent.trim() : "";
+
+    function refreshCmd() {
+      if (!cmdEl) return;
+      var p = portInput ? String(portInput.value || "443").trim() : "443";
+      if (p && p !== "443" && /^[0-9]+$/.test(p)) {
+        cmdEl.textContent = "V2RAY_PORT=" + p + " " + currentBaseCmd;
+      } else {
+        cmdEl.textContent = currentBaseCmd;
+      }
+    }
+
+    tabs.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        tabs.forEach(function (b) {
+          b.setAttribute("aria-selected", "false");
+          b.className = "rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700";
+        });
+        btn.setAttribute("aria-selected", "true");
+        btn.className = "rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer bg-blue-600 text-white";
+        currentBaseCmd = btn.getAttribute("data-raw-cmd") || currentBaseCmd;
+        refreshCmd();
+      });
+    });
+
+    if (portInput) {
+      portInput.addEventListener("input", refreshCmd);
+    }
+
+    var laneBtns = document.querySelectorAll("[data-lane-btn]");
+    var lanePanels = document.querySelectorAll("[data-lane-panel]");
+    laneBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.getAttribute("data-lane-btn");
+        laneBtns.forEach(function (b) {
+          b.classList.remove("ring-2", "ring-cobalt");
+        });
+        btn.classList.add("ring-2", "ring-cobalt");
+        lanePanels.forEach(function (p) {
+          if (p.getAttribute("data-lane-panel") === target) {
+            p.classList.remove("hidden");
+          } else {
+            p.classList.add("hidden");
+          }
+        });
+      });
+    });
+  });
+</script>

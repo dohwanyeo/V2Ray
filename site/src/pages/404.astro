@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { BASE_PATH } from "../data/siteContent";
+---
+
+<BaseLayout
+  lang="zh"
+  title="404 · 页面不存在 · V2Ray Mode 4 文档"
+  description="请求的文档页面不存在。"
+  canonicalPath={`${BASE_PATH}/`}
+  zhPath={`${BASE_PATH}/`}
+  enPath={`${BASE_PATH}/en/`}
+  markdownPath={`${BASE_PATH}/index.md`}
+  jsonLd={{ "@context": "https://schema.org", "@type": "WebPage", name: "404 Not Found" }}
+>
+  <div class="mx-auto max-w-xl px-4 py-24 text-center">
+    <div class="font-mono text-sm font-bold text-cobalt">HTTP 404 // ROUTE NOT FOUND</div>
+    <h1 class="mt-3 text-3xl font-extrabold text-ink">未找到该文档页面</h1>
+    <p class="mt-3 text-sm text-ink-secondary">
+      页面路径可能已移动，请返回一键部署文档首页或前往英文目录。
+    </p>
+    <div class="mt-7 flex items-center justify-center gap-3">
+      <a href={`${BASE_PATH}/`} class="rounded-xl bg-cobalt px-5 py-2.5 text-sm font-bold text-white">
+        返回中文首页
+      </a>
+      <a href={`${BASE_PATH}/en/`} class="rounded-xl border border-hairline-strong bg-surface px-5 py-2.5 text-sm font-bold text-ink">
+        English Overview
+      </a>
+    </div>
+  </div>
+</BaseLayout>

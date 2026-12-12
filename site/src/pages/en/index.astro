@@ -1,0 +1,64 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LandingView from "../../components/LandingView.astro";
+import { BASE_PATH, HOME_DATA, RELEASE_TAG, REPO_URL, SITE_ORIGIN } from "../../data/siteContent";
+
+const h = HOME_DATA.en;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "V2Ray Mode 4 Camouflage Installer",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Ubuntu 20.04+, Debian 11+ (Linux x86_64 & arm64)",
+    softwareVersion: RELEASE_TAG,
+    license: "https://opensource.org/licenses/MIT",
+    codeRepository: REPO_URL,
+    downloadUrl: `${REPO_URL}/releases/download/${RELEASE_TAG}/install.sh`,
+    url: `${SITE_ORIGIN}${BASE_PATH}/en/`,
+    description: h.metaDesc,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: h.stepsTitle,
+    description: h.stepsSub,
+    step: h.steps.map((s, idx) => ({
+      "@type": "HowToStep",
+      position: idx + 1,
+      name: `Step ${s.step}`,
+      text: `${s.user} (${s.auto})`,
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: h.faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: f.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title={h.metaTitle}
+  description={h.metaDesc}
+  canonicalPath={`${BASE_PATH}/en/`}
+  zhPath={`${BASE_PATH}/`}
+  enPath={`${BASE_PATH}/en/`}
+  markdownPath={`${BASE_PATH}/en/index.md`}
+  jsonLd={jsonLd}
+>
+  <LandingView lang="en" />
+</BaseLayout>

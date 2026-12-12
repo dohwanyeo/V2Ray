@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 342" width="100%" height="100%" role="img" aria-label="Traffic Isolation Architecture">
+  <rect width="1280" height="342" rx="16" fill="#F6F8FB"/>
+  <rect x="1" y="1" width="1278" height="340" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <text x="40" y="30" fill="#1D4ED8" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" letter-spacing="0.6">§01 // TRAFFIC ISOLATION BLUEPRINT</text>
+  <text x="40" y="53" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="18.5" font-weight="800">Three-Lane Traffic Isolation: Why Mode 4 Survives Active Probing</text>
+  <line x1="40" y1="66" x2="1240" y2="66" stroke="#E2E8F0" stroke-width="1"/>
+  
+  <g transform="translate(40, 80)">
+    <rect x="0" y="0" width="384" height="236" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <path d="M 8 15 L 8 8 L 15 8 M 369 8 L 376 8 L 376 15 M 8 221 L 8 228 L 15 228 M 369 228 L 376 228 L 376 221" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="18" y="18" width="348" height="26" rx="6" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1"/>
+    <text x="30" y="35" fill="#BE123C" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="700">LANE 01 · PORT &amp; PATH SCANNERS</text>
+
+    <text x="18" y="72" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800">Raw IP &amp; Path Probes Rejected</text>
+
+    <rect x="18" y="88" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="104" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">INCOMING TRAFFIC</text>
+    <text x="28" y="123" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12.5" font-weight="600">Direct VPS IP:443 scan or plain HTTP GET</text>
+
+    <rect x="18" y="140" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">NGINX FRONT-GATE ACTION</text>
+    <text x="28" y="175" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">ssl_reject_handshake on + non-WS 404</text>
+
+    <rect x="18" y="194" width="348" height="26" rx="6" fill="#FFF1F2"/>
+    <text x="30" y="211" fill="#BE123C" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="700">0 Domain Leak · 0 Cert Leak · 0 Proxy Header</text>
+  </g>
+  <g transform="translate(448, 80)">
+    <rect x="0" y="0" width="384" height="236" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <path d="M 8 15 L 8 8 L 15 8 M 369 8 L 376 8 L 376 15 M 8 221 L 8 228 L 15 228 M 369 228 L 376 228 L 376 221" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="18" y="18" width="348" height="26" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="30" y="35" fill="#1D4ED8" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="700">LANE 02 · BROWSER &amp; ACTIVE CENSOR</text>
+
+    <text x="18" y="72" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800">Live Open-Access Academic Site</text>
+
+    <rect x="18" y="88" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="104" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">INCOMING TRAFFIC</text>
+    <text x="28" y="123" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12.5" font-weight="600">Normal HTTPS visit to https://your-domain/</text>
+
+    <rect x="18" y="140" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">NGINX FRONT-GATE ACTION</text>
+    <text x="28" y="175" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">Live SNI reverse-proxy to public archive</text>
+
+    <rect x="18" y="194" width="348" height="26" rx="6" fill="#EFF6FF"/>
+    <text x="30" y="211" fill="#1D4ED8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="700">Serves Real Academic HTML (HTTP 200)</text>
+  </g>
+  <g transform="translate(856, 80)">
+    <rect x="0" y="0" width="384" height="236" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <path d="M 8 15 L 8 8 L 15 8 M 369 8 L 376 8 L 376 15 M 8 221 L 8 228 L 15 228 M 369 228 L 376 228 L 376 221" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="18" y="18" width="348" height="26" rx="6" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+    <text x="30" y="35" fill="#047857" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="700">LANE 03 · AUTHORIZED V2RAY CLIENT</text>
+
+    <text x="18" y="72" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800">Loopback AEAD Tunnel + TCP BBR</text>
+
+    <rect x="18" y="88" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="104" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">INCOMING TRAFFIC</text>
+    <text x="28" y="123" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12.5" font-weight="600">TLS 1.3 + Secret Path + WS + AEAD UUID</text>
+
+    <rect x="18" y="140" width="348" height="44" rx="7" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="28" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="700">NGINX FRONT-GATE ACTION</text>
+    <text x="28" y="175" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">Upgrades to 127.0.0.1 loopback listener</text>
+
+    <rect x="18" y="194" width="348" height="26" rx="6" fill="#ECFDF5"/>
+    <text x="30" y="211" fill="#047857" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="700">101 Switching Protocols · Loopback Isolated</text>
+  </g>
+</svg>

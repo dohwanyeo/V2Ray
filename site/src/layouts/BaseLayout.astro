@@ -1,0 +1,295 @@
+---
+import "../styles/theme.css";
+import { BASE_PATH, REPO_URL, RELEASE_TAG, SITE_ORIGIN, getGuidesByLang, type Lang } from "../data/siteContent";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  zhPath: string;
+  enPath: string;
+  markdownPath: string;
+  jsonLd: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonicalPath,
+  zhPath,
+  enPath,
+  markdownPath,
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+const cnHref = `${SITE_ORIGIN}${zhPath}`;
+const enUrl = `${SITE_ORIGIN}${enPath}`;
+const mdUrl = `${SITE_ORIGIN}${markdownPath}`;
+const ogImageUrl = `${SITE_ORIGIN}${BASE_PATH}/og-cover.png`;
+const guides = getGuidesByLang(lang);
+const homeHref = lang === "zh" ? `${BASE_PATH}/` : `${BASE_PATH}/en/`;
+const switchHref = lang === "zh" ? enPath : zhPath;
+const switchText = lang === "zh" ? "English" : "简体中文";
+---
+
+<!doctype html>
+<html lang={lang === "zh" ? "zh-CN" : "en"} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+    <link rel="icon" type="image/svg+xml" href={`${BASE_PATH}/favicon.svg`} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={cnHref} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="alternate" type="text/markdown" href={mdUrl} title="Markdown version" />
+    <link rel="sitemap" type="application/xml" href={`${SITE_ORIGIN}${BASE_PATH}/sitemap.xml`} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="V2Ray Mode 4 Documentation" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === "zh" ? "zh_CN" : "en_US"} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem("v2ray_docs_theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (saved === "dark" || (!saved && prefersDark)) {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+        } catch (_) {}
+      })();
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="min-h-screen flex flex-col bg-canvas text-ink selection:bg-cobalt-soft selection:text-cobalt">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-cobalt focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+    >
+      {lang === "zh" ? "跳转到正文" : "Skip to content"}
+    </a>
+
+    <!-- Top Sticky Header with Caliper Graduations -->
+    <header class="sticky top-0 z-40 border-b border-hairline bg-surface/90 backdrop-blur-md caliper-ruler">
+      <div class="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-4">
+          <a href={homeHref} class="flex items-center gap-2.5 font-extrabold tracking-tight text-ink">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-black text-sky-400 ring-1 ring-blue-600/40">
+              V2
+            </span>
+            <span class="text-lg">V2Ray</span>
+            <span class="hidden rounded-md border border-cobalt-line bg-cobalt-soft px-2 py-0.5 font-mono text-xs font-bold text-cobalt sm:inline-block">
+              MODE 04 · {RELEASE_TAG}
+            </span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex md:items-center md:gap-1 lg:gap-2 ml-4">
+            <a
+              href={homeHref}
+              class="rounded-lg px-3 py-1.5 text-sm font-semibold text-ink-secondary hover:bg-surface-alt hover:text-ink transition-colors"
+            >
+              {lang === "zh" ? "一键部署总览" : "Overview"}
+            </a>
+            {guides.map((g) => {
+              const href =
+                lang === "zh"
+                  ? `${BASE_PATH}/guides/${g.slug}/`
+                  : `${BASE_PATH}/en/guides/${g.slug}/`;
+              return (
+                <a
+                  href={href}
+                  class="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-secondary hover:bg-surface-alt hover:text-ink transition-colors"
+                >
+                  {g.shortTitle}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            href={switchHref}
+            class="rounded-lg border border-hairline bg-surface-alt px-3 py-1.5 text-xs font-bold text-ink-secondary hover:border-hairline-strong hover:text-ink transition-colors"
+          >
+            {switchText}
+          </a>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            aria-label={lang === "zh" ? "切换明暗主题" : "Toggle color theme"}
+            class="flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-surface-alt text-ink-secondary hover:border-hairline-strong hover:text-ink transition-colors cursor-pointer"
+          >
+            <svg class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-sky-500 dark:text-slate-950 px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-90 transition-opacity"
+          >
+            <span>GitHub</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Structured Precision Footer -->
+    <footer class="mt-20 border-t border-hairline bg-surface">
+      <div class="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+          <div>
+            <div class="flex items-center gap-2 font-extrabold text-ink">
+              <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald"></span>
+              <span>V2Ray Mode 4 Camouflage Stack</span>
+            </div>
+            <p class="mt-3 text-sm leading-relaxed text-ink-muted max-w-sm">
+              {lang === "zh"
+                ? "面向 Ubuntu 与 Debian 服务器的生产级 VMess AEAD + WebSocket + Nginx TLS 1.3 真站伪装一键部署与 11 项自愈运维方案。"
+                : "Production VMess AEAD + WebSocket + Nginx TLS 1.3 website camouflage installer and 11-gate self-healing controller for Ubuntu & Debian."}
+            </p>
+          </div>
+
+          <div>
+            <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted">
+              {lang === "zh" ? "深度实战指南" : "Technical Guides"}
+            </h2>
+            <ul class="mt-3 space-y-2 text-sm">
+              {guides.map((g) => {
+                const href =
+                  lang === "zh"
+                    ? `${BASE_PATH}/guides/${g.slug}/`
+                    : `${BASE_PATH}/en/guides/${g.slug}/`;
+                return (
+                  <li>
+                    <a href={href} class="text-ink-secondary hover:text-cobalt transition-colors">
+                      {g.shortTitle}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted">
+              {lang === "zh" ? "开源发行与校验" : "Open Source & Releases"}
+            </h2>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li>
+                <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="text-ink-secondary hover:text-cobalt transition-colors">
+                  GitHub Repository (dohwanyeo/V2Ray) ↗
+                </a>
+              </li>
+              <li>
+                <a href={`${REPO_URL}/releases/latest`} target="_blank" rel="noopener noreferrer" class="text-ink-secondary hover:text-cobalt transition-colors">
+                  {lang === "zh" ? `正式版 Release (${RELEASE_TAG}) 与 SHA-256 校验 ↗` : `Latest Release (${RELEASE_TAG}) & SHA-256 Checksums ↗`}
+                </a>
+              </li>
+              <li>
+                <a href={`${BASE_PATH}/install.sh`} class="text-ink-secondary hover:text-cobalt transition-colors">
+                  {lang === "zh" ? "install.sh 静态脚本直装镜像" : "install.sh Static Script Mirror"}
+                </a>
+              </li>
+              <li>
+                <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" class="text-ink-secondary hover:text-cobalt transition-colors">
+                  MIT License ↗
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-hairline pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
+          <p>
+            {lang === "zh"
+              ? "基于 MIT License 开源发布 · 仅供加密传输与自动化运维技术研究使用。"
+              : "Released under the MIT License for encrypted network transport and Linux automation research."}
+          </p>
+          <div class="flex items-center gap-4 font-mono">
+            <a href={`${BASE_PATH}/`} class="hover:text-ink">简体中文</a>
+            <span>·</span>
+            <a href={`${BASE_PATH}/en/`} class="hover:text-ink">English</a>
+            <span>·</span>
+            <a href={`${BASE_PATH}/sitemap.xml`} class="hover:text-ink">Sitemap</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", function () {
+        var themeBtn = document.getElementById("theme-toggle-btn");
+        if (themeBtn) {
+          themeBtn.addEventListener("click", function () {
+            var root = document.documentElement;
+            var isDark = root.classList.toggle("dark");
+            try {
+              localStorage.setItem("v2ray_docs_theme", isDark ? "dark" : "light");
+            } catch (_) {}
+          });
+        }
+
+        document.querySelectorAll("[data-copy-text]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var targetId = btn.getAttribute("data-copy-target");
+            var text = targetId
+              ? (document.getElementById(targetId)?.textContent || "")
+              : (btn.getAttribute("data-copy-text") || "");
+            if (!text) return;
+            var orig = btn.innerHTML;
+            var okLabel = btn.getAttribute("data-copied-label") || "✓ Copied";
+            navigator.clipboard.writeText(text.trim()).then(function () {
+              btn.innerHTML = okLabel;
+              setTimeout(function () {
+                btn.innerHTML = orig;
+              }, 1800);
+            });
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

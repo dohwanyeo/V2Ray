@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Automated unit test suite for V2Ray Mode 4 installer & control plane."""
+
+import base64
+import json
+import os
+import sys
+import unittest
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS_DIR = os.path.join(REPO_ROOT, "scripts")
+sys.path.insert(0, SCRIPTS_DIR)
+
+import domain_wizard as dw  # noqa: E402
+import v2ray_ctl as vc      # noqa: E402
+
+
+class TestDomainWizard(unittest.TestCase):
+    def test_parse_namesilo_domains_xml(self) -> None:
+        sample = """<?xml version="1.0"?>
+        <namesilo>
+          <request><operation>listDomains</operation></request>
+          <reply>
+            <code>300</code>
+            <detail>success</detail>
+            <domains>
+              <domain>Example.TOP</domain>
+              <domain>archive-test.sbs</domain>
+            </domains>
+          </reply>
+        </namesilo>"""
+        code, detail, doms = dw.parse_namesilo_domains_xml(sample)
+        self.assertEqual(code, 300)
+        self.assertEqual(detail, "success")
+        self.assertEqual(doms, ["example.top", "archive-test.sbs"])
+
+    def test_parse_namesilo_records_xml(self) -> None:
+        sample = """<?xml version="1.0"?>
+        <namesilo>
+          <reply>
+            <code>300</code>
+            <detail>success</detail>
+            <resource_record>
+              <record_id>rec1</record_id>
+              <type>A</type>
+              <host>example.top</host>
+              <value>162.210.196.167</value>
+              <ttl>7207</ttl>
+            </resource_record>
+            <resource_record>
+              <record_id>rec2</record_id>
+              <type>CNAME</type>
+              <host>www.example.top</host>
+              <value>parking.namesilo.com</value>
+              <ttl>7207</ttl>
+            </resource_record>
+          </reply>
+        </namesilo>"""
+        code, _, recs = dw.parse_namesilo_records_xml(sample)
+        self.assertEqual(code, 300)
+        self.assertEqual(len(recs), 2)
+        self.assertEqual(recs[0]["record_id"], "rec1")
+        self.assertEqual(recs[0]["type"], "A")
+        self.assertEqual(recs[1]["type"], "CNAME")
+
+    def test_academic_dedyn_generator(self) -> None:
+        dom = dw.generate_academic_dedyn_name()
+        self.assertTrue(dom.endswith(".dedyn.io"))
+        self.assertNotIn("v2ray", dom)
+        self.assertNotIn("vpn", dom)
+        pwd = dw.generate_strong_password()
+        self.assertEqual(len(pwd), 22)
+
+
+class TestV2RayController(unittest.TestCase):
+    def setUp(self) -> None:
+        self.sample_state = {
+            "domain": "docs.example.top",
+            "external_port": 443,
+            "internal_port": 31415,
+            "uuid": "123e4567-e89b-12d3-a456-426614174000",
+            "ws_path": "/papers/sync-a1b2c3d4e5",
+            "proxy_url": "https://arxiv.org/",
+            "cert_path": "/etc/v2ray-mode4/certs/fullchain.pem",
+            "key_path": "/etc/v2ray-mode4/certs/privkey.pem",
+        }
+
+    def test_v2ray_v5_config(self) -> None:
+        cfg = vc.build_v2ray_config(self.sample_state)
+        inb = cfg["inbounds"][0]
+        self.assertEqual(inb["listen"], "127.0.0.1")
+        self.assertEqual(inb["port"], 31415)
+        self.assertEqual(inb["protocol"], "vmess")
+        self.assertEqual(inb["settings"]["clients"][0]["alterId"], 0)
+        self.assertEqual(inb["streamSettings"]["wsSettings"]["path"], "/papers/sync-a1b2c3d4e5")
+
+    def test_nginx_config_versions(self) -> None:
+        # Nginx 1.26.0 -> ssl_reject_handshake on + http2 on
+        ng26 = vc.build_nginx_config(self.sample_state, (1, 26, 0))
+        self.assertIn("ssl_reject_handshake on;", ng26)
+        self.assertIn("http2 on;", ng26)
+        self.assertIn('if ($http_upgrade != "websocket")', ng26)
+        self.assertIn("proxy_ssl_server_name on;", ng26)
+        self.assertIn('sub_filter "arxiv.org" "docs.example.top";', ng26)
+
+        # Nginx 1.22.1 -> ssl_reject_handshake on + listen 443 ssl http2
+        ng22 = vc.build_nginx_config(self.sample_state, (1, 22, 1))
+        self.assertIn("ssl_reject_handshake on;", ng22)
+        self.assertIn("listen 443 ssl http2;", ng22)
+
+        # Nginx 1.18.0 -> dummy cert fallback + return 444
+        ng18 = vc.build_nginx_config(
+            self.sample_state,
+            (1, 18, 0),
+            dummy_paths=("/tmp/dummy.crt", "/tmp/dummy.key"),
+        )
+        self.assertNotIn("ssl_reject_handshake", ng18)
+        self.assertIn("ssl_certificate /tmp/dummy.crt;", ng18)
+        self.assertIn("return 444;", ng18)
+
+    def test_vmess_uri_roundtrip(self) -> None:
+        uri = vc.build_vmess_uri(self.sample_state)
+        self.assertTrue(uri.startswith("vmess://"))
+        decoded = json.loads(base64.b64decode(uri[len("vmess://"):]).decode("utf-8"))
+        self.assertEqual(decoded["add"], "docs.example.top")
+        self.assertEqual(decoded["port"], "443")
+        self.assertEqual(decoded["aid"], "0")
+        self.assertEqual(decoded["net"], "ws")
+        self.assertEqual(decoded["tls"], "tls")
+        self.assertEqual(decoded["path"], "/papers/sync-a1b2c3d4e5")
+
+    def test_secret_redaction_gate(self) -> None:
+        raw = (
+            "Key is sk_morse_AbCdEfGhIjKlMnOpQrStUv123456 and "
+            "uuid 123e4567-e89b-12d3-a456-426614174000 and custom_secret_xyz98765"
+        )
+        cleaned = vc.redact_secrets(raw, ["custom_secret_xyz98765"])
+        self.assertNotIn("AbCdEfGhIjKlMnOpQrStUv123456", cleaned)
+        self.assertNotIn("123e4567-e89b-12d3-a456-426614174000", cleaned)
+        self.assertNotIn("custom_secret_xyz98765", cleaned)
+        self.assertIn("sk_morse_[REDACTED]", cleaned)
+        self.assertIn("[UUID_REDACTED]", cleaned)
+
+    def test_builtin_kb_search(self) -> None:
+        ans = vc.search_builtin_kb("手机时间不同步 AEAD 连不上")
+        self.assertIn("60 秒", ans)
+        ans_blocked = vc.search_builtin_kb("怀疑 IP 被封 443 超时")
+        self.assertIn("Cloudflare", ans_blocked)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
