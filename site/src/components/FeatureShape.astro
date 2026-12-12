@@ -1,0 +1,43 @@
+---
+interface Props {
+  kind: 1 | 2 | 3 | 4;
+  class?: string;
+}
+
+const { kind, class: className = "" } = Astro.props;
+---
+
+<div class={className} aria-hidden="true">
+  {kind === 1 && (
+    <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1" class="size-full">
+      <circle cx="200" cy="200" r="108" stroke-opacity="0.28" stroke-dasharray="3 5" />
+      <circle cx="200" cy="200" r="76" stroke-opacity="0.65" />
+      <circle cx="200" cy="200" r="38" />
+      <line x1="92" y1="200" x2="152" y2="200" stroke-opacity="0.5" />
+      <line x1="248" y1="200" x2="308" y2="200" stroke-opacity="0.5" />
+    </svg>
+  )}
+  {kind === 2 && (
+    <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1" class="size-full">
+      <rect x="116" y="116" width="168" height="168" stroke-opacity="0.3" />
+      <rect x="142" y="142" width="116" height="116" stroke-opacity="0.7" />
+      <line x1="116" y1="200" x2="284" y2="200" stroke-opacity="0.35" />
+      <line x1="200" y1="116" x2="200" y2="284" stroke-opacity="0.35" />
+      <rect x="176" y="176" width="48" height="48" />
+    </svg>
+  )}
+  {kind === 3 && (
+    <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1" class="size-full">
+      <polygon points="200,98 296,264 104,264" stroke-opacity="0.85" />
+      <polygon points="200,142 260,246 140,246" stroke-opacity="0.4" />
+      <circle cx="200" cy="212" r="14" />
+    </svg>
+  )}
+  {kind === 4 && (
+    <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1" class="size-full">
+      <polygon points="200,96 290,148 290,252 200,304 110,252 110,148" stroke-opacity="0.85" />
+      <polygon points="200,136 255,168 255,232 200,264 145,232 145,168" stroke-opacity="0.4" />
+      <line x1="200" y1="96" x2="200" y2="304" stroke-opacity="0.25" />
+    </svg>
+  )}
+</div>

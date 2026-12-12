@@ -1,0 +1,8 @@
+@theme {
+  --background-image-gradient-down: radial-gradient(
+    140% 107.13% at 50% 10%,
+    transparent 37.41%,
+    oklch(28% 0 0 / 0.36) 69.27%,
+    oklch(58% 0 0 / 0.72) 100%
+  );
+}

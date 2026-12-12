@@ -1,0 +1,896 @@
+---
+import { Code } from "astro:components";
+import Button from "./Button.astro";
+import DitherOrb from "./DitherOrb.astro";
+import DitherField from "./DitherField.astro";
+import FeatureShape from "./FeatureShape.astro";
+import {
+  DOCTOR_GATES,
+  HOME_DATA,
+  INSTALL_COMMANDS,
+  MORSE_URL,
+  NAMESILO_COUPON,
+  NAMESILO_URL,
+  RELEASE_TAG,
+  REPO_URL,
+  getGuidesByLang,
+  guideHref,
+  type Lang,
+} from "../data/siteContent";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const h = HOME_DATA[lang];
+const guides = getGuidesByLang(lang);
+const copyText = lang === "zh" ? "一键复制" : "Copy";
+const copiedText = lang === "zh" ? "✓ 已复制" : "✓ Copied";
+
+const chamberFeatures =
+  lang === "zh"
+    ? [
+        {
+          kind: 1 as const,
+          title: "纯 IP 握手硬件级拦截",
+          description:
+            "默认开启 ssl_reject_handshake on，任何全网扫描器直扫 VPS 纯 IP:443 在首包即被掐断，零域名与证书字节泄露。",
+        },
+        {
+          kind: 2 as const,
+          title: "海外真实公共学术库伪装",
+          description:
+            "携带正确域名访问时，Nginx 通过 SNI 动态反代海外开放获取公共学术文献站（HTTP 200），彻底告别静态假模板指纹。",
+        },
+        {
+          kind: 3 as const,
+          title: "127.0.0.1 内环隧道与 BBR",
+          description:
+            "V2Ray v5 核心仅绑定本机回环随机高端口，非标准 WebSocket Upgrade 试探一律返 404，配合内核 TCP BBR 满速吞吐。",
+        },
+        {
+          kind: 4 as const,
+          title: "15 分钟自愈与零留存 AI",
+          description:
+            "内置 systemd 后台定时器（VPS 换公网 IP 自动改 DNS 解析）与美国 AWS 零日志无审计 AI 排障工程师。",
+        },
+      ]
+    : [
+        {
+          kind: 1 as const,
+          title: "Bare-IP TLS Handshake Guard",
+          description:
+            "Enforces ssl_reject_handshake on so automated port scanners sweeping raw VPS IPv4:443 drop at packet one with zero cert leak.",
+        },
+        {
+          kind: 2 as const,
+          title: "Live Open-Access Academic Proxy",
+          description:
+            "Valid HTTPS browser visits dynamically reverse-proxy a live public academic archive (HTTP 200) with zero static stub hashes.",
+        },
+        {
+          kind: 3 as const,
+          title: "127.0.0.1 Loopback AEAD + BBR",
+          description:
+            "V2Ray v5 binds exclusively to a randomized loopback port; plain HTTP probes hit Nginx 404 while TCP BBR maximizes throughput.",
+        },
+        {
+          kind: 4 as const,
+          title: "15m Self-Heal & Zero-Log AI",
+          description:
+            "Systemd timer automatically syncs dynamic VPS IP changes to DNS, paired with US AWS zero-retention uncensored AI repair.",
+        },
+      ];
+
+const devTabs = [
+  {
+    title: lang === "zh" ? "01. 60 秒全自动交互部署" : "01. 60-Second Automated Install",
+    description:
+      lang === "zh"
+        ? "支持 Ubuntu 20.04+ 与 Debian 11+ (x86_64 & arm64)，自动清停靠记录、签 ECC 证书并打印终端二维码。"
+        : "Runs on Ubuntu 20.04+ & Debian 11+ (x86_64 & arm64): purges parking IPs, signs ECC TLS 1.3 certs, and prints QR codes.",
+    lang: "bash" as const,
+    code: `# Run as root on a clean Ubuntu or Debian VPS
+${INSTALL_COMMANDS.main}
+
+# Optional: specify a custom external HTTPS port before running
+V2RAY_PORT=8443 ${INSTALL_COMMANDS.main}
+
+# Post-install daily management CLI
+v2ray-ctl info      # Display QR code, vmess:// URI & Clash Meta YAML
+v2ray-ctl doctor    # Execute all 11 deterministic anti-probe & health checks
+v2ray-ctl fix       # Idempotent repair & instant dynamic IPv4 DNS sync
+v2ray-ctl chat      # Launch US AWS zero-retention uncensored AI doctor`,
+  },
+  {
+    title: lang === "zh" ? "02. Nginx 三层流量分流门控" : "02. Three-Lane Nginx Front-Gate",
+    description:
+      lang === "zh"
+        ? "纯 IP 扫描直接拒绝 TLS 握手，秘密路径拦截普通 HTTP 试探，根目录动态呈现真实海外公共学术文献库。"
+        : "Drops raw-IP scans before certificate exchange, filters non-WS probes with 404, and serves live academic HTML at root.",
+    lang: "nginx" as const,
+    code: `server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name your-domain.top;
+    ssl_certificate     /etc/v2ray-mode4/certs/fullchain.pem;
+    ssl_certificate_key /etc/v2ray-mode4/certs/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    location = /archive/stream-9f2a1c4b8e {
+        if ($http_upgrade != "websocket") { return 404; }
+        proxy_pass http://127.0.0.1:28419;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+    }
+
+    location / {
+        proxy_pass https://arxiv.org;
+        proxy_ssl_server_name on;
+        proxy_set_header Host arxiv.org;
+    }
+}`,
+  },
+  {
+    title: lang === "zh" ? "03. V2Ray v5 内环 AEAD 配置" : "03. Loopback V2Ray v5 AEAD JSON",
+    description:
+      lang === "zh"
+        ? "核心进程从不暴露公网网卡，强制启用现代 VMess AEAD 零特征认证（60 秒 UTC 时间窗防重放）。"
+        : "Bound strictly to 127.0.0.1 with modern VMess AEAD authentication (60-second UTC window replay protection).",
+    lang: "json" as const,
+    code: `{
+  "log": { "loglevel": "warning" },
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 28419,
+      "protocol": "vmess",
+      "settings": {
+        "clients": [{ "id": "9f8c2d14-6b3e-4a91-8e52-0c7a41d8f3b2" }]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "wsSettings": { "path": "/archive/stream-9f2a1c4b8e" }
+      }
+    }
+  ],
+  "outbounds": [
+    { "protocol": "freedom", "tag": "direct" },
+    { "protocol": "blackhole", "tag": "block" }
+  ]
+}`,
+  },
+  {
+    title: lang === "zh" ? "04. 11 项确定性体检实况输出" : "04. 11-Gate Doctor Live Output",
+    description:
+      lang === "zh"
+        ? "3 秒逐层实测时钟偏移、BBR、DNS 对齐、证书有效期、纯 IP 防扫与内环 WebSocket 101 握手。"
+        : "Verifies UTC drift, BBR, DNS match, ECC cert validity, bare-IP SNI rejection, and local WS 101 upgrade in 3 seconds.",
+    lang: "text" as const,
+    code: `$ v2ray-ctl doctor
+[PASS] 01. utc_clock_sync       drift +0.14s (< 60s AEAD limit)
+[PASS] 02. tcp_bbr_congestion   bbr + fq kernel queue active
+[PASS] 03. dns_ipv4_alignment   domain A record == live VPS IPv4
+[PASS] 04. tls_ecc_certificate  89 days remaining (ECDSA P-256)
+[PASS] 05. v2ray_loopback_proc  listening on 127.0.0.1:28419 only
+[PASS] 06. nginx_config_syntax  nginx -t ok (ports 80 & 443)
+[PASS] 07. bare_ip_sni_reject   raw IP:443 TLS handshake rejected
+[PASS] 08. academic_camouflage  HTTPS GET / -> 200 OK (Academic HTML)
+[PASS] 09. ws_path_probe_guard  plain GET secret-path -> 404 Not Found
+[PASS] 10. websocket_upgrade    WS Upgrade -> 101 Switching Protocols
+[PASS] 11. systemd_autoheal     15-min self-healing timer active
+
+SUMMARY: 11/11 DETERMINISTIC GATES PASSED (EXIT CODE 0)`,
+  },
+];
+
+// Architectural curve points across 1200x260
+const chartPoints = [228, 218, 222, 198, 204, 178, 166, 172, 142, 124, 130, 96, 74];
+const chartLine = chartPoints.map((y, i) => `${i === 0 ? "M" : "L"}${i * 100},${y}`).join(" ");
+const chartArea = `${chartLine} L1200,260 L0,260 Z`;
+const chartStages =
+  lang === "zh"
+    ? ["阶段 01 · 纯 IP 零泄露防扫", "阶段 02 · ECC P-256 真证书握手", "阶段 03 · 内核 TCP BBR 队列加速", "阶段 04 · 15 分钟换 IP 动态自愈"]
+    : ["STAGE 01 · BARE-IP TLS GUARD", "STAGE 02 · ECC P-256 HANDSHAKE", "STAGE 03 · KERNEL TCP BBR QUEUE", "STAGE 04 · 15M DYNAMIC DNS HEAL"];
+
+const tracks =
+  lang === "zh"
+    ? [
+        {
+          title: "德国 deSEC 免费域名",
+          price: "$0",
+          period: "/永久免绑卡",
+          description: "德国非营利网络安全基金会运营 (*.dedyn.io)，终端输一次邮箱 60 秒即开即用。",
+          isPopular: false,
+          ctaLabel: "查看 0 元免费自建教程",
+          ctaHref: guideHref("zh", "free-v2ray-server"),
+          buttonVariant: "muted" as const,
+          benefits: [
+            "收录于 Mozilla 公共后缀列表 PSL",
+            "独享每周 50 张真证书签发配额",
+            "默认强制开启基金会级 DNSSEC",
+            "走 DNS-01 接口，封 80 端口照样签出证书",
+          ],
+        },
+        {
+          title: "NameSilo 独立顶级域名",
+          price: "$1",
+          period: "/首年 (支付宝约 7 元)",
+          description: "信誉 100% 归你独享，零陌生邻居连坐，连续稳定跑两三年主力首选。",
+          isPopular: true,
+          ctaLabel: "前往 NameSilo 选 $1 独立域名 ↗",
+          ctaHref: NAMESILO_URL,
+          external: true,
+          coupon: NAMESILO_COUPON,
+          buttonVariant: "accent" as const,
+          benefits: [
+            "结账输优惠码 NSCHINA 立减 $1.00",
+            "支持支付宝扫码付款，送永久 WHOIS 隐私保护",
+            "粘贴 API Key 自动清空出厂默认广告停靠 IP",
+            "全自动写 A 记录、签 ECC 证书并开启换 IP 同步",
+            "已有 Cloudflare 域名同样支持 API 秒级接入",
+          ],
+        },
+        {
+          title: "Morse 美国零留存 AI 检修",
+          price: "$0",
+          period: "/注册赠送额度",
+          description: "运行在美国 AWS 零日志环境的无审计推理平台，免国内手机号实名。",
+          isPopular: false,
+          ctaLabel: "领取 Morse 免费 AI 排障额度 ↗",
+          ctaHref: MORSE_URL,
+          external: true,
+          buttonVariant: "default" as const,
+          benefits: [
+            "排查 V2Ray 与端口阻断绝不触发审查拒答",
+            "发送诊断前本地强制抹除 UUID 与令牌密钥",
+            "严格限制只读体检与幂等 v2ray-ctl fix 白名单",
+            "每次修复后强制重跑 11/11 复验通过才报修好",
+          ],
+        },
+      ]
+    : [
+        {
+          title: "German deSEC Domain",
+          price: "$0",
+          period: "/forever",
+          description: "Operated by the German cybersecurity foundation (*.dedyn.io). 60s email activation in terminal.",
+          isPopular: false,
+          ctaLabel: "Read Free Server Guide",
+          ctaHref: guideHref("en", "free-v2ray-server"),
+          buttonVariant: "muted" as const,
+          benefits: [
+            "Listed on Mozilla Public Suffix List",
+            "Dedicated 50 certs/week Let's Encrypt quota",
+            "Mandatory foundation-grade DNSSEC",
+            "DNS-01 validation works even with port 80 blocked",
+          ],
+        },
+        {
+          title: "NameSilo Independent TLD",
+          price: "$1",
+          period: "/first year",
+          description: "100% isolated root domain reputation with zero neighbor abuse for multi-year production uptime.",
+          isPopular: true,
+          ctaLabel: "Register $1 Domain on NameSilo ↗",
+          ctaHref: NAMESILO_URL,
+          external: true,
+          coupon: NAMESILO_COUPON,
+          buttonVariant: "accent" as const,
+          benefits: [
+            "Apply promo code NSCHINA for $1.00 off",
+            "Free lifetime WHOIS privacy (Cards, PayPal, Alipay)",
+            "API wizard auto-purges default parking A records",
+            "Automated ECC P-256 cert & 15m dynamic IP sync",
+            "Existing Cloudflare domains also supported natively",
+          ],
+        },
+        {
+          title: "Morse Zero-Log AI Doctor",
+          price: "$0",
+          period: "/free signup credits",
+          description: "US AWS zero-retention uncensored inference for v2ray-ctl chat with zero phone KYC.",
+          isPopular: false,
+          ctaLabel: "Claim Free Morse AI Credits ↗",
+          ctaHref: MORSE_URL,
+          external: true,
+          buttonVariant: "default" as const,
+          benefits: [
+            "Zero censorship refusals on proxy or firewall logs",
+            "Local regex strips UUIDs & tokens before API calls",
+            "Strict read-only + idempotent v2ray-ctl fix allowlist",
+            "Mandatory 11/11 post-fix verification gate",
+          ],
+        },
+      ];
+---
+
+<!-- 1. Monumental DitherOrb WebGL Hero -->
+<section class="overflow-hidden relative border-b border-muted">
+  <div class="absolute inset-0 mask-radial-from-50% mask-radial-to-90% pointer-events-none">
+    <DitherOrb />
+  </div>
+
+  <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 relative flex flex-col justify-center pt-36 pb-20 lg:min-h-[88svh]">
+    <div class="flex flex-col items-center max-w-3xl mx-auto text-center">
+      <p class="font-mono text-xs uppercase tracking-widest text-muted-foreground border border-muted bg-background/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full">
+        {h.kicker}
+      </p>
+
+      <h1 class="mt-7 text-3xl sm:text-5xl lg:text-6xl tracking-tight font-medium text-foreground text-balance leading-[1.08]">
+        {h.h1Main}
+        <span class="text-muted-foreground block mt-2 text-xl sm:text-3xl lg:text-4xl font-normal">
+          {h.h1Accent}
+        </span>
+      </h1>
+
+      <p class="mt-6 max-w-2xl text-base text-muted-foreground text-balance leading-relaxed">
+        {h.lead}
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <Button isLink href="#domain-tracks" size="base" variant="accent">
+          <span>{lang === "zh" ? "查看 $1 / $0 自动域名方案" : "Explore $1 / $0 Domain Tracks"}</span>
+        </Button>
+        <Button isLink href={guideHref(lang, "v2ray-config")} size="base" variant="muted">
+          <span>{lang === "zh" ? "审阅 Nginx 与 JSON 模板" : "Inspect Config & Nginx JSON"}</span>
+        </Button>
+      </div>
+    </div>
+
+    <!-- Centered Obsidian Command Dock -->
+    <div class="mt-12 max-w-3xl w-full mx-auto border border-muted bg-background/92 backdrop-blur-md shadow-dimensional">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-muted px-4 py-2.5">
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+          {h.installTabs.map((t, idx) => (
+            <button
+              type="button"
+              role="tab"
+              data-cmd-tab={t.id}
+              data-raw-cmd={t.cmd}
+              aria-selected={idx === 0 ? "true" : "false"}
+              class:list={[
+                "px-2.5 py-1 text-xs font-medium transition-opacity cursor-pointer",
+                idx === 0 ? "text-foreground underline underline-offset-8" : "text-muted-foreground opacity-60 hover:opacity-100",
+              ]}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="custom-port-input" class="font-mono text-[11px] text-muted-foreground">
+            {lang === "zh" ? "端口" : "PORT"}
+          </label>
+          <input
+            id="custom-port-input"
+            type="number"
+            min="1"
+            max="65535"
+            value="443"
+            class="w-18 border border-muted bg-surface px-2 py-0.5 font-mono text-xs text-foreground focus:border-foreground outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
+        <code
+          id="live-install-cmd"
+          class="block overflow-x-auto scrollbar-hide font-mono text-xs sm:text-[13px] text-foreground whitespace-nowrap"
+        >
+          {h.installTabs[0].cmd}
+        </code>
+        <Button
+          type="button"
+          size="sm"
+          variant="accent"
+          data-copy-text="dynamic"
+          data-copy-target="live-install-cmd"
+          data-copied-label={copiedText}
+          class="shrink-0"
+        >
+          {copyText}
+        </Button>
+      </div>
+    </div>
+
+    <!-- High-Intent Platform Quick Strip -->
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+      <span class="font-mono uppercase tracking-wider">{lang === "zh" ? "客户端直达:" : "Clients:"}</span>
+      <a href={guideHref(lang, "v2rayn-windows")} class="hover:text-foreground transition-colors underline underline-offset-4">
+        Windows (v2rayN)
+      </a>
+      <a href={guideHref(lang, "v2rayng-android")} class="hover:text-foreground transition-colors underline underline-offset-4">
+        Android (v2rayNG APK)
+      </a>
+      <a href={guideHref(lang, "v2ray-ios-mac")} class="hover:text-foreground transition-colors underline underline-offset-4">
+        iOS Shadowrocket & macOS
+      </a>
+      <a href={guideHref(lang, "v2ray-linux-openwrt")} class="hover:text-foreground transition-colors underline underline-offset-4">
+        Linux & OpenWrt
+      </a>
+      <a href={guideHref(lang, "free-v2ray-server")} class="text-foreground hover:opacity-80 transition-opacity underline underline-offset-4">
+        {lang === "zh" ? "$0 免费自建节点教程" : "Build a Free V2Ray Server"}
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Radial-Lit Architectural Chambers -->
+<section class="border-b border-muted">
+  <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 py-24">
+    <div class="max-w-2xl">
+      <h2 class="text-2xl md:text-3xl lg:text-4xl tracking-tight font-medium text-foreground text-pretty">
+        {lang === "zh" ? "四道硬件级防探测屏障。" : "Four anti-probe defenses."}
+        <span class="text-muted-foreground block mt-1">
+          {lang === "zh" ? "不留一处裸奔指纹。" : "Zero bare-IP fingerprints."}
+        </span>
+      </h2>
+      <p class="mt-5 text-base text-muted-foreground text-balance">
+        {lang === "zh"
+          ? "从收到第一个 TCP SYN 与 TLS ClientHello 握手包开始，将扫描器、审查爬虫与授权客户端彻底物理隔离。"
+          : "Every incoming TLS handshake is classified at the Nginx edge before a single packet can touch V2Ray."}
+      </p>
+    </div>
+
+    <dl class="grid grid-cols-1 gap-8 mt-16 md:grid-cols-2 lg:grid-cols-4">
+      {
+        chamberFeatures.map((item) => (
+          <div class="border border-muted/60 p-6 bg-background">
+            <div class="aspect-square bg-gradient-down overflow-hidden border border-muted/50">
+              <FeatureShape kind={item.kind} class="size-full text-foreground" />
+            </div>
+            <div class="pt-6">
+              <dt>
+                <h3 class="text-base font-medium text-foreground">{item.title}</h3>
+              </dt>
+              <dd class="mt-2">
+                <p class="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+              </dd>
+            </div>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<!-- 3. Shiki Syntax-Highlighted Developer Tabs -->
+<section class="border-b border-muted">
+  <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 py-24">
+    <div class="grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-x-12">
+      <div class="lg:col-span-5">
+        <h2 class="text-2xl md:text-3xl lg:text-4xl tracking-tight font-medium text-foreground text-balance">
+          {lang === "zh" ? "全透明可审计架构。" : "Auditable by design."}
+          <span class="text-muted-foreground block mt-1">
+            {lang === "zh" ? "一行命令全部渲染到位。" : " Provisioned in one line."}
+          </span>
+        </h2>
+
+        <div class="flex flex-col gap-7 mt-12" role="tablist" aria-label="Architecture code tabs">
+          {
+            devTabs.map((tab, index) => (
+              <button
+                type="button"
+                role="tab"
+                id={`dev-tab-${index}`}
+                aria-controls={`dev-panel-${index}`}
+                aria-selected={index === 0 ? "true" : "false"}
+                class="w-full text-left opacity-45 transition-opacity duration-300 aria-selected:opacity-100 hover:opacity-100 cursor-pointer border-l border-muted pl-4 aria-selected:border-foreground"
+                data-dev-tab={index}
+              >
+                <h3 class="text-base font-medium text-foreground">{tab.title}</h3>
+                <p class="mt-1.5 text-sm text-muted-foreground leading-relaxed">{tab.description}</p>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        {
+          devTabs.map((tab, index) => (
+            <div
+              role="tabpanel"
+              id={`dev-panel-${index}`}
+              aria-labelledby={`dev-tab-${index}`}
+              class:list={["h-full", index !== 0 && "hidden"]}
+              data-dev-panel={index}
+            >
+              <div class="flex flex-col h-full">
+                <div class="py-2.5 px-4 border border-b-0 border-muted bg-surface flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <div class="size-2 outline rounded-full outline-secondary-highlight" />
+                    <div class="size-2 outline rounded-full outline-secondary" />
+                    <div class="size-2 outline rounded-full outline-secondary" />
+                    <span class="ml-3 font-mono text-xs text-muted-foreground">{tab.title}</span>
+                  </div>
+                  <button
+                    type="button"
+                    data-copy-text={tab.code}
+                    data-copied-label={copiedText}
+                    class="font-mono text-xs text-foreground hover:text-muted-foreground cursor-pointer"
+                  >
+                    {copyText}
+                  </button>
+                </div>
+                <Code
+                  class="grow scrollbar-hide border border-muted text-xs sm:text-sm p-6 sm:p-8 leading-relaxed"
+                  code={tab.code}
+                  lang={tab.lang}
+                  theme="css-variables"
+                />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Architectural Vector Curve & Monumental Figures -->
+<section class="border-b border-muted">
+  <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 py-24">
+    <div class="max-w-2xl">
+      <h2 class="text-2xl md:text-3xl lg:text-4xl tracking-tight font-medium text-foreground text-pretty">
+        {lang === "zh" ? "确定性验收，拒绝玄学。" : "Deterministic verification."}
+        <span class="text-muted-foreground block mt-1">
+          {lang === "zh" ? "每一层都有实测指标。" : "Measured on every deploy."}
+        </span>
+      </h2>
+    </div>
+
+    <div class="mt-14 border-t border-muted">
+      <svg
+        class="w-full h-52 text-foreground"
+        viewBox="0 0 1200 260"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="stats-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.16"></stop>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <path d={chartArea} fill="url(#stats-area)"></path>
+        <path d={chartLine} stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <ul role="list" class="grid grid-cols-2 sm:grid-cols-4 border-t border-muted">
+        {
+          chartStages.map((stage) => (
+            <li class="py-3 pr-4">
+              <span class="font-mono text-xs text-muted-foreground">{stage}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <dl class="grid grid-cols-2 border-t border-muted lg:grid-cols-4">
+      {
+        h.metrics.map((stat) => (
+          <div class="flex flex-col py-8 pr-6">
+            <dt class="mt-2 text-sm text-muted-foreground">{stat.label}</dt>
+            <dd class="order-first text-2xl md:text-3xl lg:text-4xl tracking-tight font-medium text-foreground font-mono">
+              {stat.value}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<!-- 5. Three-Track Domain & Zero-Retention AI Architecture -->
+<section id="domain-tracks" class="border-b border-muted">
+  <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 py-24">
+    <div class="max-w-2xl">
+      <h2 class="text-2xl md:text-3xl lg:text-4xl tracking-tight font-medium text-foreground text-balance">
+        {lang === "zh" ? "双轨自动域名与零留存 AI。" : "Automated DNS & Zero-Log AI."}
+        <span class="block text-muted-foreground mt-1">
+          {lang === "zh" ? "无需手写任何一条解析记录。" : "Zero manual zone file edits."}
+        </span>
+      </h2>
+      <p class="mt-5 text-base text-muted-foreground text-balance">
+        {lang === "zh"
+          ? "彻底告别无域名纯 IP 裸奔：0 元即刻体验或 1 美元拿下独立顶级域名稳跑多年。"
+          : "Eliminate bare-IP exposure in 60 seconds with $0 foundation DNS or a $1 isolated top-level domain."}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-y-16 mt-16 lg:grid-cols-3 lg:gap-x-12">
+      {
+        tracks.map((plan) => (
+          <div class="flex flex-col justify-between border-t border-muted pt-8">
+            <div>
+              <h3 class="text-base font-medium text-foreground flex items-center gap-3">
+                <span>{plan.title}</span>
+                {plan.isPopular && (
+                  <span class="font-mono inline-flex items-center bg-muted px-3 py-0.5 rounded-full text-foreground text-xs">
+                    {lang === "zh" ? "主力推荐" : "Recommended"}
+                  </span>
+                )}
+              </h3>
+
+              <p class="mt-10 text-3xl lg:text-4xl tracking-tight font-medium text-foreground font-mono">
+                {plan.price}
+                <span class="text-sm text-muted-foreground font-sans ml-1">{plan.period}</span>
+              </p>
+
+              <p class="mt-4 text-sm text-muted-foreground leading-relaxed">{plan.description}</p>
+
+              {plan.coupon && (
+                <div class="mt-6 flex items-center justify-between border border-muted bg-surface px-3.5 py-2.5">
+                  <div>
+                    <span class="block font-mono text-[10px] uppercase text-muted-foreground">
+                      {lang === "zh" ? "立减 $1 优惠码" : "$1 OFF PROMO CODE"}
+                    </span>
+                    <code class="font-mono text-sm font-semibold text-foreground">{plan.coupon}</code>
+                  </div>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="muted"
+                    data-copy-text={plan.coupon}
+                    data-copied-label={copiedText}
+                  >
+                    {lang === "zh" ? "复制 NSCHINA" : "Copy NSCHINA"}
+                  </Button>
+                </div>
+              )}
+
+              <Button
+                isLink
+                href={plan.ctaHref}
+                target={plan.external ? "_blank" : undefined}
+                rel={plan.external ? "noopener noreferrer" : undefined}
+                size="base"
+                variant={plan.buttonVariant}
+                class="w-full mt-6"
+              >
+                {plan.ctaLabel}
+              </Button>
+
+              <ul
+                role="list"
+                class:list={[
+                  "flex flex-col gap-3.5 text-sm mt-8",
+                  plan.isPopular ? "text-foreground" : "text-muted-foreground",
+                ]}
+              >
+                {plan.benefits.map((benefit) => (
+                  <li class="inline-flex items-start gap-3">
+                    <svg class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" aria-hidden="true">
+                      <path d="M5 12l5 5l10 -10" />
+                    </svg>
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 6. 0-to-5 Checklist & Protocol Comparison Tables (Pure Monochrome Hairlines) -->
+<section class="border-b border-muted">
+  <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 py-24 space-y-20">
+    <div>
+      <h2 class="text-2xl md:text-3xl tracking-tight font-medium text-foreground">{h.stepsTitle}</h2>
+      <p class="mt-3 text-sm text-muted-foreground">{h.stepsSub}</p>
+      <div class="mt-8 overflow-x-auto border-t border-muted">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-muted font-mono text-xs uppercase text-muted-foreground">
+            <tr>
+              <th class="py-3.5 pr-4 w-24">{lang === "zh" ? "步骤" : "Step"}</th>
+              <th class="py-3.5 px-4">{lang === "zh" ? "你只需要做什么" : "Your Action"}</th>
+              <th class="py-3.5 pl-4">{lang === "zh" ? "脚本在后台自动替你干了什么" : "Automated Behind the Scenes"}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-muted">
+            {h.steps.map((st) => (
+              <tr>
+                <td class="py-4 pr-4 font-mono text-xs text-muted-foreground">STEP {st.step}</td>
+                <td class="py-4 px-4 font-medium text-foreground">{st.user}</td>
+                <td class="py-4 pl-4 text-muted-foreground">{st.auto}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="text-2xl md:text-3xl tracking-tight font-medium text-foreground">{h.comparisonTitle}</h2>
+      <div class="mt-8 overflow-x-auto border-t border-muted">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-muted font-mono text-xs uppercase text-muted-foreground">
+            <tr>
+              {h.comparisonHeaders.map((th) => (
+                <th class="py-3.5 pr-6">{th}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-muted">
+            {h.comparisonRows.map((row) => (
+              <tr>
+                {row.map((cell, cIdx) => (
+                  <td class:list={[
+                    "py-4 pr-6",
+                    cIdx === 0 || cIdx === 3 ? "text-foreground font-medium" : "text-muted-foreground",
+                  ]}>
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Complete 7-Guide Editorial Index (Descriptive Keyword Anchor Mesh) -->
+<section class="border-b border-muted">
+  <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 py-24">
+    <div class="max-w-2xl">
+      <h2 class="text-2xl md:text-3xl lg:text-4xl tracking-tight font-medium text-foreground">
+        {lang === "zh" ? "全平台客户端下载与深度配置指南" : "Platform & Server Configuration Guides"}
+      </h2>
+    </div>
+
+    <div class="mt-12 divide-y divide-muted border-y border-muted">
+      {guides.map((g) => (
+        <a
+          href={guideHref(lang, g.slug)}
+          class="group grid grid-cols-1 gap-4 py-7 lg:grid-cols-12 lg:items-baseline transition-colors"
+        >
+          <span class="font-mono text-xs text-muted-foreground lg:col-span-2">{g.code}</span>
+          <div class="lg:col-span-6">
+            <h3 class="text-lg font-medium text-foreground group-hover:text-muted-foreground transition-colors">
+              {g.h1}
+            </h3>
+            <p class="mt-1.5 text-sm text-muted-foreground leading-relaxed">{g.description}</p>
+          </div>
+          <span class="text-sm font-medium text-foreground lg:col-span-4 lg:text-right group-hover:translate-x-1 transition-transform">
+            {g.anchorText} →
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 8. Split Hairline Accordion FAQ -->
+<section>
+  <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 py-24 grid grid-cols-1 gap-y-12 lg:grid-cols-3">
+    <div class="lg:pr-8">
+      <h2 class="text-2xl md:text-3xl lg:text-4xl tracking-tight font-medium text-foreground text-pretty">
+        {lang === "zh" ? "高频排障问答。" : "Questions, answered."}
+      </h2>
+      <p class="mt-4 text-base text-muted-foreground text-balance">
+        {lang === "zh"
+          ? "涵盖系统兼容、60 秒时钟同步、换 IP 自动同步 DNS 与 Cloudflare CDN 中转。"
+          : "Covering OS support, 60-second AEAD clock sync, dynamic IP updates, and Cloudflare CDN."}
+      </p>
+    </div>
+
+    <div class="flex flex-col divide-y divide-muted lg:col-span-2">
+      {
+        h.faqs.map((faq, idx) => (
+          <details class="group py-6 cursor-pointer first:pt-0 last:pb-0" open={idx === 0}>
+            <summary class="flex items-start justify-between w-full text-left select-none text-foreground text-lg list-none">
+              <span class="pr-8 font-medium">{faq.q}</span>
+              <svg
+                class="size-5 shrink-0 mt-1 duration-300 group-open:-rotate-45 group-open:text-muted-foreground"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </summary>
+            <p class="pt-4 text-base text-muted-foreground leading-relaxed">{faq.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 9. DitherField WebGL Closing Banner -->
+<section>
+  <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 pt-8">
+    <div class="relative overflow-hidden text-center px-6 pt-20 pb-40 border-x border-t border-muted">
+      <DitherField class="absolute inset-0 pointer-events-none" />
+      <div class="relative">
+        <h2 class="text-2xl md:text-3xl lg:text-4xl tracking-tight font-medium text-foreground text-pretty">
+          {lang === "zh" ? "2 分钟部署你的独享真站伪装服务器。" : "Deploy your stealth V2Ray server today."}
+        </h2>
+        <p class="mt-4 max-w-xl mx-auto text-base text-muted-foreground text-balance">
+          {lang === "zh"
+            ? "MIT 开源免费，全部脚本与 11 项确定性自愈源码在 GitHub 公开可审。"
+            : "100% open-source under MIT. Auditable Bash and Python with deterministic 11-gate verification."}
+        </p>
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <Button isLink size="base" variant="accent" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            <span>{lang === "zh" ? "查看 GitHub 开源仓库 ↗" : "Star & Audit on GitHub ↗"}</span>
+          </Button>
+          <Button isLink size="base" variant="default" href={`${REPO_URL}/releases/latest`} target="_blank" rel="noopener noreferrer">
+            <span>{lang === "zh" ? `下载 ${RELEASE_TAG} 正式版` : `Download ${RELEASE_TAG} Release`}</span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  document.addEventListener("DOMContentLoaded", function () {
+    var cmdTabs = document.querySelectorAll("[data-cmd-tab]");
+    var cmdEl = document.getElementById("live-install-cmd");
+    var portInput = document.getElementById("custom-port-input");
+    var currentBaseCmd = cmdEl ? cmdEl.textContent.trim() : "";
+
+    function refreshCmd() {
+      if (!cmdEl) return;
+      var p = portInput ? String(portInput.value || "443").trim() : "443";
+      if (p && p !== "443" && /^[0-9]+$/.test(p)) {
+        cmdEl.textContent = "V2RAY_PORT=" + p + " " + currentBaseCmd;
+      } else {
+        cmdEl.textContent = currentBaseCmd;
+      }
+    }
+
+    cmdTabs.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        cmdTabs.forEach(function (b) {
+          b.setAttribute("aria-selected", "false");
+          b.className = "px-2.5 py-1 text-xs font-medium transition-opacity cursor-pointer text-muted-foreground opacity-60 hover:opacity-100";
+        });
+        btn.setAttribute("aria-selected", "true");
+        btn.className = "px-2.5 py-1 text-xs font-medium transition-opacity cursor-pointer text-foreground underline underline-offset-8";
+        currentBaseCmd = btn.getAttribute("data-raw-cmd") || currentBaseCmd;
+        refreshCmd();
+      });
+    });
+
+    if (portInput) {
+      portInput.addEventListener("input", refreshCmd);
+    }
+
+    var devTabBtns = document.querySelectorAll("[data-dev-tab]");
+    var devPanels = document.querySelectorAll("[data-dev-panel]");
+    devTabBtns.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var idx = tab.getAttribute("data-dev-tab");
+        devTabBtns.forEach(function (t) {
+          t.setAttribute("aria-selected", String(t === tab));
+        });
+        devPanels.forEach(function (panel) {
+          panel.classList.toggle("hidden", panel.getAttribute("data-dev-panel") !== idx);
+        });
+      });
+    });
+  });
+</script>

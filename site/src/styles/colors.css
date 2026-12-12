@@ -1,0 +1,17 @@
+@theme {
+  --color-background: oklch(15.8% 0.003 285);
+  --color-surface: oklch(19.2% 0.004 282);
+  --color-foreground: oklch(1 0 0);
+  --color-muted-foreground: oklch(73.8% 0.009 278);
+  --color-muted: oklch(24.2% 0.005 268);
+  --color-secondary: oklch(35.42% 0.009 285.95);
+  --color-secondary-highlight: oklch(56.83% 0.015 281.34);
+  --color-accent: oklch(1 0 0);
+  --color-accent-deep: oklch(84% 0 0);
+  --color-accent-foreground: oklch(15.8% 0.003 285);
+  --color-success: oklch(74% 0.19 152);
+  --color-danger: oklch(65% 0.22 25);
+  --color-syntax-keyword: oklch(96% 0.003 286);
+  --color-syntax-value: oklch(85% 0.014 250);
+  --color-syntax-string: oklch(81% 0.05 158);
+}

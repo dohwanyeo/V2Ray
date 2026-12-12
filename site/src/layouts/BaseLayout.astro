@@ -1,0 +1,569 @@
+---
+import "../styles/theme.css";
+import Button from "../components/Button.astro";
+import FeatureShape from "../components/FeatureShape.astro";
+import {
+  BASE_PATH,
+  RELEASE_TAG,
+  REPO_URL,
+  SITE_ORIGIN,
+  getGuidesByLang,
+  guideHref,
+  type Lang,
+} from "../data/siteContent";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  keywords?: string[];
+  ogType?: "website" | "article";
+  publishedAt?: string;
+  updatedAt?: string;
+  canonicalPath: string;
+  zhPath: string;
+  enPath: string;
+  markdownPath: string;
+  noindex?: boolean;
+  jsonLd: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  lang,
+  title,
+  description,
+  keywords = [],
+  ogType = "website",
+  publishedAt,
+  updatedAt = "2026-12-11",
+  canonicalPath,
+  zhPath,
+  enPath,
+  markdownPath,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+const cnHref = `${SITE_ORIGIN}${zhPath}`;
+const enUrl = `${SITE_ORIGIN}${enPath}`;
+const mdUrl = `${SITE_ORIGIN}${markdownPath}`;
+const ogImageUrl = `${SITE_ORIGIN}${BASE_PATH}/og-cover.png`;
+const guides = getGuidesByLang(lang);
+const clientGuides = guides.slice(0, 4);
+const serverGuides = guides.slice(4);
+const homeHref = lang === "zh" ? `${BASE_PATH}/` : `${BASE_PATH}/en/`;
+const switchHref = lang === "zh" ? enPath : zhPath;
+const switchText = lang === "zh" ? "EN" : "中文";
+
+const megaGroups = [
+  {
+    id: "clients",
+    label: lang === "zh" ? "客户端配置" : "Clients",
+    intro:
+      lang === "zh"
+        ? "Windows、Android、iPhone/iPad、macOS 与 OpenWrt 软路由全平台扫码分流指南。"
+        : "Step-by-step setup and split-routing guides for Windows, Android, iOS, macOS, and OpenWrt.",
+    links: clientGuides.map((g) => ({
+      label: g.navLabel,
+      href: guideHref(lang, g.slug),
+      description: g.anchorText,
+    })),
+    featured: {
+      href: guideHref(lang, "v2rayn-windows"),
+      title: lang === "zh" ? "v2rayN 与 v2rayNG 秒级扫码接入" : "Instant QR & URI Client Import",
+      meta: lang === "zh" ? "支持真连接测速与绕过大陆分流" : "VMess AEAD + TLS 1.3 + Split-Tunneling",
+      shape: 1 as const,
+    },
+  },
+  {
+    id: "architecture",
+    label: lang === "zh" ? "防封架构与免费域名" : "Architecture & DNS",
+    intro:
+      lang === "zh"
+        ? "纯 IP 握手拒绝、海外真实学术库反代、$0/$1 自动签证书与 11 项自愈巡检。"
+        : "Bare-IP TLS handshake rejection, academic site camouflage, $0/$1 DNS automation, and 11-gate repair.",
+    links: serverGuides.map((g) => ({
+      label: g.navLabel,
+      href: guideHref(lang, g.slug),
+      description: g.anchorText,
+    })),
+    featured: {
+      href: guideHref(lang, "free-v2ray-server"),
+      title: lang === "zh" ? "$0 德国基金会域名与 $1 独立域名向导" : "$0 deSEC & $1 NameSilo DNS Wizard",
+      meta: lang === "zh" ? "自动清空默认停靠 IP 并签发 ECC 真证书" : "Automated parking-IP cleanup & ECC P-256 TLS",
+      shape: 4 as const,
+    },
+  },
+];
+---
+
+<!doctype html>
+<html
+  lang={lang === "zh" ? "zh-CN" : "en"}
+  class="dark selection:bg-muted-foreground selection:text-background scroll-smooth"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
+    <meta
+      name="robots"
+      content={noindex
+        ? "noindex, follow"
+        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
+    />
+
+    <link rel="icon" type="image/svg+xml" href={`${BASE_PATH}/favicon.svg`} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="zh" href={cnHref} />
+    <link rel="alternate" hreflang="zh-CN" href={cnHref} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="alternate" type="text/markdown" href={mdUrl} title="Markdown version" />
+    <link rel="sitemap" type="application/xml" href={`${SITE_ORIGIN}${BASE_PATH}/sitemap.xml`} />
+
+    <!-- Switzer & Geist Mono Non-Blocking Font Preload -->
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://api.fontshare.com/v2/css?f[]=switzer@1,2&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@1,2&display=swap" />
+    </noscript>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap" />
+    </noscript>
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="V2Ray Server & Camouflage Documentation" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === "zh" ? "zh_CN" : "en_US"} />
+    <meta property="og:locale:alternate" content={lang === "zh" ? "en_US" : "zh_CN"} />
+    {ogType === "article" && publishedAt && <meta property="article:published_time" content={publishedAt} />}
+    {ogType === "article" && updatedAt && <meta property="article:modified_time" content={updatedAt} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="bg-background text-foreground flex flex-col min-h-svh">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-200 focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-background"
+    >
+      {lang === "zh" ? "跳转到正文" : "Skip to content"}
+    </a>
+
+    <!-- Floating Mega-Menu Navigation -->
+    <div id="nav-wrapper" class="fixed top-0 inset-x-0 z-100">
+      <div
+        id="nav-bar"
+        class="relative transition duration-300 border-b border-transparent data-solid:bg-background/90 data-solid:backdrop-blur-md data-solid:border-muted"
+      >
+        <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 relative">
+          <div class="flex items-center justify-between h-16 lg:grid lg:grid-cols-4">
+            <a
+              href={homeHref}
+              aria-label="Homepage"
+              class="text-xl font-medium tracking-tight text-foreground flex items-center gap-2.5"
+              data-mega-close
+            >
+              <span>v2ray<sup class="text-xs text-muted-foreground ml-0.5">®</sup></span>
+              <span class="font-mono text-[11px] text-muted-foreground border border-muted px-2 py-0.5 rounded-full">
+                {RELEASE_TAG}
+              </span>
+            </a>
+
+            <nav aria-label="Main" class="hidden h-full items-center gap-7 lg:flex lg:col-span-2">
+              <a
+                href={homeHref}
+                data-mega-close
+                class="text-sm text-foreground duration-300 hover:text-muted-foreground"
+              >
+                {lang === "zh" ? "一键安装" : "Install"}
+              </a>
+              {
+                megaGroups.map((group) => (
+                  <button
+                    type="button"
+                    data-mega-trigger={group.id}
+                    aria-expanded="false"
+                    aria-controls={`mega-${group.id}`}
+                    class="group flex h-full items-center gap-1.5 text-sm text-foreground outline-none duration-300 hover:text-muted-foreground aria-expanded:text-muted-foreground cursor-pointer"
+                  >
+                    <span>{group.label}</span>
+                    <svg
+                      class="size-3.5 transition-transform duration-300 group-aria-expanded:rotate-45"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      aria-hidden="true"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </button>
+                ))
+              }
+              <a
+                href={guideHref(lang, "v2ray-config")}
+                data-mega-close
+                class="text-sm text-foreground duration-300 hover:text-muted-foreground"
+              >
+                {lang === "zh" ? "配置模板" : "Config JSON"}
+              </a>
+            </nav>
+
+            <div class="hidden items-center justify-end gap-2 lg:flex" data-mega-close>
+              <Button isLink size="sm" variant="muted" href={switchHref}>
+                {switchText}
+              </Button>
+              <Button
+                isLink
+                size="sm"
+                variant="accent"
+                href={REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>GitHub</span>
+                <span aria-hidden="true">↗</span>
+              </Button>
+            </div>
+
+            <div class="flex items-center gap-2 lg:hidden">
+              <Button isLink size="xs" variant="muted" href={switchHref}>
+                {switchText}
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="default"
+                id="mobile-menu-btn"
+                aria-label="Toggle menu"
+                aria-expanded="false"
+              >
+                <span>{lang === "zh" ? "目录" : "Menu"}</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Mega-Menu Panels -->
+      <div class="absolute top-full inset-x-0 hidden pointer-events-none lg:grid">
+        {
+          megaGroups.map((group) => (
+            <div
+              id={`mega-${group.id}`}
+              data-mega-panel={group.id}
+              inert
+              class="relative col-start-1 row-start-1 pointer-events-auto bg-background border-b border-muted invisible opacity-0 -translate-y-2 transition duration-300 ease-out data-open:visible data-open:opacity-100 data-open:translate-y-0"
+            >
+              <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380">
+                <div class="grid grid-cols-4 py-12 gap-8">
+                  <div class="pr-6">
+                    <p class="text-xl font-medium tracking-tight text-foreground">{group.label}</p>
+                    <p class="mt-2 text-sm text-muted-foreground leading-relaxed">{group.intro}</p>
+                  </div>
+                  <ul class="col-span-2 border-b border-muted">
+                    {group.links.map((link) => (
+                      <li class="border-t border-muted">
+                        <a
+                          href={link.href}
+                          class="group grid grid-cols-12 items-baseline py-4 gap-4 outline-none"
+                        >
+                          <span class="col-span-5 text-base font-medium text-foreground duration-300 group-hover:text-muted-foreground">
+                            {link.label}
+                          </span>
+                          <span class="col-span-7 text-sm text-muted-foreground">
+                            {link.description}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a href={group.featured.href} class="group flex flex-col outline-none">
+                    <div class="aspect-video flex items-center justify-center overflow-hidden border-y border-muted bg-gradient-down text-muted-foreground">
+                      <FeatureShape
+                        kind={group.featured.shape}
+                        class="size-36 duration-500 group-hover:text-foreground group-hover:scale-105 transition-transform"
+                      />
+                    </div>
+                    <span class="mt-4 text-base font-medium text-foreground duration-300 group-hover:text-muted-foreground">
+                      {group.featured.title}
+                    </span>
+                    <span class="mt-1 text-sm text-muted-foreground">{group.featured.meta}</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div
+        id="mobile-drawer"
+        class="hidden border-b border-muted bg-background/98 backdrop-blur-xl px-4 py-6 lg:hidden"
+      >
+        <div class="space-y-6">
+          {megaGroups.map((group) => (
+            <div>
+              <div class="font-mono text-xs uppercase tracking-wider text-muted-foreground">{group.label}</div>
+              <ul class="mt-2 divide-y divide-muted border-y border-muted">
+                {group.links.map((link) => (
+                  <li>
+                    <a href={link.href} class="block py-3 text-sm font-medium text-foreground">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div class="flex items-center gap-3 pt-2">
+            <Button isLink size="sm" variant="accent" href={REPO_URL} class="w-full">
+              GitHub ({RELEASE_TAG}) ↗
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="mega-overlay"
+      class="fixed inset-0 z-90 hidden bg-background/70 backdrop-blur-sm invisible opacity-0 transition duration-300 data-open:visible data-open:opacity-100 lg:block"
+    >
+    </div>
+
+    <main id="main-content" class="grow relative z-10">
+      <slot />
+    </main>
+
+    <!-- Architectural Monochrome Footer (Crawl-Depth-1) -->
+    <footer>
+      <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380">
+        <div class="py-16 border-t border-muted">
+          <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+              <a href={homeHref} class="text-3xl font-medium tracking-tighter text-foreground">
+                v2ray<sup class="text-sm text-muted-foreground ml-0.5">®</sup>
+              </a>
+              <p class="max-w-xs mt-5 text-sm text-muted-foreground leading-relaxed">
+                {lang === "zh"
+                  ? "面向 Ubuntu 与 Debian 的生产级 VMess AEAD + WebSocket + Nginx TLS 1.3 真站伪装一键安装与 11 项确定性自愈运维系统。"
+                  : "Open-source VMess AEAD + WebSocket + Nginx TLS 1.3 website camouflage installer and 11-gate self-healing controller for Ubuntu & Debian."}
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:col-span-8">
+              <div>
+                <h2 class="text-sm font-medium text-foreground">
+                  {lang === "zh" ? "客户端配置教程" : "Client Setup Guides"}
+                </h2>
+                <ul role="list" class="mt-4 space-y-2.5 text-sm">
+                  {clientGuides.map((g) => (
+                    <li>
+                      <a href={guideHref(lang, g.slug)} class="text-muted-foreground hover:text-foreground transition-colors">
+                        {g.navLabel}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h2 class="text-sm font-medium text-foreground">
+                  {lang === "zh" ? "服务端与防封架构" : "Server & Camouflage"}
+                </h2>
+                <ul role="list" class="mt-4 space-y-2.5 text-sm">
+                  <li>
+                    <a href={homeHref} class="text-muted-foreground hover:text-foreground transition-colors">
+                      {lang === "zh" ? "V2Ray 一键安装脚本总览" : "V2Ray Server One-Click Install"}
+                    </a>
+                  </li>
+                  {serverGuides.map((g) => (
+                    <li>
+                      <a href={guideHref(lang, g.slug)} class="text-muted-foreground hover:text-foreground transition-colors">
+                        {g.navLabel}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h2 class="text-sm font-medium text-foreground">
+                  {lang === "zh" ? "开源仓库与发行校验" : "Releases & Verification"}
+                </h2>
+                <ul role="list" class="mt-4 space-y-2.5 text-sm">
+                  <li>
+                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-foreground transition-colors">
+                      GitHub (dohwanyeo/V2Ray) ↗
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`${REPO_URL}/releases/latest`} target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-foreground transition-colors">
+                      {lang === "zh" ? `Release ${RELEASE_TAG} 校验包 ↗` : `Release ${RELEASE_TAG} & SHA-256 ↗`}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`${BASE_PATH}/install.sh`} class="text-muted-foreground hover:text-foreground transition-colors">
+                      {lang === "zh" ? "install.sh 静态脚本镜像源" : "install.sh Static Script Mirror"}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`${BASE_PATH}/sitemap.xml`} class="text-muted-foreground hover:text-foreground transition-colors">
+                      XML Sitemap
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-6 mt-20 border-t border-muted text-sm text-muted-foreground">
+            <p>
+              {lang === "zh"
+                ? "© 2026 MIT License · 仅供加密传输与自动化运维研究使用"
+                : "© 2026 MIT License · Encrypted Transport & Linux Automation Research"}
+            </p>
+            <div class="flex items-center gap-6">
+              <a href={`${BASE_PATH}/`} class="hover:text-foreground transition-colors">简体中文</a>
+              <a href={`${BASE_PATH}/en/`} class="hover:text-foreground transition-colors">English</a>
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">GitHub</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", function () {
+        var wrapper = document.getElementById("nav-wrapper");
+        var bar = document.getElementById("nav-bar");
+        var overlay = document.getElementById("mega-overlay");
+        var triggers = Array.prototype.slice.call(document.querySelectorAll("[data-mega-trigger]"));
+        var panels = Array.prototype.slice.call(document.querySelectorAll("[data-mega-panel]"));
+        var mobileBtn = document.getElementById("mobile-menu-btn");
+        var mobileDrawer = document.getElementById("mobile-drawer");
+        var current = null;
+        var closeTimer;
+
+        function updateBar() {
+          if (!bar) return;
+          var isMobileOpen = mobileDrawer && !mobileDrawer.classList.contains("hidden");
+          var solid = window.scrollY > 16 || current !== null || isMobileOpen;
+          bar.toggleAttribute("data-solid", Boolean(solid));
+        }
+
+        function setOpen(id) {
+          current = id;
+          triggers.forEach(function (t) {
+            t.setAttribute("aria-expanded", String(t.getAttribute("data-mega-trigger") === id));
+          });
+          panels.forEach(function (p) {
+            var open = p.getAttribute("data-mega-panel") === id;
+            p.toggleAttribute("data-open", open);
+            p.inert = !open;
+          });
+          if (overlay) overlay.toggleAttribute("data-open", id !== null);
+          updateBar();
+        }
+
+        triggers.forEach(function (t) {
+          var id = t.getAttribute("data-mega-trigger");
+          t.addEventListener("pointerenter", function (e) {
+            if (e.pointerType !== "mouse") return;
+            clearTimeout(closeTimer);
+            setOpen(id);
+          });
+          t.addEventListener("click", function () {
+            setOpen(current === id ? null : id);
+          });
+        });
+
+        document.querySelectorAll("[data-mega-close]").forEach(function (el) {
+          el.addEventListener("pointerenter", function () {
+            setOpen(null);
+          });
+        });
+
+        if (wrapper) {
+          wrapper.addEventListener("pointerenter", function () {
+            clearTimeout(closeTimer);
+          });
+          wrapper.addEventListener("pointerleave", function (e) {
+            if (e.pointerType !== "mouse" || current === null) return;
+            closeTimer = setTimeout(function () {
+              setOpen(null);
+            }, 140);
+          });
+        }
+
+        if (overlay) {
+          overlay.addEventListener("click", function () {
+            setOpen(null);
+          });
+        }
+
+        if (mobileBtn && mobileDrawer) {
+          mobileBtn.addEventListener("click", function () {
+            var hidden = mobileDrawer.classList.toggle("hidden");
+            mobileBtn.setAttribute("aria-expanded", String(!hidden));
+            updateBar();
+          });
+        }
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && current !== null) setOpen(null);
+        });
+        window.addEventListener("scroll", updateBar, { passive: true });
+        updateBar();
+
+        document.querySelectorAll("[data-copy-text]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var targetId = btn.getAttribute("data-copy-target");
+            var text = targetId
+              ? (document.getElementById(targetId)?.textContent || "")
+              : (btn.getAttribute("data-copy-text") || "");
+            if (!text) return;
+            var orig = btn.innerHTML;
+            var okLabel = btn.getAttribute("data-copied-label") || "✓ Copied";
+            navigator.clipboard.writeText(text.trim()).then(function () {
+              btn.innerHTML = okLabel;
+              setTimeout(function () {
+                btn.innerHTML = orig;
+              }, 1800);
+            });
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

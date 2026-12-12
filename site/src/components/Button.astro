@@ -1,0 +1,54 @@
+---
+interface Props {
+  variant?: "default" | "accent" | "muted";
+  size?: "xs" | "sm" | "base" | "md";
+  isLink?: boolean;
+  href?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  variant = "default",
+  size = "sm",
+  isLink = false,
+  href,
+  class: className = "",
+  ...rest
+} = Astro.props;
+
+const variantMap = {
+  default:
+    "text-foreground bg-linear-to-t from-secondary to-secondary-highlight hover:from-secondary-highlight hover:to-secondary",
+  accent:
+    "text-accent-foreground bg-linear-to-t from-accent-deep to-accent hover:from-accent hover:to-accent-deep",
+  muted:
+    "text-foreground bg-linear-to-t from-background to-muted hover:from-muted hover:to-background",
+};
+
+const sizeMap = {
+  xs: "rounded-md h-8 px-3.5 text-xs",
+  sm: "rounded-lg h-9 px-4 text-xs",
+  base: "rounded-lg h-10 px-5 text-sm",
+  md: "rounded-lg h-11 px-6 text-sm",
+};
+
+const classes = [
+  "inline-flex items-center justify-center gap-2 text-center font-medium shadow-dimensional transition-colors duration-300 cursor-pointer select-none",
+  variantMap[variant],
+  sizeMap[size],
+  className,
+].join(" ");
+---
+
+{
+  isLink ? (
+    <a href={href} class={classes} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button class={classes} {...rest}>
+      <slot />
+    </button>
+  )
+}

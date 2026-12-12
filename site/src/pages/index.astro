@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LandingView from "../components/LandingView.astro";
+import { BASE_PATH, HOME_DATA, RELEASE_TAG, REPO_URL, SITE_ORIGIN } from "../data/siteContent";
+
+const h = HOME_DATA.zh;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_ORIGIN}${BASE_PATH}/#website`,
+      url: `${SITE_ORIGIN}${BASE_PATH}/`,
+      name: "V2Ray 一键安装脚本与 VPS 搭建文档",
+      inLanguage: ["zh-CN", "en"],
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_ORIGIN}${BASE_PATH}/#software`,
+      name: "V2Ray One-Click Install & Camouflage Script",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Ubuntu 20.04+, Debian 11+ (Linux x86_64 & arm64)",
+      softwareVersion: RELEASE_TAG,
+      license: "https://opensource.org/licenses/MIT",
+      downloadUrl: `${REPO_URL}/releases/download/${RELEASE_TAG}/install.sh`,
+      url: `${SITE_ORIGIN}${BASE_PATH}/`,
+      description: h.metaDesc,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      name: "dohwanyeo/V2Ray",
+      codeRepository: REPO_URL,
+      programmingLanguage: ["Bash", "Python"],
+      runtimePlatform: "Linux (Ubuntu, Debian)",
+      version: RELEASE_TAG,
+      license: "https://opensource.org/licenses/MIT",
+    },
+    {
+      "@type": "HowTo",
+      name: h.stepsTitle,
+      description: h.stepsSub,
+      step: h.steps.map((s, idx) => ({
+        "@type": "HowToStep",
+        position: idx + 1,
+        name: `Step ${s.step}`,
+        text: `${s.user} (${s.auto})`,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: h.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang="zh"
+  title={h.metaTitle}
+  description={h.metaDesc}
+  keywords={["v2ray", "v2ray 一键脚本", "v2ray 搭建", "v2ray 教程", "vmess ws tls", "vps 搭建 v2ray"]}
+  canonicalPath={`${BASE_PATH}/`}
+  zhPath={`${BASE_PATH}/`}
+  enPath={`${BASE_PATH}/en/`}
+  markdownPath={`${BASE_PATH}/index.md`}
+  jsonLd={jsonLd}
+>
+  <LandingView lang="zh" />
+</BaseLayout>

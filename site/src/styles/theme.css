@@ -1,0 +1,68 @@
+@import "./shiki.css";
+@import "./gradients.css";
+@import "tailwindcss";
+@import "./colors.css";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Switzer", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --text-10xl: 10rem;
+  --text-12xl: 12rem;
+  --shadow-dimensional:
+    inset 0 0 0.5px 1px hsla(0, 0%, 100%, 0.12),
+    0 0 0 1px hsla(0, 0%, 0%, 0.22),
+    0 0.3px 0.4px hsla(0, 0%, 0%, 0.08),
+    0 0.9px 1.5px hsla(0, 0%, 0%, 0.14),
+    0 3.5px 6px hsla(0, 0%, 0%, 0.28);
+}
+
+:root {
+  color-scheme: dark;
+  font-feature-settings:
+    "liga" 1,
+    "calt" 1,
+    "dlig" 1,
+    "ss07" 1,
+    "ss08" 1,
+    "zero" 1,
+    "tnum" 1,
+    "cv03" 1,
+    "cv04" 1,
+    "cv01" 1,
+    "cv02" 1;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+}
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
