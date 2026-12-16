@@ -139,7 +139,36 @@ NSCHINA
 5. Select option `1` in the installer and paste the API key. The script automatically lists your domains, deletes NameSilo's default parking A records, binds your VPS IPv4, and issues a Let's Encrypt ECC-256 certificate.
 
 > [!TIP]
-> **Why Manual NameSilo Setups Fail ACME Validation**: Fresh NameSilo domains ship with multiple default parking A records. Beginners often add their VPS IP without deleting the default parking records, causing round-robin DNS failures during certificate issuance. Our API wizard wipes every stale parking record automatically. Existing **Cloudflare** domains are also supported via option `3` with a Zone DNS Edit API Token.
+> **Why Manual NameSilo Setups Fail ACME Validation**: Fresh NameSilo domains ship with multiple default parking A records. Beginners often add their VPS IP without deleting the default parking records, causing round-robin DNS failures during certificate issuance. Our API wizard wipes every stale parking record automatically. Existing **Cloudflare** domains can use **Track C (Official Cloudflare `cf` CLI One-Sentence AI Onboarding)** below with zero API token copying, or option `3` inside the terminal wizard.
+
+### Track C: Official Cloudflare `cf` CLI One-Sentence AI Deploy & Blocked-IP Rescue
+
+If your domain is already on Cloudflare, you never need to hunt for Zone IDs or mint manual API tokens in the web dashboard. Install Cloudflare's official **`cf` CLI** (`https://developers.cloudflare.com/cf/`) once on your laptop and sign in via browser:
+
+```bash
+npm install -g cf && cf auth login
+```
+
+Then send **one plain sentence** to your desktop coding agent (Claude Code, Cursor, Codex, or Windsurf) with zero Cloudflare credentials ever stored on the VPS:
+
+```text
+Deploy a V2Ray Mode 4 stealth node on my VPS 203.0.113.88: use my local cf CLI on zone example.com to create a grey-cloud A record docs.example.com pointing to 203.0.113.88 (delete any conflicting A/AAAA/CNAME first), then SSH in as root to run V2RAY_DOMAIN=docs.example.com bash <(curl -fsSL https://v2ray.now/sh) and verify 11/11 doctor checks pass.
+```
+
+**10-Second Blocked-IP Rescue (Even When SSH Is Unreachable)**: If your VPS direct IPv4 ever gets blocked so you cannot even SSH into the server, tell your local desktop AI one sentence:
+
+```text
+My V2Ray node docs.example.com is blocked on direct IP. Use my local cf CLI on zone example.com to set docs.example.com proxied=true, lock zone ssl to strict, and turn websockets on.
+```
+
+Your agent runs four official `cf` CLI commands locally (also available on the VPS via `v2ray-ctl cf-cdn --on` or `--print-cmd`), reviving every mobile and desktop client immediately without changing client `vmess://` links while the 15-minute `systemd` timer automatically preserves Orange Cloud mode:
+
+```bash
+REC_ID=$(cf dns records list --zone example.com --name docs.example.com --type A | jq -r '.[0].id')
+cf dns records edit "$REC_ID" --zone example.com --body '{"proxied":true}'
+cf zones settings edit ssl --zone example.com --body '{"value":"strict"}'
+cf zones settings edit websockets --zone example.com --body '{"value":"on"}'
+```
 
 ### Track B: \$0 Instant Free Domain via deSEC.io (German Security Foundation)
 
@@ -214,16 +243,16 @@ All deployments use modern **VMess AEAD (`alterId: 0`) + WebSocket + TLS 1.3**, 
 > [!WARNING]
 > **60-Second Clock Sync Requirement**: VMess AEAD requires your phone or PC clock to match UTC within **60 seconds**. If `v2ray-ctl doctor` passes all 11 checks on the server while your client times out, toggle automatic network time sync off and back on in your device settings.
 
-### Desktop SSH AI Assistant Prompt (Cursor / Claude Code / Windsurf)
+### Desktop SSH & `cf` CLI AI Assistant Prompt (Claude Code / Cursor / Codex / Windsurf)
 
-If you manage servers from a desktop AI coding assistant with SSH access, paste this English audit instruction directly:
+If you manage servers and Cloudflare from a desktop AI coding assistant, paste this instruction directly:
 
 ```text
-Connect to my authorized Linux VPS over SSH and audit the V2Ray Mode 4 deployment safely:
-1. Execute `v2ray-ctl doctor --json` first to inspect all 11 deterministic health checks (UTC clock drift, BBR, DNS alignment, ECC TLS validity, V2Ray loopback listener, Nginx syntax, bare-IP TLS handshake rejection, academic camouflage HTTP 200, non-WebSocket 404 probe guard, WebSocket 101 upgrade, and autoheal systemd timer).
+Audit or rescue my authorized Linux V2Ray Mode 4 server safely:
+1. Over SSH, execute `v2ray-ctl doctor --json` first to inspect all 11 deterministic health checks (UTC clock drift, BBR, DNS or Cloudflare Anycast alignment, ECC TLS validity, V2Ray loopback listener, Nginx syntax, bare-IP TLS handshake rejection, academic camouflage HTTP 200, non-WebSocket 404 probe guard, WebSocket 101 upgrade, and autoheal systemd timer).
 2. Never print or expose raw UUIDs, TLS private keys, or API tokens from `/etc/v2ray-mode4/` in chat output.
-3. If any check fails, run `v2ray-ctl fix` and re-run `v2ray-ctl doctor --json` to confirm 11/11 checks pass before reporting completion.
-4. If all 11 server checks pass while client connectivity fails from my local network, verify local UTC clock synchronization within 60 seconds and test HTTPS reachability to the configured domain on port 443.
+3. If any server check fails, run `v2ray-ctl fix` and re-run `v2ray-ctl doctor --json` to confirm 11/11 checks pass.
+4. If all 11 server checks pass (or SSH itself times out because direct VPS IPv4 is blocked) and the domain is on Cloudflare, use my local `cf` CLI to enable Orange Cloud CDN rescue: look up the A record via `cf dns records list --zone <zone> --name <fqdn> --type A`, set `{"proxied":true}` via `cf dns records edit`, and enforce `cf zones settings edit ssl --zone <zone> --body '{"value":"strict"}'` plus `cf zones settings edit websockets --zone <zone> --body '{"value":"on"}'`.
 ```
 
 ---
@@ -236,7 +265,8 @@ Connect to my authorized Linux VPS over SSH and audit the V2Ray Mode 4 deploymen
 | :--- | :--- |
 | `v2ray-ctl info` | Reprint connection parameters, `vmess://` URI, Clash Meta YAML line, and QR code |
 | `v2ray-ctl doctor` | Run all 11 deterministic health and anti-probe checks (`--json` for structured output) |
-| `v2ray-ctl fix` | Run idempotent repair (also syncs new dynamic VPS IPv4 to your DNS provider immediately) |
+| `v2ray-ctl fix` | Run idempotent repair (syncs new dynamic VPS IPv4 to DNS while preserving Orange Cloud state) |
+| `v2ray-ctl cf-cdn --on` | Enable Cloudflare Orange Cloud CDN + `Full (Strict)` + WebSockets via `cf` CLI or saved token (`--off` for direct BBR, `--print-cmd` for local commands) |
 | `v2ray-ctl chat` | Start US zero-retention uncensored AI troubleshooting (includes offline fallback KB) |
 | `v2ray-ctl set-morse-key` | Configure or rotate your local Morse `sk_morse_` API key |
 | `bash install.sh --uninstall` | Cleanly remove Mode 4 configs, Nginx vhost, and `systemd` timer |
@@ -262,10 +292,10 @@ No. Deployments configured with Track A (NameSilo / Cloudflare API) or Track B (
 </details>
 
 <details>
-<summary><strong>3. Can I enable Cloudflare CDN proxying during heavy network congestion?</strong></summary>
+<summary><strong>3. Can I rescue a blocked IP or bypass peak congestion with the Cloudflare `cf` CLI?</strong></summary>
 <br>
 
-Yes. Because Mode 4 runs standard `VMess + WebSocket + TLS 1.3` on port `443`, you can switch your Cloudflare DNS record from DNS-Only (grey cloud) to Proxied (orange cloud) at any time, provided Cloudflare `SSL/TLS` mode is set to **`Full (Strict)`**.
+Yes. Mode 4 runs standard `VMess + WebSocket + TLS 1.3` on port `443`. Keep the record grey-cloud (DNS-only) for maximum direct BBR throughput; whenever direct routing experiences loss or an IP block, let your desktop AI run `cf dns records edit` (`{"proxied":true}`), `cf zones settings edit ssl` (`{"value":"strict"}`), and `cf zones settings edit websockets` (`{"value":"on"}`) locally (or run `v2ray-ctl cf-cdn --on` on the server) to restore full connectivity in 10 seconds without touching client configs.
 
 </details>
 

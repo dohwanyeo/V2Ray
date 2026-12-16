@@ -258,6 +258,8 @@ open_firewall_ports() {
 run_full_install() {
     local ext_port="${V2RAY_PORT:-443}"
     local custom_proxy="${V2RAY_PROXY_URL:-}"
+    local pre_domain="${V2RAY_DOMAIN:-}"
+    local use_cf_cli="${V2RAY_CF_CLI:-0}"
 
     require_root_and_os
     enable_ntp_and_bbr
@@ -266,7 +268,7 @@ run_full_install() {
     install_v2ray_core
     install_acme_sh
 
-    if [[ -e /dev/tty ]]; then
+    if [[ -z "${pre_domain}" && -e /dev/tty ]]; then
         echo ""
         read -r -p "请输入对外 HTTPS 端口 [直接回车默认 443，如需非标端口可填如 8443/55555]: " input_port </dev/tty || true
         if [[ -n "${input_port:-}" ]]; then
@@ -275,7 +277,16 @@ run_full_install() {
     fi
 
     local wiz_env="${STATE_DIR}/wizard.env"
-    if [[ -e /dev/tty ]]; then
+    if [[ -n "${pre_domain}" ]]; then
+        local cf_args=()
+        if [[ "${use_cf_cli}" == "1" ]]; then
+            cf_args+=(--cf-cli)
+        fi
+        if [[ -n "${CF_API_TOKEN:-}" ]]; then
+            cf_args+=(--cf-token "${CF_API_TOKEN}")
+        fi
+        python3 "${LIB_DIR}/domain_wizard.py" wizard --domain "${pre_domain}" "${cf_args[@]}" --out-env "${wiz_env}"
+    elif [[ -e /dev/tty ]]; then
         python3 "${LIB_DIR}/domain_wizard.py" wizard --out-env "${wiz_env}" </dev/tty
     else
         python3 "${LIB_DIR}/domain_wizard.py" wizard --out-env "${wiz_env}"
@@ -304,7 +315,17 @@ run_full_install() {
     "${CTL_BIN}" doctor || true
     "${CTL_BIN}" info
 
-    if [[ -e /dev/tty ]]; then
+    if [[ -n "${MORSE_API_KEY:-}" ]]; then
+        python3 - "${MORSE_API_KEY}" <<'PY'
+import json, os, sys
+k = sys.argv[1].strip()
+if k.startswith("sk_morse_"):
+    p = "/etc/v2ray-mode4/morse.json"
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump({"api_key": k}, f)
+PY
+    elif [[ -z "${pre_domain}" && -e /dev/tty ]]; then
         read -r -p "是否现在配置 Morse 美国零留存无审计 AI 排障密钥 (回车跳过，后续随时跑 v2ray-ctl chat 配置)？[y/N]: " cfg_ai </dev/tty || true
         if [[ "${cfg_ai:-}" =~ ^[Yy]$ ]]; then
             "${CTL_BIN}" set-morse-key </dev/tty || true
@@ -357,20 +378,26 @@ show_menu() {
 main() {
     case "${1:-}" in
         --install)   run_full_install ;;
+        --domain)
+            [[ -n "${2:-}" ]] || fatal "--domain 参数后需填写域名 (例如 --domain docs.example.com)。"
+            export V2RAY_DOMAIN="${2}"
+            run_full_install
+            ;;
         --doctor)    exec "${CTL_BIN}" doctor ;;
         --fix)       exec "${CTL_BIN}" fix ;;
+        --cf-cdn)    shift; exec "${CTL_BIN}" cf-cdn "$@" ;;
         --chat)      shift; exec "${CTL_BIN}" chat "$@" ;;
         --info)      exec "${CTL_BIN}" info ;;
         --uninstall) run_uninstall ;;
         "")
-            if [[ -f "${STATE_DIR}/state.json" && -x "${CTL_BIN}" && -e /dev/tty ]]; then
+            if [[ -z "${V2RAY_DOMAIN:-}" && -f "${STATE_DIR}/state.json" && -x "${CTL_BIN}" && -e /dev/tty ]]; then
                 show_menu
             else
                 run_full_install
             fi
             ;;
         *)
-            echo "用法: $0 [--install | --doctor | --fix | --chat | --info | --uninstall]"
+            echo "用法: $0 [--install | --domain <fqdn> | --doctor | --fix | --cf-cdn [--on|--off|--status|--print-cmd] | --chat | --info | --uninstall]"
             exit 1
             ;;
     esac

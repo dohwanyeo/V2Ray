@@ -4,14 +4,29 @@ import { BASE_PATH, MAIN_SITE_ORIGIN, SPEC_ORIGIN } from "../../../data/specCont
 
 export const SPEC_SKILL_MD = `---
 name: v2ray-ctl-protocol-spec
-description: Protocol and CLI engineering specification for v2ray-ctl 11-gate JSON diagnostics, Nginx ssl_reject_handshake SNI defense, and ACME ECDSA P-256 DDNS automation.
+description: Protocol and CLI engineering specification for v2ray-ctl 11-gate JSON diagnostics, Cloudflare cf CLI zero-token provisioning and Full (Strict) CDN rescue, Nginx ssl_reject_handshake SNI defense, and ACME ECDSA P-256 DDNS automation.
 ---
 
 # V2Ray Mode 4 & v2ray-ctl Protocol Specification Skill
 
 ## Overview
 
-Reference specification for parsing \`v2ray-ctl doctor --json\` output, exit codes, and Nginx TLS 1.3 \`ssl_reject_handshake\` anti-probing state machines.
+Reference specification for non-interactive \`V2RAY_DOMAIN\` deployment, official Cloudflare \`cf\` CLI DNS/SSL orchestration, parsing \`v2ray-ctl doctor --json\` output, exit codes, and Nginx TLS 1.3 \`ssl_reject_handshake\` anti-probing state machines.
+
+## Official Cloudflare \`cf\` CLI Agent Workflow
+
+1. **Zero-Token Provisioning (Grey-Cloud Direct BBR)**:
+   \`\`\`bash
+   cf dns records create --zone <zone> --body '{"type":"A","name":"<fqdn>","content":"<vps_ipv4>","ttl":1,"proxied":false}'
+   ssh root@<vps_ipv4> "V2RAY_DOMAIN=<fqdn> bash <(curl -fsSL https://v2ray.now/sh)"
+   \`\`\`
+2. **10-Second Blocked-IP CDN Rescue (No SSH Needed)**:
+   \`\`\`bash
+   REC_ID=$(cf dns records list --zone <zone> --name <fqdn> --type A | jq -r '.[0].id')
+   cf dns records edit "$REC_ID" --zone <zone> --body '{"proxied":true}'
+   cf zones settings edit ssl --zone <zone> --body '{"value":"strict"}'
+   cf zones settings edit websockets --zone <zone> --body '{"value":"on"}'
+   \`\`\`
 
 ## Key Specification Endpoints
 

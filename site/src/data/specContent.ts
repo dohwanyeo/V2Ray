@@ -36,7 +36,7 @@ export const SPEC_ORIGIN = "https://dohwanyeo.github.io";
 export const BASE_PATH = "/V2Ray";
 export const MAIN_SITE_ORIGIN = "https://v2ray.now";
 export const REPO_URL = "https://github.com/dohwanyeo/V2Ray";
-export const RELEASE_TAG = "v1.3.0";
+export const RELEASE_TAG = "v1.4.0";
 export const NAMESILO_URL = "https://www.namesilo.com/?rid=041c026wk";
 export const NAMESILO_COUPON = "NSCHINA";
 export const MORSE_URL = "https://trymorse.ai/r/7umqje95";
@@ -129,7 +129,7 @@ export const SPEC_DOCS: SpecDoc[] = [
     h1: "V2Ray Mode 4 开源防探测架构规范与工程不变量白皮书",
     description:
       "面向系统架构师与 Linux 运维工程师的 V2Ray Mode 4 技术白皮书：定义 Nginx TLS 1.3 前置分流状态机、127.0.0.1 内环隔离契约与 11 项确定性验收不变量。",
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-16",
     readingTime: "8 分钟技术规范",
     keywords: [
       "v2ray mode 4 架构规范",
@@ -192,7 +192,7 @@ export const SPEC_DOCS: SpecDoc[] = [
           rows: [
             ["G01", "utc_clock_sync", "本机 UTC 与权威 HTTP Date 绝对偏差 < 60 秒", "拉起 chrony / systemd-timesyncd 强制步进校时"],
             ["G02", "tcp_bbr_congestion", "net.ipv4.tcp_congestion_control 等于 bbr", "写入 /etc/sysctl.d/99-v2ray-bbr.conf 并即时加载"],
-            ["G03", "dns_ipv4_alignment", "权威 DNS A 记录与本机出口公网 IPv4 完全一致", "调用已托管的 NameSilo / deSEC / CF API 覆写 A 记录"],
+            ["G03", "dns_ipv4_alignment", "权威 DNS A 记录等于本机公网 IPv4 或处于 Cloudflare 橙云 Anycast 代理段", "调用已托管的 NameSilo / deSEC / cf CLI / CF API 覆写源站 IP 并保留橙云代理状态"],
             ["G04", "tls_ecc_certificate", "ECC P-256 证书链完整且剩余有效期 > 15 天", "触发 acme.sh 续签并平滑重载 Nginx"],
             ["G05", "v2ray_loopback_proc", "v2ray systemd 服务 active 且仅监听 127.0.0.1", "修正监听地址并重启 v2ray.service"],
             ["G06", "nginx_config_syntax", "nginx -t 零错误且占用公网 80/443 套接字", "回滚损坏片段并重启 nginx.service"],
@@ -249,7 +249,7 @@ export const SPEC_DOCS: SpecDoc[] = [
     h1: "v2ray-ctl CLI 运维命令参考、退出码与 11 项 JSON 遥测字典",
     description:
       "完整定义 v2ray-ctl 命令行工具的子命令参数、POSIX 退出状态码、doctor --json 结构化遥测字段以及本机正则脱敏后的零留存 AI 诊断协议。",
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-16",
     readingTime: "9 分钟接口手册",
     keywords: [
       "v2ray-ctl 命令参考",
@@ -272,6 +272,8 @@ export const SPEC_DOCS: SpecDoc[] = [
             ["v2ray-ctl doctor", "只读全检", "0 (11/11 全部通过)", "10 (至少 1 项门控未通过，终端列出修复项)"],
             ["v2ray-ctl doctor --json", "只读机器输出", "0 (status=healthy)", "10 (status=degraded，stdout 输出标准 JSON)"],
             ["v2ray-ctl fix", "幂等写修复", "0 (修复后复测 11/11)", "20 (外部物理阻断，如云厂商安全组未放行 443)"],
+            ["v2ray-ctl cf-cdn --on", "Cloudflare 橙云复活", "0 (开启 Proxied + SSL Full Strict + WS)", "1 (本地无 cf CLI 会话时自动打印桌面 AI 一句话复活指令)"],
+            ["v2ray-ctl cf-cdn --off", "切回灰云直连", "0 (恢复灰云 DNS-only 直连 BBR)", "1 (输出本地 cf CLI 切换指令)"],
             ["v2ray-ctl qr", "只读凭据展示", "0 (渲染 ANSI 二维码)", "2 (未找到 /etc/v2ray/mode4-state.env)"],
             ["v2ray-ctl url", "只读链接输出", "0 (输出 vmess:// 串)", "2 (状态文件缺失或未初始化)"],
             ["v2ray-ctl renew-dns", "幂等 DNS 同步", "0 (公网 IP 与解析对齐)", "15 (DNS API 令牌失效或网络不可达)"],
@@ -368,7 +370,7 @@ def redact_telemetry(raw: str, domain: str, ipv4: str, ws_path: str) -> str:
     h1: "主动端口扫描与 TLS SNI 证书泄露防御：Nginx ssl_reject_handshake 协议级拆解",
     description:
       "从数据包握手层面拆解全网 IPv4 扫描器与主动探测系统的识别机制，对比裸奔纯 IP、自签证书与 Nginx ssl_reject_handshake 真站反代架构的抗封锁表现。",
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-16",
     readingTime: "10 分钟协议分析",
     keywords: [
       "nginx ssl_reject_handshake v2ray",
@@ -489,7 +491,7 @@ curl -sI https://node.your-private-domain.example/ | head -n 5`,
     h1: "ACME ECC P-256 真证书自动化签发与 15 分钟动态 IPv4 DDNS 状态机规范",
     description:
       "详解 NameSilo XML API 默认停靠记录自动清洗算法、德国 deSEC 基金会免费域名自动化注册流、Let's Encrypt ECDSA P-256 签发与动态公网 IP 漂移自愈机制。",
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-16",
     readingTime: "9 分钟工程规范",
     keywords: [
       "acme.sh ecc p-256 自动续签",
@@ -511,7 +513,7 @@ curl -sI https://node.your-private-domain.example/ | head -n 5`,
           rows: [
             ["NameSilo 独立顶级域名", "约 $1 (用优惠码 NSCHINA 立减 $1，支持支付宝)", "XML API 自动拉取 dnsListRecords 清空全部旧停靠 IP 并写入新 A 记录", "主力生产节点首选，根域信誉完全物理独享"],
             ["德国 deSEC 基金会子域", "$0 永久免费 (非营利安全基金会运营，仅需邮箱)", "REST Token 自动创建专属 *.dedyn.io 权威记录并配齐 DNSSEC", "零预算练手或配合免费云主机测试环境"],
-            ["已有 Cloudflare 托管域", "$0 额外开销 (复用既有域名)", "Zone Scoped API Token 自动创建灰云 DNS-only 子域记录", "手头已有现成 Cloudflare 托管域名的老手"],
+            ["已有 Cloudflare 托管域", "$0 额外开销 (复用既有域名)", "支持本地官方 cf CLI 一句话免 Token 写灰云记录，也支持 API Token 与 cf-cdn --on 橙云 Full Strict 复活", "使用 Claude Code / Cursor 桌面 AI 或已有 Cloudflare 域名的用户"],
           ],
         },
         callout: {
@@ -594,7 +596,7 @@ WantedBy=timers.target`,
     h1: "V2Ray Mode 4 Anti-Probe Architecture Specification & System Invariants",
     description:
       "Open-source engineering whitepaper for V2Ray Mode 4 on Linux: Nginx TLS 1.3 edge classification state machine, 127.0.0.1 loopback isolation contract, and 11 deterministic verification gates.",
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-16",
     readingTime: "8 min specification",
     keywords: [
       "v2ray mode 4 architecture",
@@ -657,7 +659,7 @@ WantedBy=timers.target`,
           rows: [
             ["G01", "utc_clock_sync", "Absolute UTC offset vs HTTP Date < 60 seconds", "Enables chrony or systemd-timesyncd and steps system clock"],
             ["G02", "tcp_bbr_congestion", "net.ipv4.tcp_congestion_control == bbr", "Applies /etc/sysctl.d/99-v2ray-bbr.conf via sysctl --system"],
-            ["G03", "dns_ipv4_alignment", "Public DNS A record equals live VPS egress IPv4", "Updates A record via stored NameSilo, deSEC, or CF API token"],
+            ["G03", "dns_ipv4_alignment", "Public DNS A record equals live VPS IPv4 or resolves to Cloudflare Anycast edge", "Updates origin IPv4 via NameSilo, deSEC, cf CLI, or CF API while preserving Orange Cloud state"],
             ["G04", "tls_ecc_certificate", "Valid Let's Encrypt ECDSA P-256 chain > 15 days left", "Triggers acme.sh renewal and graceful Nginx reload"],
             ["G05", "v2ray_loopback_proc", "v2ray.service active and bound only to 127.0.0.1", "Rewrites loopback listener and restarts v2ray.service"],
             ["G06", "nginx_config_syntax", "nginx -t passes and owns public TCP 80/443", "Restores validated vhost config and restarts nginx.service"],
@@ -714,7 +716,7 @@ WantedBy=timers.target`,
     h1: "v2ray-ctl CLI Command Reference, Exit Codes & 11-Gate JSON Telemetry Schema",
     description:
       "Technical specification for the v2ray-ctl Linux utility: subcommand syntax, POSIX exit codes, doctor --json telemetry payload schema, and local secret redaction for zero-retention AI diagnostics.",
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-16",
     readingTime: "9 min CLI reference",
     keywords: [
       "v2ray-ctl cli reference",
@@ -737,6 +739,8 @@ WantedBy=timers.target`,
             ["v2ray-ctl doctor", "Read-only audit", "0 (All 11 gates pass)", "10 (At least 1 gate failed; remediation printed)"],
             ["v2ray-ctl doctor --json", "Read-only JSON", "0 (status == healthy)", "10 (status == degraded; structured JSON on stdout)"],
             ["v2ray-ctl fix", "Idempotent repair", "0 (Post-fix re-verify 11/11)", "20 (External block such as cloud security group on 443)"],
+            ["v2ray-ctl cf-cdn --on", "Cloudflare CDN rescue", "0 (Enables Proxied + SSL Full Strict + WebSockets)", "1 (Prints ready-to-run local cf CLI rescue commands)"],
+            ["v2ray-ctl cf-cdn --off", "Grey-cloud direct BBR", "0 (Restores DNS-only direct routing)", "1 (Prints local cf CLI toggle commands)"],
             ["v2ray-ctl qr", "Read-only display", "0 (Renders ANSI QR code)", "2 (/etc/v2ray/mode4-state.env missing)"],
             ["v2ray-ctl url", "Read-only URI", "0 (Prints vmess:// URI)", "2 (State file missing or uninitialized)"],
             ["v2ray-ctl renew-dns", "Idempotent DDNS", "0 (DNS A matches egress IPv4)", "15 (DNS API token invalid or upstream timeout)"],
@@ -833,7 +837,7 @@ def redact_telemetry(raw: str, domain: str, ipv4: str, ws_path: str) -> str:
     h1: "Active Port-Scan & TLS SNI Certificate Leak Defense: Nginx ssl_reject_handshake Analysis",
     description:
       "Packet-level security analysis of IPv4:443 mass scanning and active probing, comparing bare-IP proxies, self-signed certificates, shared domains, and Nginx ssl_reject_handshake stealth.",
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-16",
     readingTime: "10 min security analysis",
     keywords: [
       "nginx ssl_reject_handshake v2ray",
@@ -954,7 +958,7 @@ curl -sI https://node.your-private-domain.example/ | head -n 5`,
     h1: "Automated ACME ECC P-256 Provisioning & 15-Minute Dynamic IPv4 DDNS State Machine",
     description:
       "Engineering specification for automated registrar parking-record cleanup via NameSilo XML API, zero-cost deSEC dedyn.io onboarding, Let's Encrypt ECDSA P-256 issuance, and systemd DDNS.",
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-16",
     readingTime: "9 min specification",
     keywords: [
       "acme.sh ecc p-256 automation",
@@ -976,7 +980,7 @@ curl -sI https://node.your-private-domain.example/ | head -n 5`,
           rows: [
             ["NameSilo Independent TLD", "~$1 (Promo code NSCHINA takes $1 off; Cards/PayPal/Alipay)", "XML API queries dnsListRecords, deletes all stale parking IPs, writes clean A record", "Primary production servers requiring 100% isolated root reputation"],
             ["German deSEC Foundation", "$0 forever (Non-profit security foundation; email only)", "REST API provisions dedicated *.dedyn.io hostname with DNSSEC enabled", "Zero-budget deployments and free-tier cloud instances"],
-            ["Existing Cloudflare Zone", "$0 extra (Reuses existing domain)", "Scoped Zone DNS token writes DNS-only (grey-cloud) A record", "Operators with existing Cloudflare-managed domains"],
+            ["Existing Cloudflare Zone", "$0 extra (Reuses existing domain)", "Official Cloudflare cf CLI zero-token onboarding (`V2RAY_DOMAIN=...`) plus 10s Orange Cloud Full Strict rescue", "Desktop AI users (Claude Code / Cursor / Codex) and Cloudflare zone owners"],
           ],
         },
         callout: {

@@ -139,7 +139,36 @@ NSCHINA
 5. 在服务器安装终端选 `1` 并粘贴这串 API Key，脚本会**自动列出你刚买的域名、自动清掉 NameSilo 默认自带的多条广告停靠 IP、自动绑好服务器 IP 并签好 ECC 真证书**。
 
 > [!TIP]
-> **为什么新手手工配 NameSilo 十有八九签不出证书？** NameSilo 新注册的域名默认自带 2 到 4 条指向广告停靠页的官方 A 记录。新手往往只加了自己的 IP 却忘了删掉默认记录，导致轮询解析失败、证书签发报错。本脚本通过官方 API 一次性清空全部旧停靠记录再写入纯净解析，零翻车。如果你已有托管在 **Cloudflare** 的域名，选 `3` 粘贴 Cloudflare API Token 同样三秒自动配完。
+> **为什么新手手工配 NameSilo 十有八九签不出证书？** NameSilo 新注册的域名默认自带 2 到 4 条指向广告停靠页的官方 A 记录。新手往往只加了自己的 IP 却忘了删掉默认记录，导致轮询解析失败、证书签发报错。本脚本通过官方 API 一次性清空全部旧停靠记录再写入纯净解析，零翻车。如果你已有托管在 **Cloudflare** 的域名，可直接用下方 **Cloudflare 官方 `cf` CLI 一句话免 Token 接入**，或在安装终端选 `3` 自动配完。
+
+### 方案 C：已有 Cloudflare 域名 + 官方 `cf` CLI 一句话 AI 部署与被墙复活（免抠 API Token）
+
+如果你的域名托管在 Cloudflare，无需进英文后台翻找 Zone ID 或手动配置细粒度 API Token。在本机电脑安装一次 Cloudflare 官方 Agent 原生命令行 **`cf` CLI**（`https://developers.cloudflare.com/cf/`）并浏览器登录：
+
+```bash
+npm install -g cf && cf auth login
+```
+
+登录完成后，直接把下面**一句人话**发给你的桌面 AI 助手（Claude Code / Cursor / Codex / Windsurf），服务器全程零 Cloudflare 密钥落盘即可全自动装好：
+
+```text
+帮我给 VPS 203.0.113.88 部署 v2ray.now 的 Mode 4 伪装节点：先用本地 cf CLI 在我的 Cloudflare 域名 example.com 下创建灰云直连 A 记录 docs.example.com 指向该 IP（如有冲突记录先清理），然后 SSH 登录执行 V2RAY_DOMAIN=docs.example.com bash <(curl -fsSL https://v2ray.now/sh) 并跑完 11 项体检。
+```
+
+**VPS 公网 IP 被阻断时 10 秒原地复活（连 SSH 都不用连）**：当某天直连 IP 突发受阻、连 SSH 都登不上服务器时，直接对本地桌面 AI 说一句：
+
+```text
+我的节点 docs.example.com 直连不通了，请用本地 cf CLI 把它在 example.com 下的 A 记录开启橙云代理，同时把该域名的 ssl 设为 strict、websockets 设为 on。
+```
+
+你的桌面 AI 会在本地自动执行以下 4 条官方 `cf` CLI 命令（也可在服务器上直接运行 `v2ray-ctl cf-cdn --on` 或 `--print-cmd`），手机和电脑客户端一行配置都不用改即可借 Cloudflare 边缘满血复活，且后台 15 分钟自愈定时器会自动识别并保留橙云代理状态：
+
+```bash
+REC_ID=$(cf dns records list --zone example.com --name docs.example.com --type A | jq -r '.[0].id')
+cf dns records edit "$REC_ID" --zone example.com --body '{"proxied":true}'
+cf zones settings edit ssl --zone example.com --body '{"value":"strict"}'
+cf zones settings edit websockets --zone example.com --body '{"value":"on"}'
+```
 
 ### 方案 B：0 元 1 分钟免费域名（德国 deSEC 安全基金会，免绑卡即开即用）
 
@@ -213,16 +242,16 @@ v2ray-ctl chat      # 启动内置中文 AI 排障工程师，用大白话提问
 > [!WARNING]
 > **60 秒系统时间同步提醒**：VMess AEAD 认证协议要求你的手机或电脑与服务器的 UTC 标准时间误差不超过 **60 秒**。安装脚本已自动锁死服务器时钟同步；若 `v2ray-ctl doctor` 显示 11 项全绿而客户端连不上，请先在手机或电脑系统设置里关闭再重开一次“自动设置时间”。
 
-### 桌面 AI 编程助手远程 SSH 排障指令 (Cursor / Claude Code / Windsurf)
+### 桌面 AI 编程助手远程 SSH 排障与 `cf` CLI 接管指令 (Claude Code / Cursor / Codex / Windsurf)
 
-如果你平时使用本地支持 SSH 的桌面 AI 助手管理服务器，可直接复制下方纯英文安全诊断指令交给你的桌面 AI：
+如果你平时使用本地桌面 AI 助手管理服务器与 Cloudflare，可直接复制下方安全指令交给你的桌面 AI：
 
 ```text
-Connect to my authorized Linux VPS over SSH and audit the V2Ray Mode 4 deployment safely:
-1. Execute `v2ray-ctl doctor --json` first to inspect all 11 deterministic health checks (UTC clock drift, BBR, DNS alignment, ECC TLS validity, V2Ray loopback listener, Nginx syntax, bare-IP TLS handshake rejection, academic camouflage HTTP 200, non-WebSocket 404 probe guard, WebSocket 101 upgrade, and autoheal systemd timer).
+Audit or rescue my authorized Linux V2Ray Mode 4 server safely:
+1. Over SSH, execute `v2ray-ctl doctor --json` first to inspect all 11 deterministic health checks (UTC clock drift, BBR, DNS or Cloudflare Anycast alignment, ECC TLS validity, V2Ray loopback listener, Nginx syntax, bare-IP TLS handshake rejection, academic camouflage HTTP 200, non-WebSocket 404 probe guard, WebSocket 101 upgrade, and autoheal systemd timer).
 2. Never print or expose raw UUIDs, TLS private keys, or API tokens from `/etc/v2ray-mode4/` in chat output.
-3. If any check fails, run `v2ray-ctl fix` and re-run `v2ray-ctl doctor --json` to confirm 11/11 checks pass before reporting completion.
-4. If all 11 server checks pass while client connectivity fails from my local network, verify local UTC clock synchronization within 60 seconds and test HTTPS reachability to the configured domain on port 443.
+3. If any server check fails, run `v2ray-ctl fix` and re-run `v2ray-ctl doctor --json` to confirm 11/11 checks pass.
+4. If all 11 server checks pass (or SSH itself times out because the direct VPS IPv4 is blocked) and the domain is on Cloudflare, use my local `cf` CLI to enable Orange Cloud CDN rescue: look up the A record via `cf dns records list --zone <zone> --name <fqdn> --type A`, set `{"proxied":true}` via `cf dns records edit`, and enforce `cf zones settings edit ssl --zone <zone> --body '{"value":"strict"}'` plus `cf zones settings edit websockets --zone <zone> --body '{"value":"on"}'`.
 ```
 
 ---
@@ -235,7 +264,8 @@ Connect to my authorized Linux VPS over SSH and audit the V2Ray Mode 4 deploymen
 | :--- | :--- |
 | `v2ray-ctl info` | 重新打印当前节点参数、`vmess://` 导入链接、Clash Meta 单行配置与终端二维码 |
 | `v2ray-ctl doctor` | 运行 11 项全链路连通与防扫伪装体检（追加 `--json` 输出机器可读 JSON 报告） |
-| `v2ray-ctl fix` | 执行一键幂等自愈修复（换公网 IP 后执行此命令可自动把域名解析更新到新 IP） |
+| `v2ray-ctl fix` | 执行一键幂等自愈修复（换公网 IP 后执行此命令可自动把域名解析更新到新 IP 并保留橙云开关） |
+| `v2ray-ctl cf-cdn --on` | 一键通过 `cf` CLI 或本地凭据开启 Cloudflare 橙云 CDN + `Full (Strict)` + WebSocket 复活（`--off` 切回灰云直连，`--print-cmd` 打印本地复活命令） |
 | `v2ray-ctl chat` | 启动美国零留存无审计中文 AI 排障对话（未配置密钥时亦支持离线内置规则库诊断） |
 | `v2ray-ctl set-morse-key` | 配置或更换 Morse `sk_morse_` API 密钥 |
 | `bash install.sh --uninstall` | 干净卸载节点配置、Nginx 伪装站点与 `systemd` 定时自愈服务 |
@@ -269,10 +299,10 @@ Connect to my authorized Linux VPS over SSH and audit the V2Ray Mode 4 deploymen
 </details>
 
 <details>
-<summary><strong>4. 特殊时期海外直连线路晚高峰丢包严重，能套 Cloudflare CDN 中转吗？</strong></summary>
+<summary><strong>4. 特殊时期海外直连线路晚高峰丢包或 IP 被墙，怎么用 Cloudflare `cf` CLI 一句话救活？</strong></summary>
 <br>
 
-可以直接套！本项目的 `VMess + WebSocket + TLS 1.3 (443 端口)` 架构天生完美兼容 Cloudflare CDN。如果你把域名托管在 Cloudflare，平时直连最快可保持灰色云朵（仅 DNS）；遇到直连线路波动或 IP 被阻断时，在 Cloudflare DNS 页面把该记录点成**橙色小云朵（开启代理）**，并将 Cloudflare 的 `SSL/TLS 加密模式` 设为 **`Full (Strict)`（完全严格）**，即可无损切入 CDN 中转复活。
+本项目的 `VMess + WebSocket + TLS 1.3 (443 端口)` 架构天生兼容 Cloudflare CDN。平时保持灰色云朵直连跑满 BBR 带宽；一旦直连丢包或 IP 被阻断（甚至连 SSH 都登不上 VPS 时），无需进网页后台点开关，直接在本地电脑让桌面 AI 调用官方 `cf` CLI 打开该 A 记录的 `proxied: true`，同时把 `ssl` 锁定为 `strict`（防止默认 `Flexible` 造成无限重定向死循环）并开启 `websockets: on`，10 秒即可借 CDN 边缘原地复活，也可在服务器上执行 `v2ray-ctl cf-cdn --on`。
 
 </details>
 

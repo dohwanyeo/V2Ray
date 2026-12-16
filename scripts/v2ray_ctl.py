@@ -7,6 +7,7 @@ Commands:
   v2ray-ctl info             Show node parameters, vmess:// URI, Clash YAML, and QR code
   v2ray-ctl doctor [--json]  Run 11-layer deterministic health & camouflage audit
   v2ray-ctl fix              Run deterministic zero-AI self-healing and re-verify
+  v2ray-ctl cf-cdn           Switch or print Cloudflare `cf` CLI Orange-Cloud CDN + Full (Strict) rescue commands
   v2ray-ctl chat [msg]       Interactive / single-shot Chinese AI troubleshooting via Morse zero-retention API
   v2ray-ctl set-morse-key    Configure or update Morse sk_morse_... API key
 """
@@ -75,11 +76,11 @@ BUILTIN_TROUBLESHOOTING_KB: List[Dict[str, Any]] = [
     },
     {
         "topic": "ip_or_port_blocked",
-        "keywords": ["被墙", "被封", "封ip", "端口", "443", "ping不通", "阻断", "cdn", "cloudflare"],
+        "keywords": ["被墙", "被封", "封ip", "端口", "443", "ping不通", "阻断", "cdn", "cloudflare", "cf"],
         "guide": (
             "区分 IP 被封与配置故障的方法：若服务端 `v2ray-ctl doctor` 11 项全部 PASS，"
             "但在国内电脑浏览器直接访问 `https://你的域名` 超时无法打开学术伪装页，而在服务器本机可正常访问，"
-            "说明国内到该服务器 IP 或 443 端口受阻。解决路径：1) 若域名托管在 Cloudflare，去 Cloudflare DNS 打开橙色云朵 (Proxied) 并将 SSL/TLS 设为 Full (strict)，无需换 IP 即可借 CDN 边缘恢复连通；"
+            "说明国内到该服务器 IP 或 443 端口受阻。解决路径：1) 若域名托管在 Cloudflare，连不上 SSH 也能在本地电脑用官方 `cf` CLI 一句话让桌面 AI 开启橙云代理并锁死 SSL Full (Strict) 与 WebSocket (或在本机运行 `v2ray-ctl cf-cdn --on` / `--print-cmd`)，10 秒借 CDN 边缘复活且后台 15 分钟巡检会自动保留橙云状态；"
             "2) 在 VPS 面板更换新公网 IP 后运行 `v2ray-ctl fix`，脚本会自动把域名解析同步到新 IP。"
         ),
     },
@@ -471,10 +472,11 @@ def print_node_info() -> None:
         print("\n手机客户端扫码直接导入:")
         subprocess.run(["qrencode", "-t", "ANSIUTF8", uri])
     print("\n常用运维命令:")
-    print("  v2ray-ctl doctor    # 11 项全链路连通与伪装安全体检")
-    print("  v2ray-ctl fix       # 免 AI 一键自动修复异常 (含动态 IP 自动同步)")
-    print("  v2ray-ctl chat      # 启动美国零留存无审计 AI 中文排障助手")
-    print("  v2ray-ctl info      # 重新查看节点链接与二维码\n")
+    print("  v2ray-ctl doctor          # 11 项全链路连通与伪装安全体检")
+    print("  v2ray-ctl fix             # 免 AI 一键自动修复异常 (含动态 IP 自动同步)")
+    print("  v2ray-ctl cf-cdn --on     # IP 被阻断时一键开启 Cloudflare 橙云 CDN + Full (Strict) 复活")
+    print("  v2ray-ctl chat            # 启动美国零留存无审计 AI 中文排障助手")
+    print("  v2ray-ctl info            # 重新查看节点链接与二维码\n")
 
 
 # =====================================================================
@@ -591,8 +593,14 @@ def run_doctor_checks() -> Dict[str, Any]:
     try:
         pub_ip = dw.detect_public_ipv4()
         dns_ips = dw.doh_resolve(domain, "A")
-        ok_dns = pub_ip in dns_ips
-        detail_dns = f"本机 IPv4={pub_ip}, 域名 {domain} 解析={dns_ips}"
+        cf_anycast = bool(dns_ips) and all(dw.is_cloudflare_anycast_ipv4(ip) for ip in dns_ips)
+        ok_dns = (pub_ip in dns_ips) or cf_anycast
+        if pub_ip in dns_ips:
+            detail_dns = f"本机 IPv4={pub_ip}, 域名 {domain} 直连解析={dns_ips}"
+        elif cf_anycast:
+            detail_dns = f"本机 IPv4={pub_ip}, Cloudflare 橙云 CDN 代理生效中 (Anycast 边缘={dns_ips})"
+        else:
+            detail_dns = f"本机 IPv4={pub_ip}, 域名 {domain} 解析={dns_ips}"
     except Exception as exc:
         ok_dns = False
         detail_dns = f"DNS 核验异常: {exc}"
@@ -1033,6 +1041,122 @@ def run_chat_cli(initial_question: Optional[str]) -> int:
     return 0
 
 
+def build_cf_cli_rescue_bundle(domain: str, ipv4: str = "203.0.113.88", zone_name: Optional[str] = None) -> Dict[str, Any]:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import domain_wizard as dw
+    zone = (zone_name or dw.infer_root_zone(domain)).strip().lower()
+    fqdn = domain.strip().lower()
+    return {
+        "zone": zone,
+        "domain": fqdn,
+        "origin_ipv4": ipv4,
+        "prompt_zh": (
+            f"我的节点 {fqdn} 直连受阻，请调用本地 Cloudflare 官方 cf CLI 在域名 {zone} 下把 {fqdn} 的 A 记录开启橙云代理 (proxied: true)，"
+            f"同时将该域名的 ssl 模式设为 strict (Full Strict) 并把 websockets 设为 on。"
+        ),
+        "prompt_en": (
+            f"My V2Ray node {fqdn} is unreachable over direct IP. Use the official Cloudflare cf CLI on zone {zone} to set "
+            f"{fqdn} A record proxied=true, set zone ssl to strict, and set websockets to on."
+        ),
+        "commands_enable_cdn": [
+            f"REC_ID=$(cf dns records list --zone {zone} --name {fqdn} --type A | jq -r '.[0].id')",
+            f"cf dns records edit \"$REC_ID\" --zone {zone} --body '{{\"proxied\":true}}'",
+            f"cf zones settings edit ssl --zone {zone} --body '{{\"value\":\"strict\"}}'",
+            f"cf zones settings edit websockets --zone {zone} --body '{{\"value\":\"on\"}}'",
+        ],
+        "commands_disable_cdn": [
+            f"REC_ID=$(cf dns records list --zone {zone} --name {fqdn} --type A | jq -r '.[0].id')",
+            f"cf dns records edit \"$REC_ID\" --zone {zone} --body '{{\"proxied\":false}}'",
+        ],
+    }
+
+
+def run_cf_cdn_cli(mode: str, as_json: bool = False) -> int:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import domain_wizard as dw
+
+    st = load_state()
+    domain = str(st["domain"])
+    dns_st: Dict[str, Any] = {}
+    if os.path.exists(DNS_SECRET_FILE):
+        try:
+            dns_st = json.load(open(DNS_SECRET_FILE, "r", encoding="utf-8"))
+        except Exception:
+            dns_st = {}
+
+    zone_name = str(dns_st.get("zone_name") or dw.infer_root_zone(domain))
+    try:
+        pub_ip = dw.detect_public_ipv4()
+    except Exception:
+        pub_ip = str(dns_st.get("ipv4") or "203.0.113.88")
+
+    bundle = build_cf_cli_rescue_bundle(domain, pub_ip, zone_name)
+
+    if mode == "status":
+        dns_ips = dw.doh_resolve(domain, "A")
+        cdn_active = bool(dns_ips) and all(dw.is_cloudflare_anycast_ipv4(ip) for ip in dns_ips)
+        payload = {
+            "domain": domain,
+            "zone": zone_name,
+            "origin_ipv4": pub_ip,
+            "resolved_ips": dns_ips,
+            "cloudflare_cdn_active": cdn_active,
+            "local_cf_cli_installed": dw.has_cf_cli(),
+        }
+        if as_json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            state_str = "已开启 (Cloudflare 橙云 Anycast 边缘中转)" if cdn_active else "未开启 (灰云直连 BBR 模式)"
+            print(f"[Cloudflare CDN 状态] {domain}: {state_str} | 当前解析: {dns_ips}")
+        return 0
+
+    if mode in ("on", "off"):
+        enable_cdn = mode == "on"
+        result: Optional[Dict[str, Any]] = None
+        if dw.has_cf_cli():
+            z = dw.cf_cli_find_zone(domain)
+            if z:
+                result = dw.cf_cli_set_cdn_mode(str(z["name"]), domain, enable_cdn, fallback_ipv4=pub_ip)
+        if result is None and dns_st.get("cf_token") and dns_st.get("zone_id"):
+            result = dw.cf_api_set_cdn_mode(
+                str(dns_st["cf_token"]),
+                str(dns_st["zone_id"]),
+                domain,
+                enable_cdn,
+                fallback_ipv4=pub_ip,
+            )
+        if result is not None:
+            if as_json:
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+            else:
+                if enable_cdn:
+                    print(f"[完成] 已为 {domain} 开启 Cloudflare 橙云 CDN 代理，并锁定 SSL=Full (Strict) 与 WebSockets=ON。")
+                else:
+                    print(f"[完成] 已将 {domain} 切换回 Cloudflare 灰云直连模式 (源站 IP: {pub_ip})。")
+            return 0
+        if not as_json:
+            print("[提示] 本机未检测到已登录的 `cf` CLI 或 Cloudflare Token，请在本地电脑复制以下任一指令交给桌面 AI 执行:\n")
+
+    if as_json:
+        print(json.dumps(bundle, ensure_ascii=False, indent=2))
+    else:
+        print("============================================================")
+        print(f"  Cloudflare 官方 `cf` CLI 一句话复活 / 切换指令 ({domain})")
+        print("============================================================")
+        print("  本地电脑首次准备 (只需一次):")
+        print("    npm install -g cf && cf auth login\n")
+        print("  直接复制下面这句人话发给 Claude Code / Cursor / Codex / Windsurf:")
+        print(f"    \"{bundle['prompt_zh']}\"\n")
+        print("  或直接在本地终端执行官方 `cf` CLI 命令开启橙云 CDN 复活:")
+        for line in bundle["commands_enable_cdn"]:
+            print(f"    {line}")
+        print("\n  恢复灰云直连 BBR 满速命令:")
+        for line in bundle["commands_disable_cdn"]:
+            print(f"    {line}")
+        print("============================================================")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="V2Ray Mode 4 Controller & AI Doctor")
     sub = parser.add_subparsers(dest="cmd")
@@ -1045,6 +1169,14 @@ def main() -> int:
 
     p_fix = sub.add_parser("fix", help="Run deterministic self-healing")
     p_fix.add_argument("--quiet-if-healthy", action="store_true", help="Exit silently when all 11 checks pass")
+
+    p_cf = sub.add_parser("cf-cdn", help="Manage or print Cloudflare `cf` CLI CDN rescue commands")
+    g_cf = p_cf.add_mutually_exclusive_group()
+    g_cf.add_argument("--on", action="store_true", help="Enable Orange Cloud CDN + SSL Full (Strict) + WebSockets")
+    g_cf.add_argument("--off", action="store_true", help="Switch back to grey-cloud direct DNS")
+    g_cf.add_argument("--status", action="store_true", help="Inspect current Cloudflare CDN proxy status")
+    g_cf.add_argument("--print-cmd", action="store_true", help="Print desktop AI prompt and `cf` CLI commands")
+    p_cf.add_argument("--json", action="store_true", help="Output machine-readable JSON")
 
     p_chat = sub.add_parser("chat", help="Start Morse uncensored AI troubleshooting assistant")
     p_chat.add_argument("question", nargs="*", help="Optional single-shot troubleshooting question")
@@ -1077,6 +1209,9 @@ def main() -> int:
                 print(f"[修复] {act}")
             print_doctor_report(res["after"])
             return 0 if res["after"]["healthy"] else 1
+        if cmd == "cf-cdn":
+            cf_mode = "on" if args.on else ("off" if args.off else ("status" if args.status else "print"))
+            return run_cf_cdn_cli(cf_mode, as_json=bool(args.json))
         if cmd == "set-morse-key":
             if os.path.exists(MORSE_ENV_FILE):
                 os.remove(MORSE_ENV_FILE)

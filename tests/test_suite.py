@@ -72,6 +72,15 @@ class TestDomainWizard(unittest.TestCase):
         pwd = dw.generate_strong_password()
         self.assertEqual(len(pwd), 22)
 
+    def test_cloudflare_anycast_and_root_zone(self) -> None:
+        self.assertTrue(dw.is_cloudflare_anycast_ipv4("104.21.32.10"))
+        self.assertTrue(dw.is_cloudflare_anycast_ipv4("172.67.150.5"))
+        self.assertFalse(dw.is_cloudflare_anycast_ipv4("203.0.113.88"))
+        self.assertFalse(dw.is_cloudflare_anycast_ipv4("not-an-ip"))
+        self.assertEqual(dw.infer_root_zone("docs.example.com"), "example.com")
+        self.assertEqual(dw.infer_root_zone("archive.lab.co.uk"), "lab.co.uk")
+        self.assertEqual(dw.infer_root_zone("example.top"), "example.top")
+
 
 class TestV2RayController(unittest.TestCase):
     def setUp(self) -> None:
@@ -147,6 +156,17 @@ class TestV2RayController(unittest.TestCase):
         self.assertIn("60 秒", ans)
         ans_blocked = vc.search_builtin_kb("怀疑 IP 被封 443 超时")
         self.assertIn("Cloudflare", ans_blocked)
+        self.assertIn("cf", ans_blocked)
+
+    def test_cf_cli_rescue_bundle(self) -> None:
+        bundle = vc.build_cf_cli_rescue_bundle("docs.example.com", "203.0.113.88")
+        self.assertEqual(bundle["zone"], "example.com")
+        self.assertEqual(bundle["domain"], "docs.example.com")
+        joined = "\n".join(bundle["commands_enable_cdn"])
+        self.assertIn("cf dns records list --zone example.com --name docs.example.com --type A", joined)
+        self.assertIn("cf dns records edit", joined)
+        self.assertIn("cf zones settings edit ssl --zone example.com", joined)
+        self.assertIn("cf zones settings edit websockets --zone example.com", joined)
 
 
 if __name__ == "__main__":

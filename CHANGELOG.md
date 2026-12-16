@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [v1.4.0] · 2026-12-16
+
+### Added
+- **Official Cloudflare `cf` CLI Integration & One-Sentence AI Orchestration**:
+  - Added zero-prompt non-interactive deployment (`V2RAY_DOMAIN=<fqdn> bash <(curl -fsSL https://v2ray.now/sh)` and `install.sh --domain <fqdn>`) so desktop coding agents (`Claude Code`, `Cursor`, `Codex`, `Windsurf`) can provision DNS locally via `cf` CLI (`npm install -g cf && cf auth login`) with zero Cloudflare API tokens stored on the VPS.
+  - Added native `cf` CLI detection in `scripts/domain_wizard.py` (`cf zones list`, `cf dns records list/create/edit/delete --force`) alongside existing `$1` NameSilo (`NSCHINA`), `$0` deSEC, and Cloudflare Token tracks.
+  - Added `v2ray-ctl cf-cdn` (`--on`, `--off`, `--status`, `--print-cmd`, `--json`) to switch between grey-cloud direct BBR and Orange-Cloud CDN rescue while locking `ssl` to `strict` (`Full (Strict)`) and `websockets` to `on`.
+- **Cloudflare Anycast-Aware DDNS & 11-Gate Doctor (`G03`)**:
+  - Updated `v2ray-ctl doctor` Gate 03 (`dns_alignment`) and `domain_wizard.py sync-ip` to recognize Cloudflare IPv4 Anycast edge blocks and preserve active `proxied: true` settings during 15-minute `systemd` IP reconciliation cycles.
+
 ## [v1.3.0] · 2026-12-11
 
 ### Added
