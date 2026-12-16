@@ -266,24 +266,26 @@ const copyDoneText = lang === "zh" ? "已复制" : "Copied";
       <p class="text-xs font-semibold uppercase tracking-wider text-foreground">
         {lang === "zh" ? "本页规范目录" : "On this page"}
       </p>
-      <ul class="relative flex flex-col border-l border-muted">
+      <div class="relative">
         <span
           class="absolute top-0 -left-px w-0.5 bg-accent opacity-0 transition-all duration-300 ease-out data-ready:opacity-100"
           data-toc-marker
           aria-hidden="true"
         />
-        {doc.sections.map((sec) => (
-          <li>
-            <a
-              href={`#${sec.id}`}
-              data-toc-link={sec.id}
-              class="block py-1.5 pl-3 text-xs leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground data-active:font-medium data-active:text-foreground"
-            >
-              {sec.heading}
-            </a>
-          </li>
-        ))}
-      </ul>
+        <ul class="flex flex-col border-l border-muted">
+          {doc.sections.map((sec) => (
+            <li>
+              <a
+                href={`#${sec.id}`}
+                data-toc-link={sec.id}
+                class="block py-1.5 pl-3 text-xs leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground data-active:font-medium data-active:text-foreground"
+              >
+                {sec.heading}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   </aside>
 </div>
