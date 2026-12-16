@@ -221,6 +221,7 @@ v2ray-ctl chat      # 启动内置中文 AI 排障工程师，用大白话提问
 | **Windows 电脑** | **v2rayN** / **Clash Verge Rev** / **FlClash** | 复制终端打印的 `vmess://` 链接，打开 v2rayN 按 `Ctrl+V` 直接导入；测速请按 `Ctrl+R` 测“真连接延迟”。 |
 | **iPhone / iPad** | **Shadowrocket (小火箭)** / **Karing** | 使用非国区 Apple ID 下载后直接扫终端二维码导入，首页“全局路由”建议设为“配置 (Config)”。 |
 | **macOS / Linux** | **Clash Verge Rev** / **FlClash** / **v2rayN** | 苹果电脑区分 Apple Silicon (`arm64`) 与 Intel (`x64`) 安装包，直接导入 `vmess://` 或单行 Mihomo 配置。 |
+| **华硕梅林改版路由器** | **[MerlinV2Ray](https://merlinv2ray.com/)** ([GitHub](https://github.com/dohwanyeo/MerlinV2Ray)) | 覆盖 `arm` / `hnd` / `hnd_v8` / `qca` / `mtk` / `ipq32` / `ipq64` 七架构纯净无广告离线包，直接导入 `vmess://` 或 `vless://` 链接启用局域网透明代理。 |
 
 ### 在线分平台图文配置指南 (`v2ray.now`)
 

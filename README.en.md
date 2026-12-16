@@ -222,6 +222,7 @@ All deployments use modern **VMess AEAD (`alterId: 0`) + WebSocket + TLS 1.3**, 
 | **Windows** | **v2rayN** / **Clash Verge Rev** / **FlClash** | Copy the `vmess://` URI and press `Ctrl+V` inside v2rayN; test connectivity using Real Delay (`Ctrl+R`). |
 | **iOS / iPadOS** | **Shadowrocket** / **Karing** | Scan the terminal QR code directly and keep Global Routing set to `Config`. |
 | **macOS / Linux** | **Clash Verge Rev** / **FlClash** / **v2rayN** | Import the `vmess://` URI or paste the single-line Mihomo YAML snippet from `v2ray-ctl info`. |
+| **Asuswrt-Merlin Routers** | **[MerlinV2Ray](https://merlinv2ray.com/en/)** ([GitHub](https://github.com/dohwanyeo/MerlinV2Ray)) | Clean zero-ad 7-platform offline tarballs (`arm` / `hnd` / `hnd_v8` / `qca` / `mtk` / `ipq32` / `ipq64`); paste `vmess://` or `vless://` URIs for LAN transparent proxy. |
 
 ### In-Depth Platform & Server Configuration Guides (`v2ray.now/en`)
 
