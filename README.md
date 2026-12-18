@@ -45,22 +45,22 @@
 
 ---
 
-## 30 秒一键安装
+> **独立开源项目声明**：本仓库（`dohwanyeo/V2Ray`）与在线文档（`v2ray.now`）均为独立第三方 MIT 开源 Linux 配置工具链，与 Project V / V2Fly（`v2fly.org`、`github.com/v2fly/v2ray-core`）及 `2dust` 客户端官方无隶属关系。
 
-支持 **Ubuntu 20.04 / 22.04 / 24.04+** 与 **Debian 11 / 12 / 13+**（完整兼容 `x86_64` 与甲骨文 `arm64` 架构）。以 `root` 身份 SSH 登录全新海外服务器后，直接复制粘贴：
+---
+
+## GitHub 源码克隆与安装
+
+支持 **Ubuntu 20.04 / 22.04 / 24.04+** 与 **Debian 11 / 12 / 13+**（完整兼容 `x86_64` 与甲骨文 `arm64` 架构）。以 `root` 身份 SSH 登录服务器后，推荐先克隆仓库审阅源码再运行：
 
 ```bash
-bash <(curl -fsSL https://v2ray.now/sh)
+git clone https://github.com/dohwanyeo/V2Ray.git && cd V2Ray && bash install.sh
 ```
 
-GitHub 仓库源与 `wget` 极简备用命令：
+GitHub Raw 自动化安装源：
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/dohwanyeo/V2Ray/main/install.sh)
-```
-
-```bash
-wget -qO /tmp/v2ray-install.sh https://v2ray.now/sh && bash /tmp/v2ray-install.sh
 ```
 
 > [!IMPORTANT]
@@ -152,7 +152,7 @@ npm install -g cf && cf auth login
 登录完成后，直接把下面**一句人话**发给你的桌面 AI 助手（Claude Code / Cursor / Codex / Windsurf），服务器全程零 Cloudflare 密钥落盘即可全自动装好：
 
 ```text
-帮我给 VPS 203.0.113.88 部署 v2ray.now 的 Mode 4 伪装节点：先用本地 cf CLI 在我的 Cloudflare 域名 example.com 下创建灰云直连 A 记录 docs.example.com 指向该 IP（如有冲突记录先清理），然后 SSH 登录执行 V2RAY_DOMAIN=docs.example.com bash <(curl -fsSL https://v2ray.now/sh) 并跑完 11 项体检。
+帮我给 VPS 203.0.113.88 部署 dohwanyeo/V2Ray 节点：先用本地 cf CLI 在我的 Cloudflare 域名 example.com 下创建灰云直连 A 记录 docs.example.com 指向该 IP（如有冲突记录先清理），然后 SSH 登录克隆 https://github.com/dohwanyeo/V2Ray.git 执行 V2RAY_DOMAIN=docs.example.com bash install.sh 并跑完 11 项体检。
 ```
 
 **VPS 公网 IP 被阻断时 10 秒原地复活（连 SSH 都不用连）**：当某天直连 IP 突发受阻、连 SSH 都登不上服务器时，直接对本地桌面 AI 说一句：
@@ -221,7 +221,6 @@ v2ray-ctl chat      # 启动内置中文 AI 排障工程师，用大白话提问
 | **Windows 电脑** | **v2rayN** / **Clash Verge Rev** / **FlClash** | 复制终端打印的 `vmess://` 链接，打开 v2rayN 按 `Ctrl+V` 直接导入；测速请按 `Ctrl+R` 测“真连接延迟”。 |
 | **iPhone / iPad** | **Shadowrocket (小火箭)** / **Karing** | 使用非国区 Apple ID 下载后直接扫终端二维码导入，首页“全局路由”建议设为“配置 (Config)”。 |
 | **macOS / Linux** | **Clash Verge Rev** / **FlClash** / **v2rayN** | 苹果电脑区分 Apple Silicon (`arm64`) 与 Intel (`x64`) 安装包，直接导入 `vmess://` 或单行 Mihomo 配置。 |
-| **华硕梅林改版路由器** | **[MerlinV2Ray](https://merlinv2ray.com/)** ([GitHub](https://github.com/dohwanyeo/MerlinV2Ray)) | 覆盖 `arm` / `hnd` / `hnd_v8` / `qca` / `mtk` / `ipq32` / `ipq64` 七架构纯净无广告离线包，直接导入 `vmess://` 或 `vless://` 链接启用局域网透明代理。 |
 
 ### 在线分平台图文配置指南 (`v2ray.now`)
 

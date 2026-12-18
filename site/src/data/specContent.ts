@@ -147,15 +147,15 @@ export const SPEC_DOCS: SpecDoc[] = [
           "如果你需要在 Ubuntu 20.04+ 或 Debian 11+ 云服务器上直接执行一键安装脚本，或者查阅 Windows、Android、iOS、macOS 与 OpenWrt 客户端的图文接入步骤，请直接前往生产主站 v2ray.now 获取短链安装源与全平台终端文档。",
         ],
         code: {
-          label: "生产环境极短安装入口 (Ubuntu / Debian root)",
+          label: "GitHub 源码克隆与审计安装 (Ubuntu / Debian root)",
           lang: "bash",
-          content: `bash <(curl -fsSL https://v2ray.now/sh)`,
+          content: `git clone https://github.com/dohwanyeo/V2Ray.git && cd V2Ray && sudo bash install.sh`,
         },
         citations: [
           {
-            anchor: "V2Ray 一键安装脚本与全平台搭建主站 (v2ray.now)",
+            anchor: "V2Ray Mode 4 开源部署与客户端配置文档 (v2ray.now)",
             href: "https://v2ray.now/",
-            context: "官方生产主站：提供 v2ray.now/sh 极短直装源、端口自定义面板与新手 5 步部署清单。",
+            context: "社区配置文档站：提供端口自定义参数、Cloudflare cf CLI 指南与 5 步部署清单（零二进制托管）。",
           },
           {
             anchor: "VMess + WebSocket + Nginx TLS 1.3 标准配置模板",
@@ -350,9 +350,9 @@ def redact_telemetry(raw: str, domain: str, ipv4: str, ws_path: str) -> str:
         },
         citations: [
           {
-            anchor: "一键部署内置 v2ray-ctl 控制器的 V2Ray 服务端",
-            href: "https://v2ray.now/",
-            context: "使用 bash <(curl -fsSL https://v2ray.now/sh) 部署后即可直接使用全部 v2ray-ctl 子命令。",
+            anchor: "在 GitHub 克隆部署带 v2ray-ctl 控制器的服务端",
+            href: "https://github.com/dohwanyeo/V2Ray",
+            context: "克隆 github.com/dohwanyeo/V2Ray 并执行 install.sh 后即可使用全部 v2ray-ctl 子命令。",
           },
         ],
       },
@@ -614,15 +614,15 @@ WantedBy=timers.target`,
           "For the one-line production Linux installer and step-by-step client tutorials across Windows, Android, iOS, macOS, and OpenWrt routers, visit the official main documentation hub at v2ray.now.",
         ],
         code: {
-          label: "Production One-Line Installer (Ubuntu 20.04+ / Debian 11+ as root)",
+          label: "GitHub Clone & Audit Install (Ubuntu 20.04+ / Debian 11+)",
           lang: "bash",
-          content: `bash <(curl -fsSL https://v2ray.now/sh)`,
+          content: `git clone https://github.com/dohwanyeo/V2Ray.git && cd V2Ray && sudo bash install.sh`,
         },
         citations: [
           {
-            anchor: "V2Ray One-Click Server Installer & Client Hub (v2ray.now)",
+            anchor: "V2Ray Mode 4 Community Configuration Docs (v2ray.now)",
             href: "https://v2ray.now/en/",
-            context: "Official flagship portal hosting the v2ray.now/sh installer endpoint, port customizer, and 5-step deployment checklist.",
+            context: "Independent community documentation portal covering port parameters, Cloudflare cf CLI workflows, and client routing.",
           },
           {
             anchor: "Production VMess + WebSocket + Nginx TLS 1.3 JSON Configs",
@@ -817,9 +817,9 @@ def redact_telemetry(raw: str, domain: str, ipv4: str, ws_path: str) -> str:
         },
         citations: [
           {
-            anchor: "Deploy V2Ray Mode 4 with v2ray-ctl via v2ray.now/sh",
-            href: "https://v2ray.now/en/",
-            context: "Install the complete Mode 4 stack and v2ray-ctl controller in 2 minutes on Ubuntu or Debian.",
+            anchor: "Clone & Audit V2Ray Mode 4 with v2ray-ctl on GitHub",
+            href: "https://github.com/dohwanyeo/V2Ray",
+            context: "Clone github.com/dohwanyeo/V2Ray and run install.sh on Ubuntu or Debian to install v2ray-ctl.",
           },
         ],
       },

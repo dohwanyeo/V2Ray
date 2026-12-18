@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 - **Official Cloudflare `cf` CLI Integration & One-Sentence AI Orchestration**:
-  - Added zero-prompt non-interactive deployment (`V2RAY_DOMAIN=<fqdn> bash <(curl -fsSL https://v2ray.now/sh)` and `install.sh --domain <fqdn>`) so desktop coding agents (`Claude Code`, `Cursor`, `Codex`, `Windsurf`) can provision DNS locally via `cf` CLI (`npm install -g cf && cf auth login`) with zero Cloudflare API tokens stored on the VPS.
+  - Added zero-prompt non-interactive deployment (`V2RAY_DOMAIN=<fqdn> bash <(curl -fsSL https://raw.githubusercontent.com/dohwanyeo/V2Ray/main/install.sh)` and `install.sh --domain <fqdn>`) so desktop coding agents (`Claude Code`, `Cursor`, `Codex`, `Windsurf`) can provision DNS locally via `cf` CLI (`npm install -g cf && cf auth login`) with zero Cloudflare API tokens stored on the VPS.
   - Added native `cf` CLI detection in `scripts/domain_wizard.py` (`cf zones list`, `cf dns records list/create/edit/delete --force`) alongside existing `$1` NameSilo (`NSCHINA`), `$0` deSEC, and Cloudflare Token tracks.
   - Added `v2ray-ctl cf-cdn` (`--on`, `--off`, `--status`, `--print-cmd`, `--json`) to switch between grey-cloud direct BBR and Orange-Cloud CDN rescue while locking `ssl` to `strict` (`Full (Strict)`) and `websockets` to `on`.
 - **Cloudflare Anycast-Aware DDNS & 11-Gate Doctor (`G03`)**:
@@ -15,7 +15,7 @@ All notable changes to this project are documented in this file.
 ## [v1.3.0] · 2026-12-11
 
 ### Added
-- **Official Production Hub & Ultra-Short Installer (`https://v2ray.now` & `https://v2ray.now/sh`)**: Launched the flagship production portal featuring `bash <(curl -fsSL https://v2ray.now/sh)` one-line bootstrap, custom-port command builder, 16 bilingual platform tutorials (`v2rayN`, `v2rayNG`, `iOS Shadowrocket & macOS`, `Linux & OpenWrt`, `config.json`, `$0/$1 Domain Onboarding`, `11-Gate Troubleshooting`), HTTP `Accept: text/markdown` content negotiation, and Agent Skills Discovery `v0.2.0` (`SHA-256` verified `SKILL.md`).
+- **Official Production Hub & Ultra-Short Installer (`https://v2ray.now` & `https://raw.githubusercontent.com/dohwanyeo/V2Ray/main/install.sh`)**: Launched the flagship production portal featuring `bash <(curl -fsSL https://raw.githubusercontent.com/dohwanyeo/V2Ray/main/install.sh)` one-line bootstrap, custom-port command builder, 16 bilingual platform tutorials (`v2rayN`, `v2rayNG`, `iOS Shadowrocket & macOS`, `Linux & OpenWrt`, `config.json`, `$0/$1 Domain Onboarding`, `11-Gate Troubleshooting`), HTTP `Accept: text/markdown` content negotiation, and Agent Skills Discovery `v0.2.0` (`SHA-256` verified `SKILL.md`).
 - **Differentiated Protocol & CLI Specification Portal (`https://dohwanyeo.github.io/V2Ray/`)**: Refactored the GitHub Pages companion site into a dedicated engineering specification and CLI reference portal covering the 4-layer Mode 4 isolation topology, `v2ray-ctl` POSIX exit codes and `doctor --json` telemetry schema, `Nginx ssl_reject_handshake` packet-level SNI defense analysis, and the ACME ECDSA P-256 + 15-minute dynamic IPv4 DDNS state machine, with canonical consolidation of end-user tutorial URLs to `v2ray.now`.
 
 ## [v1.2.0] · 2026-12-11

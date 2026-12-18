@@ -45,22 +45,22 @@ This repository eliminates vulnerable bare-IP configurations and automates one p
 
 ---
 
-## 30-Second One-Click Install
+> **Independent Community Project Notice**: `dohwanyeo/V2Ray` and its documentation portal (`v2ray.now`) are independent MIT open-source Linux configuration tools and are not affiliated with Project V / V2Fly (`v2fly.org`, `github.com/v2fly/v2ray-core`) or `2dust`.
 
-Supported Linux distributions: **Ubuntu 20.04 / 22.04 / 24.04+** and **Debian 11 / 12 / 13+** (`x86_64` and `arm64`). Log in to a clean VPS as `root` and run:
+---
+
+## Clone & Audit from GitHub
+
+Supported Linux distributions: **Ubuntu 20.04 / 22.04 / 24.04+** and **Debian 11 / 12 / 13+** (`x86_64` and `arm64`). Clone the auditable source repository on your VPS and run `install.sh`:
 
 ```bash
-bash <(curl -fsSL https://v2ray.now/sh)
+git clone https://github.com/dohwanyeo/V2Ray.git && cd V2Ray && sudo bash install.sh
 ```
 
-GitHub repository mirror and `wget` fallback commands:
+GitHub Raw non-interactive command:
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/dohwanyeo/V2Ray/main/install.sh)
-```
-
-```bash
-wget -qO /tmp/v2ray-install.sh https://v2ray.now/sh && bash /tmp/v2ray-install.sh
 ```
 
 > [!IMPORTANT]
@@ -152,7 +152,7 @@ npm install -g cf && cf auth login
 Then send **one plain sentence** to your desktop coding agent (Claude Code, Cursor, Codex, or Windsurf) with zero Cloudflare credentials ever stored on the VPS:
 
 ```text
-Deploy a V2Ray Mode 4 stealth node on my VPS 203.0.113.88: use my local cf CLI on zone example.com to create a grey-cloud A record docs.example.com pointing to 203.0.113.88 (delete any conflicting A/AAAA/CNAME first), then SSH in as root to run V2RAY_DOMAIN=docs.example.com bash <(curl -fsSL https://v2ray.now/sh) and verify 11/11 doctor checks pass.
+Deploy dohwanyeo/V2Ray on my VPS 203.0.113.88: use my local cf CLI on zone example.com to create a grey-cloud A record docs.example.com pointing to 203.0.113.88 (delete any conflicting A/AAAA/CNAME first), then SSH in to clone https://github.com/dohwanyeo/V2Ray.git, run V2RAY_DOMAIN=docs.example.com bash install.sh, and verify 11/11 doctor checks pass.
 ```
 
 **10-Second Blocked-IP Rescue (Even When SSH Is Unreachable)**: If your VPS direct IPv4 ever gets blocked so you cannot even SSH into the server, tell your local desktop AI one sentence:
@@ -222,7 +222,6 @@ All deployments use modern **VMess AEAD (`alterId: 0`) + WebSocket + TLS 1.3**, 
 | **Windows** | **v2rayN** / **Clash Verge Rev** / **FlClash** | Copy the `vmess://` URI and press `Ctrl+V` inside v2rayN; test connectivity using Real Delay (`Ctrl+R`). |
 | **iOS / iPadOS** | **Shadowrocket** / **Karing** | Scan the terminal QR code directly and keep Global Routing set to `Config`. |
 | **macOS / Linux** | **Clash Verge Rev** / **FlClash** / **v2rayN** | Import the `vmess://` URI or paste the single-line Mihomo YAML snippet from `v2ray-ctl info`. |
-| **Asuswrt-Merlin Routers** | **[MerlinV2Ray](https://merlinv2ray.com/en/)** ([GitHub](https://github.com/dohwanyeo/MerlinV2Ray)) | Clean zero-ad 7-platform offline tarballs (`arm` / `hnd` / `hnd_v8` / `qca` / `mtk` / `ipq32` / `ipq64`); paste `vmess://` or `vless://` URIs for LAN transparent proxy. |
 
 ### In-Depth Platform & Server Configuration Guides (`v2ray.now/en`)
 

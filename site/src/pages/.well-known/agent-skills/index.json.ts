@@ -18,7 +18,7 @@ Reference specification for non-interactive \`V2RAY_DOMAIN\` deployment, officia
 1. **Zero-Token Provisioning (Grey-Cloud Direct BBR)**:
    \`\`\`bash
    cf dns records create --zone <zone> --body '{"type":"A","name":"<fqdn>","content":"<vps_ipv4>","ttl":1,"proxied":false}'
-   ssh root@<vps_ipv4> "V2RAY_DOMAIN=<fqdn> bash <(curl -fsSL https://v2ray.now/sh)"
+   ssh root@<vps_ipv4> "git clone https://github.com/dohwanyeo/V2Ray.git /tmp/v2ray-mode4 && V2RAY_DOMAIN=<fqdn> bash /tmp/v2ray-mode4/install.sh"
    \`\`\`
 2. **10-Second Blocked-IP CDN Rescue (No SSH Needed)**:
    \`\`\`bash
