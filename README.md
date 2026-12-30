@@ -51,7 +51,7 @@
 
 ## GitHub 源码克隆与安装
 
-支持 **Ubuntu 20.04 / 22.04 / 24.04+** 与 **Debian 11 / 12 / 13+**（完整兼容 `x86_64` 与甲骨文 `arm64` 架构）。以 `root` 身份 SSH 登录服务器后，推荐先克隆仓库审阅源码再运行：
+支持 **Ubuntu 20.04 / 22.04 / 24.04+** 与 **Debian 12 / 13+**（完整兼容 `x86_64` 与甲骨文 `arm64` 架构）。以 `root` 身份 SSH 登录服务器后，推荐先克隆仓库审阅源码再运行：
 
 ```bash
 git clone https://github.com/dohwanyeo/V2Ray.git && cd V2Ray && bash install.sh
@@ -325,7 +325,7 @@ v2ray-ctl compat on
 <summary><strong>6. 服务器上原本跑着别的 Docker 或网站，卸载脚本会误删我的其他数据吗？</strong></summary>
 <br>
 
-不会。`bash install.sh --uninstall` 只会精准移除本脚本独立创建的 `/etc/v2ray-mode4/`、`/etc/nginx/conf.d/v2ray-mode4.conf`、`v2ray-mode4-autoheal.timer` 与 `/usr/local/bin/v2ray-ctl`，绝不触碰你服务器上原有的其他 Nginx 站点或业务数据。
+不会。`bash install.sh --uninstall` 只会精准移除本脚本独立创建的 `/etc/v2ray-mode4/`、`/etc/nginx/conf.d/v2ray-mode4.conf`、`v2ray-autoheal.timer` 与 `/usr/local/bin/v2ray-ctl`，绝不触碰你服务器上原有的其他 Nginx 站点或业务数据。
 
 </details>
 

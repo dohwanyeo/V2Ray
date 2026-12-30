@@ -11,9 +11,16 @@ All notable changes to this project are documented in this file.
 ### Fixed
 - Installing on a server that ran another script no longer leaves V2Ray stopped with `open /var/log/v2ray/access.log: permission denied`. The log folder is handed to the service user on every render, so `v2ray-ctl fix` repairs it too.
 - The camouflage site is now picked from the ones this server can actually open. Before, a random pick could return `502` in regions that cannot reach it, and `v2ray-ctl fix` skipped the rotation when another check failed at the same time.
+- **Self-healing timer that silently stopped**: after a reinstall the 15-minute timer could stay in the `elapsed` state and never fire again while `v2ray-ctl doctor` still reported it as active. The timer now runs on the wall clock (`OnCalendar=*:0/15`), and the health check fails unless a next run is really scheduled.
+- **Reinstalls no longer use up the Let's Encrypt quota**: every reinstall requested a new certificate, so the sixth one in a week was refused and the install stopped. A certificate that is still valid for the same domain is now reused, and a failed request falls back to the one already on disk.
+- **Changing the domain**: the old domain's renewal wrote into the same files and could replace the new certificate weeks later. Its renewal entry is now removed, and the health check verifies that the certificate belongs to the current domain.
+- Reinstalls keep a custom port instead of going back to 443. Ports are validated before anything is installed.
+- `--uninstall` over a plain SSH command said "cancelled" and changed nothing, because `/dev/tty` exists even without a terminal. Uninstalling also stops V2Ray from starting at the next boot.
+- The installer waits for the apt lock that a fresh VPS holds during its first automatic update, continues when an unrelated package source is broken, names the program that occupies port 80 or the node port, enables V2Ray at boot when the core was already installed, and works on servers without IPv6.
 
 ### Changed
 - Node names in links and the Clash line are now the plain domain, without the `V2Ray-` prefix.
+- Debian 11 left the supported list: it reached end of life and its security packages are disappearing from the official mirrors.
 
 ## [v1.4.0] · 2026-12-16
 

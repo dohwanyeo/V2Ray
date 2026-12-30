@@ -144,7 +144,7 @@ export const SPEC_DOCS: SpecDoc[] = [
         heading: "文档职责边界与生产安装包入口",
         paragraphs: [
           "本站点（dohwanyeo.github.io/V2Ray）是 dohwanyeo/V2Ray 开源仓库的底层协议规范与命令行接口参考门户，专门记录服务端网络拓扑、TLS 握手状态机、ACME 自动签发状态转换及 v2ray-ctl 遥测数据结构。",
-          "如果你需要在 Ubuntu 20.04+ 或 Debian 11+ 云服务器上直接执行一键安装脚本，或者查阅 Windows、Android、iOS、macOS 与 OpenWrt 客户端的图文接入步骤，请直接前往生产主站 v2ray.now 获取短链安装源与全平台终端文档。",
+          "如果你需要在 Ubuntu 20.04+ 或 Debian 12+ 云服务器上直接执行一键安装脚本，或者查阅 Windows、Android、iOS、macOS 与 OpenWrt 客户端的图文接入步骤，请直接前往生产主站 v2ray.now 获取短链安装源与全平台终端文档。",
         ],
         code: {
           label: "GitHub 源码克隆与审计安装 (Ubuntu / Debian root)",
@@ -558,9 +558,8 @@ Description=V2Ray Mode 4 15-Minute Self-Healing & Dynamic DNS Reconciler
 
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=15min
-RandomizedDelaySec=30s
-Persistent=true
+OnCalendar=*:0/15
+RandomizedDelaySec=60
 
 [Install]
 WantedBy=timers.target`,
@@ -615,7 +614,7 @@ WantedBy=timers.target`,
           "For the one-line production Linux installer and step-by-step client tutorials across Windows, Android, iOS, macOS, and OpenWrt routers, visit the official main documentation hub at v2ray.now.",
         ],
         code: {
-          label: "GitHub Clone & Audit Install (Ubuntu 20.04+ / Debian 11+)",
+          label: "GitHub Clone & Audit Install (Ubuntu 20.04+ / Debian 12+)",
           lang: "bash",
           content: `git clone https://github.com/dohwanyeo/V2Ray.git && cd V2Ray && sudo bash install.sh`,
         },
@@ -1026,9 +1025,8 @@ Description=V2Ray Mode 4 15-Minute Self-Healing & Dynamic DNS Reconciler
 
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=15min
-RandomizedDelaySec=30s
-Persistent=true
+OnCalendar=*:0/15
+RandomizedDelaySec=60
 
 [Install]
 WantedBy=timers.target`,

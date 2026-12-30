@@ -3,6 +3,7 @@
 """Automated unit test suite for V2Ray Mode 4 installer & control plane."""
 
 import base64
+import datetime
 import json
 import os
 import sys
@@ -172,6 +173,38 @@ class TestV2RayController(unittest.TestCase):
                 self.assertNotEqual(pick, "https://arxiv.org/")
         finally:
             vc.upstream_reachable = old
+
+    def test_timer_that_never_fires_again_fails_the_check(self) -> None:
+        src = open(os.path.join(REPO_ROOT, "scripts", "v2ray_ctl.py"), "r", encoding="utf-8").read()
+        self.assertIn('out_tm in ("waiting", "running")', src)
+        installer = open(os.path.join(REPO_ROOT, "install.sh"), "r", encoding="utf-8").read()
+        self.assertIn("OnCalendar=*:0/15", installer)
+        self.assertNotIn("OnUnitActiveSec", installer)
+
+    def test_certificate_for_another_domain_is_rejected(self) -> None:
+        old = vc.run_cmd
+        exp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=60)).strftime("%b %d %H:%M:%S %Y GMT")
+
+        def fake(cmd, timeout=20):
+            if "-checkhost" in cmd:
+                return 0, "Hostname x does " + ("match" if cmd[-1] == "docs.example.top" else "NOT match") + " certificate", ""
+            return 0, "notAfter=" + exp, ""
+
+        with tempfile.NamedTemporaryFile() as f:
+            vc.run_cmd = fake
+            try:
+                self.assertTrue(vc.check_cert_days(f.name, "docs.example.top")[0])
+                self.assertFalse(vc.check_cert_days(f.name, "other.example.top")[0])
+            finally:
+                vc.run_cmd = old
+
+    def test_no_ipv6_listeners_without_ipv6(self) -> None:
+        for ver in ((1, 18, 0), (1, 24, 0), (1, 26, 0)):
+            ng = vc.build_nginx_config(self.sample_state, ver, dummy_paths=("/tmp/dummy.crt", "/tmp/dummy.key"))
+            self.assertEqual(ng.count("listen [::]:"), 4)
+            slim = vc.drop_ipv6_listeners(ng)
+            self.assertNotIn("[::]", slim)
+            self.assertEqual(slim.count("listen "), 4)
 
     def test_log_dir_handed_to_service_user(self) -> None:
         owned = []

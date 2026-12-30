@@ -51,7 +51,7 @@ This repository eliminates vulnerable bare-IP configurations and automates one p
 
 ## Clone & Audit from GitHub
 
-Supported Linux distributions: **Ubuntu 20.04 / 22.04 / 24.04+** and **Debian 11 / 12 / 13+** (`x86_64` and `arm64`). Clone the auditable source repository on your VPS and run `install.sh`:
+Supported Linux distributions: **Ubuntu 20.04 / 22.04 / 24.04+** and **Debian 12 / 13+** (`x86_64` and `arm64`). Clone the auditable source repository on your VPS and run `install.sh`:
 
 ```bash
 git clone https://github.com/dohwanyeo/V2Ray.git && cd V2Ray && sudo bash install.sh
@@ -318,7 +318,7 @@ The installer also asks once (answer `y`), and unattended installs can set `V2RA
 <summary><strong>5. Will uninstalling affect other Nginx websites or Docker containers on my server?</strong></summary>
 <br>
 
-No. Running `bash install.sh --uninstall` removes only `/etc/v2ray-mode4/`, `/etc/nginx/conf.d/v2ray-mode4.conf`, `v2ray-mode4-autoheal.timer`, and `/usr/local/bin/v2ray-ctl`, leaving existing server workloads untouched.
+No. Running `bash install.sh --uninstall` removes only `/etc/v2ray-mode4/`, `/etc/nginx/conf.d/v2ray-mode4.conf`, `v2ray-autoheal.timer`, and `/usr/local/bin/v2ray-ctl`, leaving existing server workloads untouched.
 
 </details>
 

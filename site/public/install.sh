@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # V2Ray Mode 4 One-Click Installer (VMess + WebSocket + TLS 1.3 + Real Website Camouflage + BBR + AI Auto-Repair)
-# Supported OS: Ubuntu 20.04 / 22.04 / 24.04+, Debian 11 / 12 / 13+ (x86_64 & arm64)
+# Supported OS: Ubuntu 20.04 / 22.04 / 24.04+, Debian 12 / 13+ (x86_64 & arm64)
 
 set -euo pipefail
 
@@ -24,6 +24,9 @@ ok()    { echo -e "${GREEN}[完成]${PLAIN} $*"; }
 warn()  { echo -e "${YELLOW}[提示]${PLAIN} $*"; }
 fatal() { echo -e "${RED}[错误]${PLAIN} $*" >&2; exit 1; }
 
+# /dev/tty exists even without a terminal, so try to open it instead of testing that the file is there
+have_tty() { { : </dev/tty; } 2>/dev/null; }
+
 require_root_and_os() {
     if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
         fatal "请使用 root 权限运行本脚本 (先执行 sudo -i 再运行)。"
@@ -35,7 +38,7 @@ require_root_and_os() {
     source /etc/os-release
     case "${ID:-}" in
         ubuntu|debian) ;;
-        *) fatal "当前系统 (${ID:-unknown}) 不在官方支持列表中，请使用 Ubuntu 20.04+ 或 Debian 11+。" ;;
+        *) fatal "当前系统 (${ID:-unknown}) 不在官方支持列表中，请使用 Ubuntu 20.04+ 或 Debian 12+。" ;;
     esac
     ARCH="$(uname -m)"
     case "${ARCH}" in
@@ -59,8 +62,19 @@ EOF
 install_base_packages() {
     info "正在安装基础依赖 (nginx / python3 / curl / openssl / qrencode / socat / cron)..."
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update -y -qq
-    apt-get install -y -qq curl ca-certificates openssl nginx python3 qrencode socat cron xz-utils unzip
+    # A fresh VPS often runs its own updates right after boot and holds the apt lock for a few minutes
+    local try out
+    for try in $(seq 1 30); do
+        if out="$(apt-get update -y -qq 2>&1)"; then break; fi
+        if ! grep -qiE "could not get lock|unable to lock" <<<"${out}"; then
+            warn "部分软件源更新失败，先用现有索引继续: $(tail -n 1 <<<"${out}")"
+            break
+        fi
+        if [[ "${try}" -eq 1 ]]; then info "系统正在后台自动更新，等它结束再继续 (最多 5 分钟)..."; fi
+        sleep 10
+    done
+    apt-get -o DPkg::Lock::Timeout=300 install -y -qq curl ca-certificates openssl nginx python3 qrencode socat cron xz-utils unzip \
+        || fatal "基础依赖安装失败，原因见上方 apt 提示。Debian 11 等已停止维护的系统，官方软件源会陆续下架，请重装 Debian 12/13 或 Ubuntu 22.04/24.04 后再运行。"
     systemctl enable cron >/dev/null 2>&1 || true
     systemctl start cron >/dev/null 2>&1 || true
 }
@@ -88,12 +102,12 @@ EOF
 }
 
 install_v2ray_core() {
-    if [[ -x /usr/local/bin/v2ray ]]; then
+    if [[ -x /usr/local/bin/v2ray ]] && systemctl cat v2ray.service >/dev/null 2>&1; then
         info "检测到已安装 V2Ray 核心: $(/usr/local/bin/v2ray version | head -n 1)"
-        return 0
+    else
+        info "正在通过 v2fly 官方安装器部署最新 V2Ray v5 核心..."
+        bash <(curl -fsSL https://raw.githubusercontent.com/v2fly/fhs-install-v2ray/master/install-release.sh) --force
     fi
-    info "正在通过 v2fly 官方安装器部署最新 V2Ray v5 核心..."
-    bash <(curl -fsSL https://raw.githubusercontent.com/v2fly/fhs-install-v2ray/master/install-release.sh)
     systemctl enable v2ray >/dev/null 2>&1 || true
 }
 
@@ -110,11 +124,54 @@ install_acme_sh() {
     "${HOME}/.acme.sh/acme.sh" --set-default-ca --server letsencrypt >/dev/null 2>&1
 }
 
+# True when the file is a real certificate for this domain with at least three weeks left
+cert_usable() {
+    local pem="$1" domain="$2"
+    [[ -s "${pem}" ]] || return 1
+    openssl x509 -in "${pem}" -noout -checkend 1814400 >/dev/null 2>&1 || return 1
+    openssl x509 -in "${pem}" -noout -checkhost "${domain}" 2>/dev/null | grep -q "does match" || return 1
+    ! openssl x509 -in "${pem}" -noout -issuer 2>/dev/null | grep -qi "staging"
+}
+
+# Every domain ever installed here renews into the same two files. Without this, the old domain's renewal overwrites the new certificate weeks later
+drop_other_acme_entries() {
+    local keep="$1" acme_bin="${HOME}/.acme.sh/acme.sh" conf other
+    [[ -x "${acme_bin}" ]] || return 0
+    for conf in "${HOME}"/.acme.sh/*_ecc/*.conf; do
+        [[ -f "${conf}" ]] || continue
+        grep -qF "Le_RealFullChainPath='${CERT_DIR}/fullchain.pem'" "${conf}" || continue
+        other="$(basename "${conf}" .conf)"
+        if [[ "${other}" != "${keep}" ]]; then
+            "${acme_bin}" --remove -d "${other}" --ecc >/dev/null 2>&1 || true
+        fi
+    done
+}
+
+install_cert_files() {
+    local domain="$1"
+    "${HOME}/.acme.sh/acme.sh" --install-cert -d "${domain}" --ecc \
+        --fullchain-file "${CERT_DIR}/fullchain.pem" \
+        --key-file "${CERT_DIR}/privkey.pem" \
+        --reloadcmd "systemctl reload nginx >/dev/null 2>&1 || true"
+    chmod 600 "${CERT_DIR}/privkey.pem"
+    drop_other_acme_entries "${domain}"
+}
+
 issue_tls_certificate() {
     local domain="$1"
     local acme_mode="$2"
     local dns_plugin="$3"
     local acme_bin="${HOME}/.acme.sh/acme.sh"
+    local acme_dir="${HOME}/.acme.sh/${domain}_ecc"
+
+    # Let's Encrypt allows five identical certificates a week, so a reinstall keeps a certificate that is still good
+    if [[ "${acme_mode}" == http* ]] && cert_usable "${acme_dir}/fullchain.cer" "${domain}" \
+        && grep -qF "Le_Webroot='${ACME_WEBROOT}'" "${acme_dir}/${domain}.conf" 2>/dev/null; then
+        rm -f /etc/nginx/sites-enabled/default /etc/nginx/conf.d/default.conf
+        install_cert_files "${domain}"
+        ok "本机已有 ${domain} 的有效证书，直接沿用 (到期会自动续签)。"
+        return 0
+    fi
 
     info "正在为域名 ${domain} 申请 Let's Encrypt ECC 真证书..."
 
@@ -130,6 +187,9 @@ server {
     }
 }
 EOF
+    if ! python3 -c 'import socket; socket.socket(socket.AF_INET6).close()' 2>/dev/null; then
+        sed -i '/listen \[::\]/d' /etc/nginx/conf.d/v2ray-acme-bootstrap.conf
+    fi
     systemctl restart nginx >/dev/null 2>&1 || true
 
     local issued=0
@@ -158,15 +218,15 @@ EOF
     fi
 
     rm -f /etc/nginx/conf.d/v2ray-acme-bootstrap.conf
+    if [[ "${issued}" -ne 1 ]] && cert_usable "${CERT_DIR}/fullchain.pem" "${domain}"; then
+        warn "这次没有签到新证书，本机原有证书仍然有效，继续使用。"
+        return 0
+    fi
     if [[ "${issued}" -ne 1 ]]; then
         fatal "TLS 证书签发失败！请检查域名解析是否已生效，或 80 端口是否被云厂商安全组拦截。"
     fi
 
-    "${acme_bin}" --install-cert -d "${domain}" --ecc \
-        --fullchain-file "${CERT_DIR}/fullchain.pem" \
-        --key-file "${CERT_DIR}/privkey.pem" \
-        --reloadcmd "systemctl reload nginx >/dev/null 2>&1 || true"
-    chmod 600 "${CERT_DIR}/privkey.pem"
+    install_cert_files "${domain}"
     ok "TLS 真证书签发并部署完成 (已配置到期自动续签)。"
 }
 
@@ -185,7 +245,7 @@ custom_proxy = sys.argv[3].strip()
 legacy_arg = sys.argv[4].strip().lower()
 
 sys.path.insert(0, "/usr/local/lib/v2ray-mode4")
-from v2ray_ctl import pick_camouflage_upstream
+from v2ray_ctl import PUBLIC_CAMOUFLAGE_POOL, pick_camouflage_upstream, upstream_reachable
 
 path_prefixes = ["/papers/sync-", "/archive/stream-", "/catalog/feed-", "/notes/channel-"]
 
@@ -201,6 +261,8 @@ node_uuid = existing.get("uuid") or str(uuid.uuid4())
 int_port = existing.get("internal_port") or random.randint(16000, 52000)
 ws_path = existing.get("ws_path") or (random.choice(path_prefixes) + secrets.token_hex(5))
 proxy_url = custom_proxy or existing.get("proxy_url") or pick_camouflage_upstream()
+if not custom_proxy and proxy_url in PUBLIC_CAMOUFLAGE_POOL and not upstream_reachable(proxy_url):
+    proxy_url = pick_camouflage_upstream(exclude=proxy_url)
 if legacy_arg:
     legacy_client = legacy_arg in ("1", "y", "yes", "on", "true")
 else:
@@ -242,15 +304,30 @@ Description=Run V2Ray Mode 4 Self-Healing Check Every 15 Minutes
 
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=15min
-Persistent=true
+OnCalendar=*:0/15
+RandomizedDelaySec=60
 
 [Install]
 WantedBy=timers.target
 EOF
 
     systemctl daemon-reload
-    systemctl enable --now v2ray-autoheal.timer >/dev/null 2>&1
+    systemctl enable v2ray-autoheal.timer >/dev/null 2>&1
+    systemctl restart v2ray-autoheal.timer
+}
+
+valid_port() { [[ "$1" =~ ^[1-9][0-9]{0,4}$ ]] && (( $1 <= 65535 && $1 != 80 )); }
+
+# Stop early with the name of the program instead of failing later with a misleading certificate error
+require_free_port() {
+    local port="$1" owner
+    owner="$(ss -Hltnp "sport = :${port}" 2>/dev/null | sed -nE 's/.*users:\(\("([^"]+)".*/\1/p' | grep -vx nginx | head -n 1 || true)"
+    if [[ -n "${owner}" ]]; then
+        if [[ "${port}" == "80" ]]; then
+            fatal "80 端口正被 ${owner} 占用，签发和续签证书都要用它。请先停掉 ${owner} 再运行。"
+        fi
+        fatal "对外端口 ${port} 正被 ${owner} 占用。请先停掉 ${owner}，或用 V2RAY_PORT=其他端口 换一个再运行。"
+    fi
 }
 
 open_firewall_ports() {
@@ -264,29 +341,45 @@ open_firewall_ports() {
 }
 
 run_full_install() {
-    local ext_port="${V2RAY_PORT:-443}"
+    local saved_port=""
+    if [[ -f "${STATE_DIR}/state.json" ]]; then
+        saved_port="$(sed -nE 's/.*"external_port": *([0-9]+).*/\1/p' "${STATE_DIR}/state.json" | head -n 1)"
+    fi
+    local ext_port="${V2RAY_PORT:-${saved_port:-443}}"
     local custom_proxy="${V2RAY_PROXY_URL:-}"
     local pre_domain="${V2RAY_DOMAIN:-}"
     local use_cf_cli="${V2RAY_CF_CLI:-0}"
     local legacy_client="${V2RAY_LEGACY_CLIENT:-}"
 
     require_root_and_os
+    valid_port "${ext_port}" || fatal "对外端口 ${ext_port} 无效，请用 1 到 65535 之间的数字，80 除外。"
+    if [[ -z "${pre_domain}" ]] && ! have_tty; then
+        fatal "当前没有可输入的终端。请先把域名解析到本机，再用 V2RAY_DOMAIN=你的域名 的方式运行。"
+    fi
+    require_free_port 80
+    if [[ -n "${pre_domain}" ]]; then require_free_port "${ext_port}"; fi
     enable_ntp_and_bbr
     install_base_packages
     deploy_helper_scripts
     install_v2ray_core
     install_acme_sh
 
-    if [[ -z "${pre_domain}" && -e /dev/tty ]]; then
+    if [[ -z "${pre_domain}" ]]; then
         echo ""
-        read -r -p "请输入对外 HTTPS 端口 [直接回车默认 443，如需非标端口可填如 8443/55555]: " input_port </dev/tty || true
-        if [[ -n "${input_port:-}" ]]; then
-            ext_port="${input_port}"
-        fi
+        local input_port=""
+        while true; do
+            read -r -p "请输入对外 HTTPS 端口 [直接回车默认 ${ext_port}，如需非标端口可填如 8443/55555]: " input_port </dev/tty || true
+            input_port="${input_port:-${ext_port}}"
+            if valid_port "${input_port}"; then break; fi
+            warn "端口要填 1 到 65535 之间的数字，80 除外，请重新输入。"
+        done
+        ext_port="${input_port}"
         if [[ -z "${legacy_client}" ]]; then
             read -r -p "要给老路由器插件或多年没更新的客户端用吗？(例如梅林老版科学上网，新旧客户端可同时用) [y/N]: " legacy_client </dev/tty || true
         fi
     fi
+
+    require_free_port "${ext_port}"
 
     local wiz_env="${STATE_DIR}/wizard.env"
     if [[ -n "${pre_domain}" ]]; then
@@ -298,10 +391,8 @@ run_full_install() {
             cf_args+=(--cf-token "${CF_API_TOKEN}")
         fi
         python3 "${LIB_DIR}/domain_wizard.py" wizard --domain "${pre_domain}" "${cf_args[@]}" --out-env "${wiz_env}"
-    elif [[ -e /dev/tty ]]; then
-        python3 "${LIB_DIR}/domain_wizard.py" wizard --out-env "${wiz_env}" </dev/tty
     else
-        python3 "${LIB_DIR}/domain_wizard.py" wizard --out-env "${wiz_env}"
+        python3 "${LIB_DIR}/domain_wizard.py" wizard --out-env "${wiz_env}" </dev/tty
     fi
 
     local DOMAIN=""
@@ -337,7 +428,7 @@ if k.startswith("sk_morse_"):
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump({"api_key": k}, f)
 PY
-    elif [[ -z "${pre_domain}" && -e /dev/tty ]]; then
+    elif [[ -z "${pre_domain}" ]]; then
         read -r -p "是否现在配置 Morse 美国零留存无审计 AI 排障密钥 (回车跳过，后续随时跑 v2ray-ctl chat 配置)？[y/N]: " cfg_ai </dev/tty || true
         if [[ "${cfg_ai:-}" =~ ^[Yy]$ ]]; then
             "${CTL_BIN}" set-morse-key </dev/tty || true
@@ -347,12 +438,12 @@ PY
 
 run_uninstall() {
     require_root_and_os
-    if [[ -e /dev/tty ]]; then
+    if have_tty; then
         read -r -p "确认卸载 V2Ray 模式 4 配置与定时自愈组件？[y/N]: " confirm </dev/tty || true
         [[ "${confirm:-}" =~ ^[Yy]$ ]] || { info "已取消卸载。"; exit 0; }
     fi
     systemctl disable --now v2ray-autoheal.timer >/dev/null 2>&1 || true
-    systemctl stop v2ray >/dev/null 2>&1 || true
+    systemctl disable --now v2ray >/dev/null 2>&1 || true
     rm -f /etc/systemd/system/v2ray-autoheal.service /etc/systemd/system/v2ray-autoheal.timer
     rm -f /etc/nginx/conf.d/v2ray-mode4.conf /etc/systemd/system/v2ray.service.d/20-legacy-client.conf "${CTL_BIN}"
     rm -rf "${LIB_DIR}" "${STATE_DIR}"
@@ -402,7 +493,7 @@ main() {
         --info)      exec "${CTL_BIN}" info ;;
         --uninstall) run_uninstall ;;
         "")
-            if [[ -z "${V2RAY_DOMAIN:-}" && -f "${STATE_DIR}/state.json" && -x "${CTL_BIN}" && -e /dev/tty ]]; then
+            if [[ -z "${V2RAY_DOMAIN:-}" && -f "${STATE_DIR}/state.json" && -x "${CTL_BIN}" ]] && have_tty; then
                 show_menu
             else
                 run_full_install

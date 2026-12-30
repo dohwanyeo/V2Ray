@@ -425,6 +425,19 @@ def sync_legacy_dropin(enabled: bool) -> None:
     run_cmd(["systemctl", "daemon-reload"])
 
 
+def ipv6_available() -> bool:
+    try:
+        socket.socket(socket.AF_INET6, socket.SOCK_STREAM).close()
+        return True
+    except OSError:
+        return False
+
+
+def drop_ipv6_listeners(ng_cfg: str) -> str:
+    """Nginx refuses to start on "listen [::]" when the kernel has IPv6 compiled out or disabled at boot."""
+    return "".join(line for line in ng_cfg.splitlines(True) if not line.strip().startswith("listen [::]"))
+
+
 def ensure_log_dir() -> None:
     """The service runs as an unprivileged user. A log folder left behind by another script is often owned by root, and V2Ray then fails to start."""
     os.makedirs(V2RAY_LOG_DIR, exist_ok=True)
@@ -479,6 +492,8 @@ def render_configs() -> None:
 
     ng_ver = detect_nginx_version()
     ng_cfg = build_nginx_config(st, ng_ver)
+    if not ipv6_available():
+        ng_cfg = drop_ipv6_listeners(ng_cfg)
     with open(NGINX_CONF_PATH, "w", encoding="utf-8") as f:
         f.write(ng_cfg)
 
@@ -620,12 +635,16 @@ def check_clock_drift_sec() -> Tuple[bool, str]:
     return True, "外网时间头暂不可达，跳过远端时钟比对"
 
 
-def check_cert_days(cert_path: str) -> Tuple[bool, str, int]:
+def check_cert_days(cert_path: str, domain: str = "") -> Tuple[bool, str, int]:
     if not os.path.exists(cert_path):
         return False, f"证书文件不存在: {cert_path}", -1
     rc, out, err = run_cmd(["openssl", "x509", "-in", cert_path, "-noout", "-enddate"])
     if rc != 0 or "notAfter=" not in out:
         return False, f"证书解析失败: {err or out}", -1
+    if domain:
+        _, out_h, _ = run_cmd(["openssl", "x509", "-in", cert_path, "-noout", "-checkhost", domain])
+        if "does NOT match" in out_h:
+            return False, f"证书不是签给 {domain} 的", -1
     date_str = out.split("notAfter=", 1)[1].strip()
     try:
         exp = datetime.datetime.strptime(date_str, "%b %d %H:%M:%S %Y %Z").replace(tzinfo=datetime.timezone.utc)
@@ -726,7 +745,7 @@ def run_doctor_checks() -> Dict[str, Any]:
         detail_dns = f"DNS 核验异常: {exc}"
     checks.append({"id": "dns_alignment", "name": "域名解析对齐", "ok": ok_dns, "detail": detail_dns})
 
-    ok_crt, msg_crt, _ = check_cert_days(cert_path)
+    ok_crt, msg_crt, _ = check_cert_days(cert_path, domain)
     checks.append({"id": "tls_certificate", "name": "TLS 真证书状态", "ok": ok_crt, "detail": msg_crt})
 
     rc_v2, out_v2, _ = run_cmd(["systemctl", "is-active", "v2ray"])
@@ -781,11 +800,12 @@ def run_doctor_checks() -> Dict[str, Any]:
         "detail": f"WS Upgrade 握手返回: {line_ws or code_ws}",
     })
 
-    rc_tm, out_tm, _ = run_cmd(["systemctl", "is-active", "v2ray-autoheal.timer"])
+    # "active" is not enough: a timer in the "elapsed" state never fires again
+    _, out_tm, _ = run_cmd(["systemctl", "show", "v2ray-autoheal.timer", "-p", "SubState", "--value"])
     checks.append({
         "id": "auto_heal_timer",
         "name": "后台定时自愈巡检",
-        "ok": (rc_tm == 0 and out_tm == "active"),
+        "ok": out_tm in ("waiting", "running"),
         "detail": f"v2ray-autoheal.timer={out_tm or 'inactive'}",
     })
 
@@ -846,6 +866,13 @@ def run_deterministic_fix() -> Dict[str, Any]:
         if os.path.exists(acme_bin):
             rc_r, _, err_r = run_cmd([acme_bin, "--cron", "--home", os.path.expanduser("~/.acme.sh")], timeout=180)
             actions.append("已触发 acme.sh 证书续签检查" + ("" if rc_r == 0 else f" ({err_r[:80]})"))
+            if not check_cert_days(str(st["cert_path"]), str(st["domain"]))[0]:
+                rc_i, _, err_i = run_cmd([
+                    acme_bin, "--install-cert", "-d", str(st["domain"]), "--ecc",
+                    "--fullchain-file", str(st["cert_path"]), "--key-file", str(st["key_path"]),
+                    "--reloadcmd", "systemctl reload nginx >/dev/null 2>&1 || true",
+                ], timeout=60)
+                actions.append("已重新部署本域名的证书" + ("" if rc_i == 0 else f"失败 ({err_i[:80]})"))
 
     rc_ufw, out_ufw, _ = run_cmd(["ufw", "status"])
     if rc_ufw == 0 and "Status: active" in out_ufw:
@@ -872,7 +899,8 @@ def run_deterministic_fix() -> Dict[str, Any]:
             actions.append(f"Nginx 配置校验未通过: {err_t[:120]}")
 
     if "auto_heal_timer" in failed_ids:
-        run_cmd(["systemctl", "enable", "--now", "v2ray-autoheal.timer"])
+        run_cmd(["systemctl", "enable", "v2ray-autoheal.timer"])
+        run_cmd(["systemctl", "restart", "v2ray-autoheal.timer"])
         actions.append("已重新启用 v2ray-autoheal.timer 定时巡检。")
 
     time.sleep(1.5)
