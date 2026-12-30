@@ -228,6 +228,24 @@ class TestV2RayController(unittest.TestCase):
         for field in ("ps", "host", "sni"):
             self.assertEqual(decoded[field], "docs.example.top")
 
+    def test_client_json_layouts(self) -> None:
+        classic = json.loads(vc.build_client_json(self.sample_state, "203.0.113.88"))["outbounds"][0]
+        flat = json.loads(vc.build_client_json(self.sample_state, "203.0.113.88", flat=True))["outbounds"][0]
+        server = classic["settings"]["vnext"][0]
+        self.assertEqual((server["address"], server["port"]), ("203.0.113.88", 443))
+        self.assertEqual(server["users"][0]["id"], self.sample_state["uuid"])
+        # Xray 26.12.22 stops at startup when it sees vnext, even next to the flat fields
+        self.assertNotIn("vnext", flat["settings"])
+        self.assertEqual((flat["settings"]["address"], flat["settings"]["port"], flat["settings"]["id"]),
+                         ("203.0.113.88", 443, self.sample_state["uuid"]))
+        self.assertEqual(classic["streamSettings"]["wsSettings"]["headers"]["Host"], "docs.example.top")
+        self.assertEqual(flat["streamSettings"]["wsSettings"]["host"], "docs.example.top")
+        for ob in (classic, flat):
+            self.assertEqual(ob["streamSettings"]["tlsSettings"]["serverName"], "docs.example.top")
+            self.assertEqual(ob["streamSettings"]["wsSettings"]["path"], self.sample_state["ws_path"])
+        by_domain = json.loads(vc.build_client_json(self.sample_state))["outbounds"][0]
+        self.assertEqual(by_domain["settings"]["vnext"][0]["address"], "docs.example.top")
+
     def test_vmess_uri_roundtrip(self) -> None:
         uri = vc.build_vmess_uri(self.sample_state)
         self.assertTrue(uri.startswith("vmess://"))

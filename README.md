@@ -213,7 +213,7 @@ v2ray-ctl chat      # 启动内置中文 AI 排障工程师，用大白话提问
 
 ## 04. 全平台客户端导入指南
 
-脚本默认启用现代 **VMess AEAD (`alterId: 0`) + WebSocket + TLS 1.3** 标准，任何时候在服务器执行 `v2ray-ctl info` 均可重印终端二维码、`vmess://` 导入链接与 Clash Meta 配置行：
+脚本默认启用现代 **VMess AEAD (`alterId: 0`) + WebSocket + TLS 1.3** 标准，任何时候在服务器执行 `v2ray-ctl info` 均可重印终端二维码、`vmess://` 导入链接、Clash Meta 配置行与 JSON 配置：
 
 | 设备平台 | 推荐客户端软件 | 扫码导入与路由分流建议 |
 | :--- | :--- | :--- |
@@ -221,6 +221,7 @@ v2ray-ctl chat      # 启动内置中文 AI 排障工程师，用大白话提问
 | **Windows 电脑** | **v2rayN** / **Clash Verge Rev** / **FlClash** | 复制终端打印的 `vmess://` 链接，打开 v2rayN 按 `Ctrl+V` 直接导入；测速请按 `Ctrl+R` 测“真连接延迟”。 |
 | **iPhone / iPad** | **Shadowrocket (小火箭)** / **Karing** | 使用非国区 Apple ID 下载后直接扫终端二维码导入，首页“全局路由”建议设为“配置 (Config)”。 |
 | **macOS / Linux** | **Clash Verge Rev** / **FlClash** / **v2rayN** | 苹果电脑区分 Apple Silicon (`arm64`) 与 Intel (`x64`) 安装包，直接导入 `vmess://` 或单行 Mihomo 配置。 |
+| **路由器插件** | 梅林 / OpenWrt 各类科学上网插件 | 能贴链接的填 `vmess://`；勾选了“使用 json 配置”的框只认 JSON，整段复制 `v2ray-ctl info` 打印的 JSON 配置。 |
 
 ### 在线分平台图文配置指南 (`v2ray.now`)
 
@@ -262,7 +263,7 @@ Audit or rescue my authorized Linux V2Ray Mode 4 server safely:
 
 | 终端命令 | 功能说明 |
 | :--- | :--- |
-| `v2ray-ctl info` | 重新打印当前节点参数、`vmess://` 导入链接（域名版与 IP 直连版）、Clash Meta 单行配置与终端二维码 |
+| `v2ray-ctl info` | 重新打印当前节点参数、`vmess://` 导入链接（域名版与 IP 直连版）、Clash Meta 单行配置、JSON 配置（新旧内核各一段）与终端二维码 |
 | `v2ray-ctl doctor` | 运行 11 项全链路连通与防扫伪装体检（追加 `--json` 输出机器可读 JSON 报告） |
 | `v2ray-ctl fix` | 执行一键幂等自愈修复（换公网 IP 后执行此命令可自动把域名解析更新到新 IP 并保留橙云开关） |
 | `v2ray-ctl compat on` | 让老路由器插件、旧版客户端也能连，新旧客户端同时可用（`off` 恢复默认，`status` 查看当前状态） |

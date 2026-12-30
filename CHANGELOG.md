@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [v1.5.1] · 2026-12-30
+
+### Added
+- **Client JSON in `v2ray-ctl info`**: some router plugins have a "use JSON config" box that refuses `vmess://` links. The node details now include ready-to-paste JSON, with the server IP as the address when the domain resolves straight to the server. Two layouts are printed because no single one starts everywhere: V2Ray and Xray up to 26.11.9 take the classic `vnext` layout, while Xray 26.12.22 refuses it and needs the flat one.
+
+### Fixed
+- **Certificate request failed with `403` on hardened systems**: with a default umask of `027` or `077` the ACME folder was created unreadable for Nginx. The installer and `v2ray-ctl` now set their own umask, and running the installer again repairs what an earlier failed install left behind: the ACME folder is made readable again, the core's `config.json` gets the permissions of a clean install, and the systemd start limit hit by the failing core is cleared before the restart.
+
 ## [v1.5.0] · 2026-12-30
 
 ### Added

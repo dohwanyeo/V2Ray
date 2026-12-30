@@ -481,6 +481,8 @@ def render_configs() -> None:
     v2_cfg = build_v2ray_config(st)
     with open(V2RAY_CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(v2_cfg, f, indent=2)
+    # The core runs as an unprivileged user; a file left behind by an interrupted install may be root-only
+    os.chmod(V2RAY_CONFIG_PATH, 0o644)
     sync_legacy_dropin(legacy_compat_enabled(st))
 
     for default_site in ("/etc/nginx/sites-enabled/default", "/etc/nginx/conf.d/default.conf"):
@@ -509,6 +511,7 @@ def set_legacy_compat(enabled: bool) -> int:
         save_json_0600(STATE_FILE, before)
         render_configs()
         raise RuntimeError(f"Nginx 配置校验未通过，已还原原设置: {err[:160]}")
+    run_cmd(["systemctl", "reset-failed", "v2ray"])
     run_cmd(["systemctl", "restart", "v2ray"])
     run_cmd(["systemctl", "reload", "nginx"])
     time.sleep(2)
@@ -564,6 +567,36 @@ def build_vmess_uri(st: Dict[str, Any], address: Optional[str] = None) -> str:
     return f"vmess://{b64}"
 
 
+def build_client_json(st: Dict[str, Any], address: Optional[str] = None, flat: bool = False) -> str:
+    """One-line client config for apps and router plugins that only accept JSON.
+
+    Xray 26.12.22 refuses the classic "vnext" layout, and V2Ray and older Xray cores refuse the flat one.
+    No single layout starts on both, so callers print the two of them.
+    """
+    domain = str(st["domain"])
+    server = {"address": address or domain, "port": int(st.get("external_port", 443))}
+    user = {"id": str(st["uuid"]), "alterId": 0, "security": "auto"}
+    ws: Dict[str, Any] = {"path": str(st["ws_path"])}
+    if flat:
+        settings: Dict[str, Any] = {**server, "id": user["id"], "security": user["security"]}
+        ws["host"] = domain
+    else:
+        settings = {"vnext": [{**server, "users": [user]}]}
+        ws["headers"] = {"Host": domain}
+    outbound = {
+        "tag": "proxy",
+        "protocol": "vmess",
+        "settings": settings,
+        "streamSettings": {
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {"serverName": domain},
+            "wsSettings": ws,
+        },
+    }
+    return json.dumps({"outbounds": [outbound]}, separators=(",", ":"))
+
+
 def print_node_info() -> None:
     st = load_state()
     uri = build_vmess_uri(st)
@@ -600,6 +633,12 @@ def print_node_info() -> None:
         f'uuid: {uuid}, alterId: 0, cipher: auto, tls: true, servername: {domain}, '
         f'network: ws, ws-opts: {{path: "{wspath}", headers: {{Host: {domain}}}}}}}'
     )
+    print("------------------------------------------------------------")
+    print("  JSON 配置 (路由器插件勾选“使用 json 配置”时，整段复制粘贴；那个框不认 vmess:// 链接):")
+    print("\n  ① 大多数插件用这段 (内核是 V2Ray，或 Xray 26.11.9 及更早):")
+    print(f"\n{build_client_json(st, direct_ip)}\n")
+    print("  ② 内核是 Xray 26.12.22 及更新版本时用这段:")
+    print(f"\n{build_client_json(st, direct_ip, flat=True)}\n")
     print("============================================================")
 
     if shutil.which("qrencode"):
@@ -888,6 +927,8 @@ def run_deterministic_fix() -> Dict[str, Any]:
             actions.append(f"已自动切换可用公共学术伪装源站: {st['proxy_url']}")
         render_configs()
         run_cmd(["systemctl", "daemon-reload"])
+        # After five quick failures systemd refuses further starts until the counter is cleared
+        run_cmd(["systemctl", "reset-failed", "v2ray"])
         run_cmd(["systemctl", "enable", "--now", "v2ray"])
         run_cmd(["systemctl", "restart", "v2ray"])
         rc_t, _, err_t = run_cmd(["nginx", "-t"])
@@ -1309,7 +1350,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd")
 
     sub.add_parser("render-configs", help="Render V2Ray & Nginx configurations")
-    sub.add_parser("info", help="Display vmess link, Clash config, and QR code")
+    sub.add_parser("info", help="Display vmess link, Clash config, client JSON, and QR code")
 
     p_doc = sub.add_parser("doctor", help="Run 11-item health check")
     p_doc.add_argument("--json", action="store_true", help="Output machine-readable JSON")
@@ -1335,6 +1376,8 @@ def main() -> int:
 
     args = parser.parse_args()
     cmd = args.cmd or "info"
+    # V2Ray and Nginx run as other users and must be able to read what is written here; secrets get their own 0600
+    os.umask(0o022)
 
     try:
         if cmd == "render-configs":

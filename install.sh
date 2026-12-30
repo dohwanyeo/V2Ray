@@ -4,6 +4,9 @@
 
 set -euo pipefail
 
+# Hardened images default to umask 027/077, which hides the ACME webroot from Nginx and fails the certificate request
+umask 022
+
 REPO_SLUG="${V2RAY_REPO_SLUG:-dohwanyeo/V2Ray}"
 RAW_BASE="https://raw.githubusercontent.com/${REPO_SLUG}/main"
 
@@ -82,6 +85,8 @@ install_base_packages() {
 deploy_helper_scripts() {
     mkdir -p "${LIB_DIR}" "${STATE_DIR}" "${CERT_DIR}" "${ACME_WEBROOT}"
     chmod 700 "${STATE_DIR}" "${CERT_DIR}"
+    # An earlier failed install may have left this folder private
+    chmod -R a+rX "${ACME_WEBROOT}"
 
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo "")"
     if [[ -n "${SCRIPT_DIR}" && -f "${SCRIPT_DIR}/scripts/domain_wizard.py" && -f "${SCRIPT_DIR}/scripts/v2ray_ctl.py" ]]; then
@@ -408,6 +413,7 @@ run_full_install() {
     write_initial_state "${DOMAIN}" "${ext_port}" "${custom_proxy}" "${legacy_client:-}"
 
     "${CTL_BIN}" render-configs
+    systemctl reset-failed v2ray >/dev/null 2>&1 || true
     systemctl restart v2ray
     nginx -t
     systemctl enable --now nginx >/dev/null 2>&1

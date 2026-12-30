@@ -194,7 +194,7 @@ Every installation installs `v2ray-ctl` alongside a 15-minute `systemd` auto-hea
 v2ray-ctl doctor    # Run 11 deterministic gates (UTC clock, BBR, DNS match, ECC cert, SNI guard, WS 101)
 v2ray-ctl fix       # Idempotent auto-repair (syncs clock, re-applies BBR, updates dynamic IP in DNS, renews cert)
 v2ray-ctl chat      # Launch US AWS zero-retention uncensored AI troubleshooting engineer
-v2ray-ctl info      # Print vmess:// URI, Clash Meta YAML line, and terminal QR code
+v2ray-ctl info      # Print vmess:// URI, Clash Meta YAML line, client JSON, and terminal QR code
 ```
 
 ### Why Built-In AI Repair Uses US Zero-Retention Uncensored Inference
@@ -222,6 +222,7 @@ All deployments use modern **VMess AEAD (`alterId: 0`) + WebSocket + TLS 1.3**, 
 | **Windows** | **v2rayN** / **Clash Verge Rev** / **FlClash** | Copy the `vmess://` URI and press `Ctrl+V` inside v2rayN; test connectivity using Real Delay (`Ctrl+R`). |
 | **iOS / iPadOS** | **Shadowrocket** / **Karing** | Scan the terminal QR code directly and keep Global Routing set to `Config`. |
 | **macOS / Linux** | **Clash Verge Rev** / **FlClash** / **v2rayN** | Import the `vmess://` URI or paste the single-line Mihomo YAML snippet from `v2ray-ctl info`. |
+| **Router plugins** | Asuswrt-Merlin / OpenWrt proxy plugins | Paste the `vmess://` URI where links are accepted. A box labelled "use JSON config" takes JSON only: copy the whole JSON line printed by `v2ray-ctl info`. |
 
 ### In-Depth Platform & Server Configuration Guides (`v2ray.now/en`)
 
@@ -263,7 +264,7 @@ Audit or rescue my authorized Linux V2Ray Mode 4 server safely:
 
 | Command | Description |
 | :--- | :--- |
-| `v2ray-ctl info` | Reprint connection parameters, `vmess://` URIs (domain and direct-IP), Clash Meta YAML line, and QR code |
+| `v2ray-ctl info` | Reprint connection parameters, `vmess://` URIs (domain and direct-IP), Clash Meta YAML line, client JSON (one layout for older cores, one for new Xray), and QR code |
 | `v2ray-ctl doctor` | Run all 11 deterministic health and anti-probe checks (`--json` for structured output) |
 | `v2ray-ctl fix` | Run idempotent repair (syncs new dynamic VPS IPv4 to DNS while preserving Orange Cloud state) |
 | `v2ray-ctl compat on` | Accept old router plugins and outdated clients alongside new ones (`off` restores the default, `status` shows the current mode) |
