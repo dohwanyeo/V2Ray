@@ -100,7 +100,11 @@ install_v2ray_core() {
 install_acme_sh() {
     if [[ ! -x "${HOME}/.acme.sh/acme.sh" ]]; then
         info "正在安装 acme.sh 自动证书签发引擎..."
-        curl -fsSL https://get.acme.sh | sh -s email="admin@$(hostname -f 2>/dev/null || echo localhost).local" >/dev/null
+        curl -fsSL https://get.acme.sh | sh >/dev/null
+    fi
+    # Let's Encrypt rejects contact emails without a public suffix, so drop the ".local" placeholder saved by earlier releases
+    if [[ -f "${HOME}/.acme.sh/account.conf" ]]; then
+        sed -i "/^ACCOUNT_EMAIL='admin@.*\.local'\$/d" "${HOME}/.acme.sh/account.conf"
     fi
     "${HOME}/.acme.sh/acme.sh" --upgrade --auto-upgrade >/dev/null 2>&1 || true
     "${HOME}/.acme.sh/acme.sh" --set-default-ca --server letsencrypt >/dev/null 2>&1
