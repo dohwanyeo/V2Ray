@@ -263,9 +263,10 @@ Audit or rescue my authorized Linux V2Ray Mode 4 server safely:
 
 | Command | Description |
 | :--- | :--- |
-| `v2ray-ctl info` | Reprint connection parameters, `vmess://` URI, Clash Meta YAML line, and QR code |
+| `v2ray-ctl info` | Reprint connection parameters, `vmess://` URIs (domain and direct-IP), Clash Meta YAML line, and QR code |
 | `v2ray-ctl doctor` | Run all 11 deterministic health and anti-probe checks (`--json` for structured output) |
 | `v2ray-ctl fix` | Run idempotent repair (syncs new dynamic VPS IPv4 to DNS while preserving Orange Cloud state) |
+| `v2ray-ctl compat on` | Accept old router plugins and outdated clients alongside new ones (`off` restores the default, `status` shows the current mode) |
 | `v2ray-ctl cf-cdn --on` | Enable Cloudflare Orange Cloud CDN + `Full (Strict)` + WebSockets via `cf` CLI or saved token (`--off` for direct BBR, `--print-cmd` for local commands) |
 | `v2ray-ctl chat` | Start US zero-retention uncensored AI troubleshooting (includes offline fallback KB) |
 | `v2ray-ctl set-morse-key` | Configure or rotate your local Morse `sk_morse_` API key |
@@ -300,7 +301,21 @@ Yes. Mode 4 runs standard `VMess + WebSocket + TLS 1.3` on port `443`. Keep the 
 </details>
 
 <details>
-<summary><strong>4. Will uninstalling affect other Nginx websites or Docker containers on my server?</strong></summary>
+<summary><strong>4. An old router plugin cannot connect while my phone and PC work. What should I do?</strong></summary>
+<br>
+
+Plugins that bundle a V2Ray core older than v4.28 send the legacy VMess header, and they send no domain name when the node address is an IP. Both are refused by default. Run one command on the server and old and new clients work side by side, with the same node parameters and no re-import:
+
+```bash
+v2ray-ctl compat on
+```
+
+The installer also asks once (answer `y`), and unattended installs can set `V2RAY_LEGACY_CLIENT=1`. The trade-off: a scan of the bare server IP then sees a self-signed `localhost` certificate (never your domain) instead of a refused handshake, so leave it off if all your clients are current.
+
+</details>
+
+<details>
+<summary><strong>5. Will uninstalling affect other Nginx websites or Docker containers on my server?</strong></summary>
 <br>
 
 No. Running `bash install.sh --uninstall` removes only `/etc/v2ray-mode4/`, `/etc/nginx/conf.d/v2ray-mode4.conf`, `v2ray-mode4-autoheal.timer`, and `/usr/local/bin/v2ray-ctl`, leaving existing server workloads untouched.

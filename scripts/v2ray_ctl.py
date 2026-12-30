@@ -7,6 +7,7 @@ Commands:
   v2ray-ctl info             Show node parameters, vmess:// URI, Clash YAML, and QR code
   v2ray-ctl doctor [--json]  Run 11-layer deterministic health & camouflage audit
   v2ray-ctl fix              Run deterministic zero-AI self-healing and re-verify
+  v2ray-ctl compat           Accept old VMess clients (e.g. pre-2020 router plugins) alongside new ones: on | off | status
   v2ray-ctl cf-cdn           Switch or print Cloudflare `cf` CLI Orange-Cloud CDN + Full (Strict) rescue commands
   v2ray-ctl chat [msg]       Interactive / single-shot Chinese AI troubleshooting via Morse zero-retention API
   v2ray-ctl set-morse-key    Configure or update Morse sk_morse_... API key
@@ -38,6 +39,7 @@ DNS_SECRET_FILE = os.path.join(STATE_DIR, "dns_secret.json")
 MORSE_ENV_FILE = os.path.join(STATE_DIR, "morse.json")
 
 V2RAY_CONFIG_PATH = "/usr/local/etc/v2ray/config.json"
+LEGACY_DROPIN_PATH = "/etc/systemd/system/v2ray.service.d/20-legacy-client.conf"
 NGINX_CONF_PATH = "/etc/nginx/conf.d/v2ray-mode4.conf"
 ACME_WEBROOT = "/var/www/acme-challenge"
 
@@ -82,6 +84,15 @@ BUILTIN_TROUBLESHOOTING_KB: List[Dict[str, Any]] = [
             "但在国内电脑浏览器直接访问 `https://你的域名` 超时无法打开学术伪装页，而在服务器本机可正常访问，"
             "说明国内到该服务器 IP 或 443 端口受阻。解决路径：1) 若域名托管在 Cloudflare，连不上 SSH 也能在本地电脑用官方 `cf` CLI 一句话让桌面 AI 开启橙云代理并锁死 SSL Full (Strict) 与 WebSocket (或在本机运行 `v2ray-ctl cf-cdn --on` / `--print-cmd`)，10 秒借 CDN 边缘复活且后台 15 分钟巡检会自动保留橙云状态；"
             "2) 在 VPS 面板更换新公网 IP 后运行 `v2ray-ctl fix`，脚本会自动把域名解析同步到新 IP。"
+        ),
+    },
+    {
+        "topic": "legacy_router_client",
+        "keywords": ["路由器", "梅林", "merlin", "插件", "老客户端", "旧版", "兼容", "compat", "1.9.5"],
+        "guide": (
+            "服务端 11 项全绿、新客户端能用，但路由器插件或多年没更新的客户端连不上，多半是它内置的 V2Ray 核心低于 v4.28："
+            "发的是旧式 VMess 认证头，而且地址填 IP 时不带域名 (SNI)，默认都会被拒绝。"
+            "在服务器运行 `v2ray-ctl compat on` 即可新旧客户端同时可用，节点参数不变、客户端不用重新导入；能升级客户端时优先升级，之后用 `v2ray-ctl compat off` 恢复默认。"
         ),
     },
     {
@@ -195,6 +206,10 @@ def detect_nginx_version() -> Tuple[int, int, int]:
     return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
 
 
+def legacy_compat_enabled(st: Dict[str, Any]) -> bool:
+    return st.get("legacy_client_compat") is True
+
+
 def ensure_dummy_cert() -> Tuple[str, str]:
     cert_dir = os.path.join(STATE_DIR, "certs")
     os.makedirs(cert_dir, mode=0o700, exist_ok=True)
@@ -273,7 +288,8 @@ def build_nginx_config(
     parsed_up = urllib.parse.urlparse(proxy_url)
     up_host = parsed_up.hostname or "arxiv.org"
 
-    has_reject = ng_ver >= (1, 19, 4)
+    # Old clients send no SNI when the node address is an IP, so compat mode answers with the localhost dummy cert instead of refusing
+    has_reject = ng_ver >= (1, 19, 4) and not legacy_compat_enabled(st)
     modern_http2 = ng_ver >= (1, 25, 1)
 
     if has_reject:
@@ -386,6 +402,28 @@ server {{
 """
 
 
+def sync_legacy_dropin(enabled: bool) -> None:
+    """V2Ray v5 rejects pre-AEAD VMess headers unless this variable is set. systemd drops names with dots, hence the underscore form."""
+    want = (
+        "[Service]\n"
+        "# Managed by v2ray-ctl compat: accept VMess headers from clients older than V2Ray v4.28\n"
+        'Environment="V2RAY_VMESS_AEAD_FORCED=false"\n'
+    )
+    have = None
+    if os.path.exists(LEGACY_DROPIN_PATH):
+        with open(LEGACY_DROPIN_PATH, "r", encoding="utf-8") as f:
+            have = f.read()
+    if enabled and have != want:
+        os.makedirs(os.path.dirname(LEGACY_DROPIN_PATH), exist_ok=True)
+        with open(LEGACY_DROPIN_PATH, "w", encoding="utf-8") as f:
+            f.write(want)
+    elif not enabled and have is not None:
+        os.remove(LEGACY_DROPIN_PATH)
+    else:
+        return
+    run_cmd(["systemctl", "daemon-reload"])
+
+
 def render_configs() -> None:
     st = load_state()
     os.makedirs(os.path.dirname(V2RAY_CONFIG_PATH), exist_ok=True)
@@ -395,6 +433,7 @@ def render_configs() -> None:
     v2_cfg = build_v2ray_config(st)
     with open(V2RAY_CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(v2_cfg, f, indent=2)
+    sync_legacy_dropin(legacy_compat_enabled(st))
 
     for default_site in ("/etc/nginx/sites-enabled/default", "/etc/nginx/conf.d/default.conf"):
         if os.path.exists(default_site):
@@ -409,17 +448,56 @@ def render_configs() -> None:
         f.write(ng_cfg)
 
 
+def set_legacy_compat(enabled: bool) -> int:
+    before = load_state()
+    st = dict(before)
+    st["legacy_client_compat"] = enabled
+    save_json_0600(STATE_FILE, st)
+    render_configs()
+    rc, _, err = run_cmd(["nginx", "-t"])
+    if rc != 0:
+        save_json_0600(STATE_FILE, before)
+        render_configs()
+        raise RuntimeError(f"Nginx 配置校验未通过，已还原原设置: {err[:160]}")
+    run_cmd(["systemctl", "restart", "v2ray"])
+    run_cmd(["systemctl", "reload", "nginx"])
+    time.sleep(2)
+    print_legacy_compat_status()
+    rep = run_doctor_checks()
+    print_doctor_report(rep)
+    return 0 if rep["healthy"] else 1
+
+
+def print_legacy_compat_status() -> None:
+    if legacy_compat_enabled(load_state()):
+        print("老客户端兼容: 已开启，新旧客户端都能连。节点参数没有变化，不用重新导入。")
+        print("  代价: 直接扫本机 IP 会看到一张 localhost 自签证书 (不含你的域名)，默认模式下是直接拒绝握手。")
+    else:
+        print("老客户端兼容: 未开启 (默认)，只接受 V2Ray v4.28 及以后的客户端。老路由器插件连不上时运行: v2ray-ctl compat on")
+
+
 # =====================================================================
 # Client Link & QR Output
 # =====================================================================
 
-def build_vmess_uri(st: Dict[str, Any]) -> str:
+def detect_direct_ipv4(domain: str) -> Optional[str]:
+    """Public IPv4 of this server, only when the domain resolves straight to it (never behind a CDN)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import domain_wizard as dw
+    try:
+        ip = dw.detect_public_ipv4()
+        return ip if ip in dw.doh_resolve(domain, "A") else None
+    except Exception:
+        return None
+
+
+def build_vmess_uri(st: Dict[str, Any], address: Optional[str] = None) -> str:
     domain = str(st["domain"])
     ext_port = int(st.get("external_port", 443))
     obj = {
         "v": "2",
-        "ps": f"V2Ray-{domain}",
-        "add": domain,
+        "ps": domain,
+        "add": address or domain,
         "port": str(ext_port),
         "id": str(st["uuid"]),
         "aid": "0",
@@ -440,6 +518,7 @@ def print_node_info() -> None:
     st = load_state()
     uri = build_vmess_uri(st)
     domain = st["domain"]
+    direct_ip = detect_direct_ipv4(str(domain))
     port = st.get("external_port", 443)
     uuid = st["uuid"]
     wspath = st["ws_path"]
@@ -447,7 +526,7 @@ def print_node_info() -> None:
     print("\n============================================================")
     print("  V2Ray 模式 4 (VMess + WebSocket + TLS 1.3 + 真站伪装) 节点信息")
     print("============================================================")
-    print(f"  地址 (Address)     : {domain}")
+    print(f"  地址 (Address)     : {domain}" + (f"  (也可填 IP: {direct_ip})" if direct_ip else ""))
     print(f"  端口 (Port)        : {port}")
     print(f"  用户 ID (UUID)     : {uuid}")
     print(f"  额外 ID (AlterId)  : 0  (AEAD 加密)")
@@ -455,14 +534,19 @@ def print_node_info() -> None:
     print(f"  伪装域名 (Host/SNI): {domain}")
     print(f"  路径 (WS Path)     : {wspath}")
     print(f"  底层传输安全 (TLS) : tls")
+    print(f"  老客户端兼容       : {'已开启' if legacy_compat_enabled(st) else '未开启 (老路由器插件连不上时运行 v2ray-ctl compat on)'}")
     print(f"  伪装站点预览       : https://{domain}" + ("" if int(port) == 443 else f":{port}"))
     print("------------------------------------------------------------")
     print("  通用一键导入链接 (支持 v2rayNG / v2rayN / Shadowrocket / Karing / Hiddify):")
     print(f"\n{uri}\n")
     print("------------------------------------------------------------")
+    if direct_ip:
+        print("  IP 直连导入链接 (地址填 IP、不依赖 DNS，适合路由器插件；换 IP 或开启 CDN 后请改用上面的域名链接):")
+        print(f"\n{build_vmess_uri(st, direct_ip)}\n")
+        print("------------------------------------------------------------")
     print("  Clash Meta / FlClash / Clash Verge Rev 单行配置片段:")
     print(
-        f'  - {{name: "V2Ray-{domain}", type: vmess, server: {domain}, port: {port}, '
+        f'  - {{name: "{domain}", type: vmess, server: {domain}, port: {port}, '
         f'uuid: {uuid}, alterId: 0, cipher: auto, tls: true, servername: {domain}, '
         f'network: ws, ws-opts: {{path: "{wspath}", headers: {{Host: {domain}}}}}}}'
     )
@@ -474,6 +558,7 @@ def print_node_info() -> None:
     print("\n常用运维命令:")
     print("  v2ray-ctl doctor          # 11 项全链路连通与伪装安全体检")
     print("  v2ray-ctl fix             # 免 AI 一键自动修复异常 (含动态 IP 自动同步)")
+    print("  v2ray-ctl compat on       # 老路由器插件 / 旧版客户端连不上时开启兼容 (新旧同时可用)")
     print("  v2ray-ctl cf-cdn --on     # IP 被阻断时一键开启 Cloudflare 橙云 CDN + Full (Strict) 复活")
     print("  v2ray-ctl chat            # 启动美国零留存无审计 AI 中文排障助手")
     print("  v2ray-ctl info            # 重新查看节点链接与二维码\n")
@@ -1170,6 +1255,9 @@ def main() -> int:
     p_fix = sub.add_parser("fix", help="Run deterministic self-healing")
     p_fix.add_argument("--quiet-if-healthy", action="store_true", help="Exit silently when all 11 checks pass")
 
+    p_compat = sub.add_parser("compat", help="Accept old VMess clients (pre-v4.28 cores such as old router plugins) alongside new ones")
+    p_compat.add_argument("mode", nargs="?", choices=["on", "off", "status"], default="status")
+
     p_cf = sub.add_parser("cf-cdn", help="Manage or print Cloudflare `cf` CLI CDN rescue commands")
     g_cf = p_cf.add_mutually_exclusive_group()
     g_cf.add_argument("--on", action="store_true", help="Enable Orange Cloud CDN + SSL Full (Strict) + WebSockets")
@@ -1209,6 +1297,11 @@ def main() -> int:
                 print(f"[修复] {act}")
             print_doctor_report(res["after"])
             return 0 if res["after"]["healthy"] else 1
+        if cmd == "compat":
+            if args.mode == "status":
+                print_legacy_compat_status()
+                return 0
+            return set_legacy_compat(args.mode == "on")
         if cmd == "cf-cdn":
             cf_mode = "on" if args.on else ("off" if args.off else ("status" if args.status else "print"))
             return run_cf_cdn_cli(cf_mode, as_json=bool(args.json))

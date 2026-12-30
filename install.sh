@@ -174,13 +174,15 @@ write_initial_state() {
     local domain="$1"
     local ext_port="$2"
     local custom_proxy="$3"
+    local legacy_client="$4"
 
-    python3 - "${domain}" "${ext_port}" "${custom_proxy}" <<'PY'
+    python3 - "${domain}" "${ext_port}" "${custom_proxy}" "${legacy_client}" <<'PY'
 import json, os, random, secrets, sys, uuid
 
 domain = sys.argv[1]
 ext_port = int(sys.argv[2])
 custom_proxy = sys.argv[3].strip()
+legacy_arg = sys.argv[4].strip().lower()
 
 pool = [
     "https://arxiv.org/",
@@ -202,6 +204,10 @@ node_uuid = existing.get("uuid") or str(uuid.uuid4())
 int_port = existing.get("internal_port") or random.randint(16000, 52000)
 ws_path = existing.get("ws_path") or (random.choice(path_prefixes) + secrets.token_hex(5))
 proxy_url = custom_proxy or existing.get("proxy_url") or random.choice(pool)
+if legacy_arg:
+    legacy_client = legacy_arg in ("1", "y", "yes", "on", "true")
+else:
+    legacy_client = existing.get("legacy_client_compat") is True
 
 st = {
     "domain": domain,
@@ -210,6 +216,7 @@ st = {
     "uuid": node_uuid,
     "ws_path": ws_path,
     "proxy_url": proxy_url,
+    "legacy_client_compat": legacy_client,
     "cert_path": "/etc/v2ray-mode4/certs/fullchain.pem",
     "key_path": "/etc/v2ray-mode4/certs/privkey.pem",
 }
@@ -264,6 +271,7 @@ run_full_install() {
     local custom_proxy="${V2RAY_PROXY_URL:-}"
     local pre_domain="${V2RAY_DOMAIN:-}"
     local use_cf_cli="${V2RAY_CF_CLI:-0}"
+    local legacy_client="${V2RAY_LEGACY_CLIENT:-}"
 
     require_root_and_os
     enable_ntp_and_bbr
@@ -277,6 +285,9 @@ run_full_install() {
         read -r -p "请输入对外 HTTPS 端口 [直接回车默认 443，如需非标端口可填如 8443/55555]: " input_port </dev/tty || true
         if [[ -n "${input_port:-}" ]]; then
             ext_port="${input_port}"
+        fi
+        if [[ -z "${legacy_client}" ]]; then
+            read -r -p "要给老路由器插件或多年没更新的客户端用吗？(例如梅林老版科学上网，新旧客户端可同时用) [y/N]: " legacy_client </dev/tty || true
         fi
     fi
 
@@ -306,7 +317,7 @@ run_full_install() {
 
     open_firewall_ports "${ext_port}"
     issue_tls_certificate "${DOMAIN}" "${ACME_MODE}" "${ACME_DNS_PLUGIN}"
-    write_initial_state "${DOMAIN}" "${ext_port}" "${custom_proxy}"
+    write_initial_state "${DOMAIN}" "${ext_port}" "${custom_proxy}" "${legacy_client:-}"
 
     "${CTL_BIN}" render-configs
     systemctl restart v2ray
@@ -346,7 +357,7 @@ run_uninstall() {
     systemctl disable --now v2ray-autoheal.timer >/dev/null 2>&1 || true
     systemctl stop v2ray >/dev/null 2>&1 || true
     rm -f /etc/systemd/system/v2ray-autoheal.service /etc/systemd/system/v2ray-autoheal.timer
-    rm -f /etc/nginx/conf.d/v2ray-mode4.conf "${CTL_BIN}"
+    rm -f /etc/nginx/conf.d/v2ray-mode4.conf /etc/systemd/system/v2ray.service.d/20-legacy-client.conf "${CTL_BIN}"
     rm -rf "${LIB_DIR}" "${STATE_DIR}"
     systemctl daemon-reload >/dev/null 2>&1 || true
     systemctl reload nginx >/dev/null 2>&1 || true

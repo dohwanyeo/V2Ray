@@ -6,6 +6,7 @@ import base64
 import json
 import os
 import sys
+import tempfile
 import unittest
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -128,11 +129,49 @@ class TestV2RayController(unittest.TestCase):
         self.assertIn("ssl_certificate /tmp/dummy.crt;", ng18)
         self.assertIn("return 444;", ng18)
 
+    def test_legacy_client_compat(self) -> None:
+        st = dict(self.sample_state, legacy_client_compat=True)
+        ng = vc.build_nginx_config(st, (1, 24, 0), dummy_paths=("/tmp/dummy.crt", "/tmp/dummy.key"))
+        self.assertNotIn("ssl_reject_handshake", ng)
+        self.assertIn("ssl_certificate /tmp/dummy.crt;", ng)
+        self.assertIn("return 444;", ng)
+        for off in ({}, {"legacy_client_compat": False}, {"legacy_client_compat": "false"}):
+            self.assertIn("ssl_reject_handshake on;", vc.build_nginx_config(dict(self.sample_state, **off), (1, 24, 0)))
+
+    def test_legacy_dropin_sync(self) -> None:
+        calls = []
+        old_path, old_run = vc.LEGACY_DROPIN_PATH, vc.run_cmd
+        with tempfile.TemporaryDirectory() as tmp:
+            vc.LEGACY_DROPIN_PATH = os.path.join(tmp, "v2ray.service.d", "20-legacy-client.conf")
+            vc.run_cmd = lambda cmd, timeout=20: (calls.append(cmd), (0, "", ""))[1]
+            try:
+                vc.sync_legacy_dropin(False)
+                self.assertEqual(calls, [])
+                vc.sync_legacy_dropin(True)
+                with open(vc.LEGACY_DROPIN_PATH, "r", encoding="utf-8") as f:
+                    body = f.read()
+                self.assertIn('Environment="V2RAY_VMESS_AEAD_FORCED=false"', body)
+                vc.sync_legacy_dropin(True)
+                self.assertEqual(len(calls), 1)
+                vc.sync_legacy_dropin(False)
+                self.assertFalse(os.path.exists(vc.LEGACY_DROPIN_PATH))
+                self.assertEqual(len(calls), 2)
+            finally:
+                vc.LEGACY_DROPIN_PATH, vc.run_cmd = old_path, old_run
+
+    def test_vmess_uri_direct_ip(self) -> None:
+        uri = vc.build_vmess_uri(self.sample_state, "203.0.113.88")
+        decoded = json.loads(base64.b64decode(uri[len("vmess://"):]).decode("utf-8"))
+        self.assertEqual(decoded["add"], "203.0.113.88")
+        for field in ("ps", "host", "sni"):
+            self.assertEqual(decoded[field], "docs.example.top")
+
     def test_vmess_uri_roundtrip(self) -> None:
         uri = vc.build_vmess_uri(self.sample_state)
         self.assertTrue(uri.startswith("vmess://"))
         decoded = json.loads(base64.b64decode(uri[len("vmess://"):]).decode("utf-8"))
         self.assertEqual(decoded["add"], "docs.example.top")
+        self.assertEqual(decoded["ps"], "docs.example.top")
         self.assertEqual(decoded["port"], "443")
         self.assertEqual(decoded["aid"], "0")
         self.assertEqual(decoded["net"], "ws")
@@ -157,6 +196,7 @@ class TestV2RayController(unittest.TestCase):
         ans_blocked = vc.search_builtin_kb("怀疑 IP 被封 443 超时")
         self.assertIn("Cloudflare", ans_blocked)
         self.assertIn("cf", ans_blocked)
+        self.assertIn("v2ray-ctl compat on", vc.search_builtin_kb("梅林路由器插件连不上"))
 
     def test_cf_cli_rescue_bundle(self) -> None:
         bundle = vc.build_cf_cli_rescue_bundle("docs.example.com", "203.0.113.88")
