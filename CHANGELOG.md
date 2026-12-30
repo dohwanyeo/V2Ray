@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file.
 - **Old and new clients on one node (`v2ray-ctl compat on | off | status`)**: Router plugins and clients that bundle a V2Ray core older than v4.28 were refused for two reasons: V2Ray v5 rejects pre-AEAD VMess headers, and `ssl_reject_handshake` drops the TLS handshake because these clients send no SNI when the node address is an IP. Compat mode sets `V2RAY_VMESS_AEAD_FORCED=false` through a systemd drop-in and answers unmatched handshakes with the self-signed `localhost` certificate plus `return 444`. Node parameters stay the same, and the real domain is never exposed to a bare-IP scan. It is off by default. The installer asks once, unattended installs can set `V2RAY_LEGACY_CLIENT=1`, and reinstalls and self-healing keep the choice.
 - **Direct-IP import link**: `v2ray-ctl info` prints a second `vmess://` link with the server IP as the address when the domain resolves straight to the server. It suits router plugins and does not depend on DNS.
 
+### Fixed
+- Installing on a server that ran another script no longer leaves V2Ray stopped with `open /var/log/v2ray/access.log: permission denied`. The log folder is handed to the service user on every render, so `v2ray-ctl fix` repairs it too.
+- The camouflage site is now picked from the ones this server can actually open. Before, a random pick could return `502` in regions that cannot reach it, and `v2ray-ctl fix` skipped the rotation when another check failed at the same time.
+
 ### Changed
 - Node names in links and the Clash line are now the plain domain, without the `V2Ray-` prefix.
 

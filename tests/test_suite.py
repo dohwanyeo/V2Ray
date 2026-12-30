@@ -159,6 +159,35 @@ class TestV2RayController(unittest.TestCase):
             finally:
                 vc.LEGACY_DROPIN_PATH, vc.run_cmd = old_path, old_run
 
+    def test_camouflage_upstream_must_be_reachable(self) -> None:
+        old = vc.upstream_reachable
+        try:
+            vc.upstream_reachable = lambda url: url == "https://planetmath.org/"
+            for _ in range(20):
+                self.assertEqual(vc.pick_camouflage_upstream(), "https://planetmath.org/")
+            vc.upstream_reachable = lambda url: False
+            for _ in range(20):
+                pick = vc.pick_camouflage_upstream(exclude="https://arxiv.org/")
+                self.assertIn(pick, vc.PUBLIC_CAMOUFLAGE_POOL)
+                self.assertNotEqual(pick, "https://arxiv.org/")
+        finally:
+            vc.upstream_reachable = old
+
+    def test_log_dir_handed_to_service_user(self) -> None:
+        owned = []
+        old = vc.V2RAY_LOG_DIR, vc.run_cmd, vc.shutil.chown
+        with tempfile.TemporaryDirectory() as tmp:
+            vc.V2RAY_LOG_DIR = os.path.join(tmp, "v2ray")
+            vc.run_cmd = lambda cmd, timeout=20: (0, "nobody", "")
+            vc.shutil.chown = lambda path, user=None, group=None: owned.append((os.path.basename(path), user))
+            try:
+                vc.ensure_log_dir()
+                open(os.path.join(vc.V2RAY_LOG_DIR, "access.log"), "w").close()
+                vc.ensure_log_dir()
+            finally:
+                vc.V2RAY_LOG_DIR, vc.run_cmd, vc.shutil.chown = old
+        self.assertEqual(owned, [("v2ray", "nobody"), ("v2ray", "nobody"), ("access.log", "nobody")])
+
     def test_vmess_uri_direct_ip(self) -> None:
         uri = vc.build_vmess_uri(self.sample_state, "203.0.113.88")
         decoded = json.loads(base64.b64decode(uri[len("vmess://"):]).decode("utf-8"))

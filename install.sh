@@ -184,12 +184,9 @@ ext_port = int(sys.argv[2])
 custom_proxy = sys.argv[3].strip()
 legacy_arg = sys.argv[4].strip().lower()
 
-pool = [
-    "https://arxiv.org/",
-    "https://www.gutenberg.org/",
-    "https://planetmath.org/",
-    "https://openlibrary.org/",
-]
+sys.path.insert(0, "/usr/local/lib/v2ray-mode4")
+from v2ray_ctl import pick_camouflage_upstream
+
 path_prefixes = ["/papers/sync-", "/archive/stream-", "/catalog/feed-", "/notes/channel-"]
 
 state_file = "/etc/v2ray-mode4/state.json"
@@ -203,7 +200,7 @@ if os.path.exists(state_file):
 node_uuid = existing.get("uuid") or str(uuid.uuid4())
 int_port = existing.get("internal_port") or random.randint(16000, 52000)
 ws_path = existing.get("ws_path") or (random.choice(path_prefixes) + secrets.token_hex(5))
-proxy_url = custom_proxy or existing.get("proxy_url") or random.choice(pool)
+proxy_url = custom_proxy or existing.get("proxy_url") or pick_camouflage_upstream()
 if legacy_arg:
     legacy_client = legacy_arg in ("1", "y", "yes", "on", "true")
 else:

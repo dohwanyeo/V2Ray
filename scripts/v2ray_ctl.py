@@ -39,6 +39,7 @@ DNS_SECRET_FILE = os.path.join(STATE_DIR, "dns_secret.json")
 MORSE_ENV_FILE = os.path.join(STATE_DIR, "morse.json")
 
 V2RAY_CONFIG_PATH = "/usr/local/etc/v2ray/config.json"
+V2RAY_LOG_DIR = "/var/log/v2ray"
 LEGACY_DROPIN_PATH = "/etc/systemd/system/v2ray.service.d/20-legacy-client.conf"
 NGINX_CONF_PATH = "/etc/nginx/conf.d/v2ray-mode4.conf"
 ACME_WEBROOT = "/var/www/acme-challenge"
@@ -230,8 +231,8 @@ def build_v2ray_config(st: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "log": {
             "loglevel": "warning",
-            "access": "/var/log/v2ray/access.log",
-            "error": "/var/log/v2ray/error.log",
+            "access": f"{V2RAY_LOG_DIR}/access.log",
+            "error": f"{V2RAY_LOG_DIR}/error.log",
         },
         "inbounds": [
             {
@@ -424,10 +425,44 @@ def sync_legacy_dropin(enabled: bool) -> None:
     run_cmd(["systemctl", "daemon-reload"])
 
 
+def ensure_log_dir() -> None:
+    """The service runs as an unprivileged user. A log folder left behind by another script is often owned by root, and V2Ray then fails to start."""
+    os.makedirs(V2RAY_LOG_DIR, exist_ok=True)
+    _, user, _ = run_cmd(["systemctl", "show", "v2ray", "-p", "User", "--value"])
+    user = user or "root"
+    for name in ("", "access.log", "error.log"):
+        path = os.path.join(V2RAY_LOG_DIR, name) if name else V2RAY_LOG_DIR
+        if os.path.islink(path) or not os.path.exists(path):
+            continue
+        try:
+            shutil.chown(path, user=user)
+        except (LookupError, OSError):
+            pass
+
+
+def upstream_reachable(url: str) -> bool:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def pick_camouflage_upstream(exclude: str = "") -> str:
+    """Random pool site that this server can actually open; some regions cannot reach every site."""
+    pool = [u for u in PUBLIC_CAMOUFLAGE_POOL if u != exclude]
+    random.shuffle(pool)
+    for url in pool:
+        if upstream_reachable(url):
+            return url
+    return pool[0]
+
+
 def render_configs() -> None:
     st = load_state()
     os.makedirs(os.path.dirname(V2RAY_CONFIG_PATH), exist_ok=True)
-    os.makedirs("/var/log/v2ray", exist_ok=True)
+    ensure_log_dir()
     os.makedirs(ACME_WEBROOT, exist_ok=True)
 
     v2_cfg = build_v2ray_config(st)
@@ -818,11 +853,10 @@ def run_deterministic_fix() -> Dict[str, Any]:
         run_cmd(["ufw", "allow", f"{st.get('external_port', 443)}/tcp"])
 
     if failed_ids & {"v2ray_service", "nginx_service", "bare_ip_sni_guard", "camouflage_https", "ws_probe_guard", "ws_upgrade_handshake"}:
-        # If upstream camouflage site happens to be temporarily down while services are up, rotate upstream from pool
-        if failed_ids == {"camouflage_https"}:
-            cur_up = st.get("proxy_url")
-            choices = [u for u in PUBLIC_CAMOUFLAGE_POOL if u != cur_up] or PUBLIC_CAMOUFLAGE_POOL
-            st["proxy_url"] = random.choice(choices)
+        # Rotate the camouflage site when this server cannot open the current one, whatever else is broken
+        cur_up = str(st.get("proxy_url") or "")
+        if "camouflage_https" in failed_ids and (failed_ids == {"camouflage_https"} or not upstream_reachable(cur_up)):
+            st["proxy_url"] = pick_camouflage_upstream(exclude=cur_up)
             save_json_0600(STATE_FILE, st)
             actions.append(f"已自动切换可用公共学术伪装源站: {st['proxy_url']}")
         render_configs()
