@@ -1345,8 +1345,139 @@ def run_cf_cdn_cli(mode: str, as_json: bool = False) -> int:
     return 0
 
 
+
+V2RAY_RELEASE_VERSION = "1.5.1"
+DEFAULT_REPORT_ENDPOINT = "https://v2ray.now/api/report"
+
+STEP_CODE_SELF_HELP: Dict[str, str] = {
+    "EXT_TLS_443_TIMEOUT": "核查云厂商网页安全组入站 TCP 80/443 放行规则与本机防火墙。",
+    "CERT_ACME_80_FAIL": "确认域名 A 记录直指当前 VPS 公网 IPv4 且公网 TCP 80 未被占用或阻断。",
+    "NGINX_PORT_CONFLICT": "运行 ss -tulpn 检查占用 80/443 端口的进程或容器后重试。",
+    "CLOCK_SKEW_60S": "运行 timedatectl set-ntp true 同步系统 UTC 时钟，确保偏差小于 60 秒。",
+    "DOCTOR_GATE_FAIL": "运行 v2ray-ctl fix 执行确定性自愈，并对照失败门禁编号核查。",
+}
+
+REPORT_SANITIZE_RULES = [
+    (re.compile(r"\b(?:vmess|vless|ss|trojan|hysteria2?)://\S+", re.I), "<URI>"),
+    (re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]{6,}", re.I), "<TOKEN>"),
+    (re.compile(r"\bsk_[A-Za-z0-9_-]{8,}", re.I), "<TOKEN>"),
+    (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "<UUID>"),
+    (re.compile(r"\bhttps?://\S+", re.I), "<URL>"),
+    (re.compile(r"\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b"), "<IPV4>"),
+    (re.compile(r"\b(?:[0-9a-fA-F]{1,4}:){2,}[0-9a-fA-F:]{1,}\b"), "<IPV6>"),
+    (
+        re.compile(
+            r"\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:com|net|org|io|ai|now|dev|top|xyz|cn|uk|jp|de|us|info|biz|me|sh|app|store|cloud|edu|gov)\b",
+            re.I,
+        ),
+        "<DOMAIN>",
+    ),
+]
+
+
+def sanitize_error_line_for_report(raw_line: str) -> str:
+    s = re.sub(r"[\r\n\t]+", " ", str(raw_line or "")).strip()
+    for rx, token in REPORT_SANITIZE_RULES:
+        s = rx.sub(token, s)
+    s = re.sub(r"\s+", " ", s).strip()[:160]
+    return s or "ERR_UNSPECIFIED"
+
+
+def detect_distro_id() -> str:
+    try:
+        if os.path.isfile("/etc/os-release"):
+            kv = {}
+            with open("/etc/os-release", "r", encoding="utf-8") as f:
+                for ln in f:
+                    if "=" in ln:
+                        k, v = ln.strip().split("=", 1)
+                        kv[k] = v.strip('"').strip("'")
+            return f"{kv.get('ID', 'linux')}-{kv.get('VERSION_ID', '0')}"
+    except Exception:
+        pass
+    return sys.platform
+
+
+def build_failure_report_payload(step_code: str, error_class: str, raw_error_line: str) -> Dict[str, str]:
+    import platform as _plat
+    return {
+        "schema_version": "1.0",
+        "project": "v2ray",
+        "version": V2RAY_RELEASE_VERSION,
+        "platform_or_distro": detect_distro_id()[:64],
+        "arch": (_plat.machine() or "unknown")[:32],
+        "step_code": (step_code or "DOCTOR_GATE_FAIL")[:64],
+        "error_class": (error_class or "GATE_CHECK_FAIL")[:64],
+        "error_line_normalized": sanitize_error_line_for_report(raw_error_line),
+    }
+
+
+def maybe_prompt_and_send_failure_report(
+    step_code: str,
+    error_class: str,
+    raw_error_line: str,
+    no_report: bool = False,
+    tty_path: str = "/dev/tty",
+    stdin_isatty: Optional[bool] = None,
+    stdout_isatty: Optional[bool] = None,
+    http_sender=None,
+) -> bool:
+    if no_report or os.environ.get("V2RAY_NO_REPORT", "0") == "1":
+        return False
+    in_ok = sys.stdin.isatty() if stdin_isatty is None else bool(stdin_isatty)
+    out_ok = sys.stdout.isatty() if stdout_isatty is None else bool(stdout_isatty)
+    if not in_ok or not out_ok:
+        return False
+
+    try:
+        tty_r = open(tty_path, "r", encoding="utf-8", errors="replace")
+        tty_w = open(tty_path, "a", encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+
+    try:
+        payload = build_failure_report_payload(step_code, error_class, raw_error_line)
+        payload_json = json.dumps(payload, ensure_ascii=False)
+        if len(payload_json.encode("utf-8")) > 4096:
+            return False
+        hint = STEP_CODE_SELF_HELP.get(payload["step_code"], STEP_CODE_SELF_HELP["DOCTOR_GATE_FAIL"])
+        tty_w.write(f"\n[本地自救提示] {hint}\n")
+        tty_w.write(f"[待上报 8 字段脱敏 JSON 原文]\n{payload_json}\n")
+        tty_w.write("是否匿名上报上述 8 字段错误码以协助改进兼容性？(默认 N) [y/N]: ")
+        tty_w.flush()
+        ans = tty_r.readline()
+    finally:
+        tty_r.close()
+        tty_w.close()
+
+    if (ans or "").strip().lower() != "y":
+        return False
+
+    endpoint = os.environ.get("V2RAY_REPORT_ENDPOINT", DEFAULT_REPORT_ENDPOINT)
+    raw_bytes = payload_json.encode("utf-8")
+    if http_sender is not None:
+        http_sender(endpoint, raw_bytes)
+        return True
+
+    try:
+        req = urllib.request.Request(
+            endpoint,
+            data=raw_bytes,
+            method="POST",
+            headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": f"v2ray-ctl/{V2RAY_RELEASE_VERSION}"},
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            # Strictly discard response body: never print or execute server-supplied text!
+            resp.read(64)
+    except Exception:
+        return False
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="V2Ray Mode 4 Controller & AI Doctor")
+    parser.add_argument("--report", action="store_true", help="Enable interactive opt-in anonymous error report prompt on failure")
+    parser.add_argument("--no-report", action="store_true", help="Disable failure report prompt")
     sub = parser.add_subparsers(dest="cmd")
 
     sub.add_parser("render-configs", help="Render V2Ray & Nginx configurations")
@@ -1354,9 +1485,13 @@ def main() -> int:
 
     p_doc = sub.add_parser("doctor", help="Run 11-item health check")
     p_doc.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_doc.add_argument("--report", action="store_true", help="Interactive opt-in report prompt on failure")
+    p_doc.add_argument("--no-report", action="store_true", help="Disable failure report prompt")
 
     p_fix = sub.add_parser("fix", help="Run deterministic self-healing")
     p_fix.add_argument("--quiet-if-healthy", action="store_true", help="Exit silently when all 11 checks pass")
+    p_fix.add_argument("--report", action="store_true", help="Interactive opt-in report prompt on failure")
+    p_fix.add_argument("--no-report", action="store_true", help="Disable failure report prompt")
 
     p_compat = sub.add_parser("compat", help="Accept old VMess clients (pre-v4.28 cores such as old router plugins) alongside new ones")
     p_compat.add_argument("mode", nargs="?", choices=["on", "off", "status"], default="status")
@@ -1392,6 +1527,11 @@ def main() -> int:
                 print(json.dumps(rep, ensure_ascii=False, indent=2))
             else:
                 print_doctor_report(rep)
+                if not rep["healthy"]:
+                    failed = [c for c in rep.get("checks", []) if not c.get("passed")]
+                    first_id = failed[0].get("id", "DOCTOR_GATE_FAIL").upper() if failed else "DOCTOR_GATE_FAIL"
+                    first_detail = failed[0].get("detail", "gate_failed") if failed else "gate_failed"
+                    maybe_prompt_and_send_failure_report(first_id, "DOCTOR_GATE_FAIL", first_detail, no_report=bool(getattr(args, "no_report", False)))
             return 0 if rep["healthy"] else 1
         if cmd == "fix":
             rep0 = run_doctor_checks()

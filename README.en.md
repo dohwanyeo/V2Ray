@@ -328,6 +328,12 @@ No. Running `bash install.sh --uninstall` removes only `/etc/v2ray-mode4/`, `/et
 
 ---
 
+## Privacy & Zero Default Telemetry
+
+Zero background telemetry by default. An opt-in 8-field sanitized error-code prompt is offered only when an interactive TTY session encounters a failure (default `N`, permanently disabled via `--no-report` or `V2RAY_NO_REPORT=1`). See [docs/PRIVACY.md](docs/PRIVACY.md).
+
+---
+
 ## License
 
 Released under the [MIT License](LICENSE). All deployment scripts, DNS automation wizards, and 11-gate diagnostic controllers are open-source and auditable.
