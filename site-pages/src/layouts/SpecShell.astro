@@ -156,6 +156,14 @@ const mainInstallerUrl = mainSiteGuideUrl(lang);
             {lang === "zh" ? "生产一键安装主站 (v2ray.now) ↗" : "Official Installer & Guides (v2ray.now) ↗"}
           </a>
           <a
+            href={`${REPO_URL}/issues/new/choose`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
+          >
+            {lang === "zh" ? "提交 Issue ↗" : "Report Issue ↗"}
+          </a>
+          <a
             href={`${BASE_PATH}/llms.txt`}
             class="text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
           >

@@ -341,6 +341,10 @@ v2ray-ctl compat on
 
 ---
 
+遇到安装或连接故障？请通过 [结构化故障诊断表单](https://github.com/dohwanyeo/V2Ray/issues/new/choose) 提交脱敏 `v2ray-ctl doctor` 输出。
+
+---
+
 ## 开源许可
 
 本项目基于 [MIT License](LICENSE) 开源发布，全部一键部署脚本、双轨自动域名向导与 11 项确定性自愈源码均公开可审计。
