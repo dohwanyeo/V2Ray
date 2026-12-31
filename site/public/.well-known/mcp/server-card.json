@@ -1,0 +1,97 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "now.v2ray/mode4-docs",
+  "version": "1.5.1",
+  "protocolVersion": "2025-06-18",
+  "description": "Read-only MCP lookup for V2Ray Mode 4 Linux TLS 1.3 guides, client configs, and 11 doctor gates.",
+  "documentationUrl": "https://v2ray.now/llms.txt",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://v2ray.now/mcp"
+    }
+  ],
+  "serverInfo": {
+    "name": "v2ray-mode4-lookup",
+    "version": "1.5.1",
+    "title": "V2Ray Mode 4 Docs & 11-Gate Diagnostic Lookup"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://v2ray.now/mcp"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "v2ray_mode4_search_guides",
+      "title": "Search V2Ray Mode 4 Setup & Troubleshooting Guides",
+      "description": "Search bilingual Ubuntu/Debian V2Ray Mode 4 (VMess AEAD + WebSocket + Nginx TLS 1.3) server deployment guides, client setup tutorials (v2rayN, v2rayNG, Shadowrocket, Clash Verge, OpenWrt), and 11-gate troubleshooting runbooks.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Keyword, client name, or error symptom, e.g. v2rayN, v2rayNG, Shadowrocket, OpenWrt, PassWall, 502, clock, NameSilo, deSEC, cf CLI"
+          },
+          "lang": {
+            "type": "string",
+            "description": "Optional language filter: zh, en, or all (default all)"
+          }
+        },
+        "required": [
+          "q"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "v2ray_mode4_client_matrix",
+      "title": "Match Client OS to Official V2Ray / Clash / OpenWrt Guide",
+      "description": "Match a target operating system or router platform (windows, android, ios, macos, linux, openwrt, router) to verified official upstream client packages, VMess AEAD + WebSocket + TLS 1.3 transport settings, and step-by-step guide URLs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "description": "Optional platform name: windows, android, ios, macos, linux, openwrt, or router (omit to list all platforms)"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "v2ray_mode4_doctor_gates",
+      "title": "Inspect 11-Gate v2ray-ctl Diagnostic Specifications",
+      "description": "Retrieve the 11 deterministic v2ray-ctl doctor verification gates (UTC clock sync <60s, TCP BBR, DNS/Anycast alignment, ECC P-256 TLS, loopback listener, Nginx syntax, ssl_reject_handshake, reverse proxy 200, WS 404 probe guard, WS 101 upgrade, 15m systemd timer) and remediation commands.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional gate number (01-11) or diagnostic topic (e.g. clock, bbr, dns, cert, sni, 404, 101, systemd)"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

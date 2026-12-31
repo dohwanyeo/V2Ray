@@ -1,0 +1,155 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "V2Ray Mode 4 Docs Public Read-Only Lookup API",
+    "version": "1.5.1",
+    "description": "Public, unauthenticated read-only lookup endpoints for V2Ray Mode 4 Ubuntu/Debian Nginx TLS 1.3 deployment guides, multi-platform client setup matrices, and the 11 deterministic v2ray-ctl doctor checks.",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://v2ray.now"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check read-only documentation lookup service health and catalog counts",
+        "responses": {
+          "200": {
+            "description": "Operational service status and catalog counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/guides": {
+      "get": {
+        "operationId": "searchGuides",
+        "summary": "Search bilingual V2Ray Mode 4 server, client, and troubleshooting guides",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search keyword (e.g. v2rayN, v2rayNG, Shadowrocket, OpenWrt, 502, clock)",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "Optional language filter: zh, en, or all",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matched guides and diagnostic gates with canonical and Markdown URLs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing query parameter q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/clients": {
+      "get": {
+        "operationId": "getClientMatrix",
+        "summary": "Retrieve verified V2Ray / Clash / OpenWrt client setup profiles by OS platform",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "Optional platform id (windows, android, ios, macos, linux, openwrt)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Client matrix entry or full multi-platform matrix",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown platform identifier",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/gates": {
+      "get": {
+        "operationId": "getDoctorGates",
+        "summary": "Retrieve 11 deterministic v2ray-ctl doctor gate invariants and repair commands",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Optional gate id (01-11) or keyword (e.g. clock, bbr, sni, systemd)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching v2ray-ctl doctor gates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

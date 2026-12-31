@@ -1,71 +1,65 @@
 ---
-import SpecShell from "../layouts/SpecShell.astro";
-import SpecArticle from "../components/SpecArticle.astro";
-import {
-  BASE_PATH,
-  MAIN_SITE_ORIGIN,
-  RELEASE_TAG,
-  REPO_URL,
-  SPEC_ORIGIN,
-  getSpecDoc,
-  specHref,
-} from "../data/specContent";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LandingView from "../components/LandingView.astro";
+import { BASE_PATH, HOME_DATA, RELEASE_TAG, REPO_URL, SITE_ORIGIN } from "../data/siteContent";
 
-const doc = getSpecDoc("zh", "");
-const zhPath = specHref("zh", "");
-const enPath = specHref("en", "");
-const mdPath = `${BASE_PATH}/index.md`;
-
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: doc.h1,
-    description: doc.description,
-    inLanguage: "zh-CN",
-    dateModified: doc.updatedAt,
-    proficiencyLevel: "Expert",
-    url: `${SPEC_ORIGIN}${zhPath}`,
-    isPartOf: {
-      "@type": "SoftwareSourceCode",
-      name: "V2Ray Mode 4 Controller",
-      version: RELEASE_TAG,
-      codeRepository: REPO_URL,
-      targetProduct: {
-        "@type": "SoftwareApplication",
-        name: "V2Ray Mode 4 One-Click Deployment Stack",
-        url: `${MAIN_SITE_ORIGIN}/`,
-      },
+const h = HOME_DATA.zh;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_ORIGIN}${BASE_PATH}/#website`,
+      url: `${SITE_ORIGIN}${BASE_PATH}/`,
+      name: "V2Ray Mode 4 Docs (独立开源 Linux 配置文档)",
+      inLanguage: ["zh-CN", "en"],
     },
-    sameAs: [REPO_URL, `${MAIN_SITE_ORIGIN}/`],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "V2Ray Mode 4 协议规范",
-        item: `${SPEC_ORIGIN}${zhPath}`,
-      },
-    ],
-  },
-];
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": `${SITE_ORIGIN}${BASE_PATH}/#source`,
+      name: "dohwanyeo/V2Ray",
+      codeRepository: REPO_URL,
+      programmingLanguage: ["Bash", "Python"],
+      runtimePlatform: "Linux (Ubuntu 20.04+, Debian 12+)",
+      version: RELEASE_TAG,
+      license: "https://opensource.org/licenses/MIT",
+      isBasedOn: "https://github.com/v2fly/v2ray-core",
+      author: { "@type": "Person", name: "Yeo, Dohwan", url: "https://github.com/dohwanyeo" },
+      description: h.metaDesc,
+    },
+    {
+      "@type": "HowTo",
+      name: h.stepsTitle,
+      description: h.stepsSub,
+      step: h.steps.map((s, idx) => ({
+        "@type": "HowToStep",
+        position: idx + 1,
+        name: `Step ${s.step}`,
+        text: `${s.user} (${s.auto})`,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: h.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
+};
 ---
 
-<SpecShell
+<BaseLayout
   lang="zh"
-  activeSlug=""
-  title={doc.seoTitle}
-  description={doc.description}
-  keywords={doc.keywords}
-  updatedAt={doc.updatedAt}
-  canonicalPath={zhPath}
-  zhPath={zhPath}
-  enPath={enPath}
-  markdownPath={mdPath}
+  title={h.metaTitle}
+  description={h.metaDesc}
+  keywords={["v2ray", "v2ray 一键脚本", "v2ray 搭建", "v2ray 教程", "vmess ws tls", "vps 搭建 v2ray"]}
+  canonicalPath={`${BASE_PATH}/`}
+  zhPath={`${BASE_PATH}/`}
+  enPath={`${BASE_PATH}/en/`}
+  markdownPath={`${BASE_PATH}/index.md`}
   jsonLd={jsonLd}
 >
-  <SpecArticle doc={doc} markdownHref={mdPath} />
-</SpecShell>
+  <LandingView lang="zh" />
+</BaseLayout>

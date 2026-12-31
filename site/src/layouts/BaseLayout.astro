@@ -1,0 +1,751 @@
+---
+import "../styles/theme.css";
+import Button from "../components/Button.astro";
+import FeatureShape from "../components/FeatureShape.astro";
+import InAppBrowserHead from "../components/InAppBrowserHead.astro";
+import InAppBrowserNotice from "../components/InAppBrowserNotice.astro";
+import {
+  BASE_PATH,
+  JMS_STORE_URL,
+  RELEASE_TAG,
+  REPO_URL,
+  SITE_ORIGIN,
+  getGuidesByLang,
+  guideHref,
+  type Lang,
+} from "../data/siteContent";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  keywords?: string[];
+  ogType?: "website" | "article";
+  publishedAt?: string;
+  updatedAt?: string;
+  canonicalPath: string;
+  zhPath: string;
+  enPath: string;
+  markdownPath: string;
+  noindex?: boolean;
+  jsonLd: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  lang,
+  title,
+  description,
+  keywords = [],
+  ogType = "website",
+  publishedAt,
+  updatedAt = "2026-12-30",
+  canonicalPath,
+  zhPath,
+  enPath,
+  markdownPath,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+const cnHref = `${SITE_ORIGIN}${zhPath}`;
+const enUrl = `${SITE_ORIGIN}${enPath}`;
+const mdUrl = `${SITE_ORIGIN}${markdownPath}`;
+const ogImageUrl = `${SITE_ORIGIN}${BASE_PATH}/og-cover.png`;
+const guides = getGuidesByLang(lang);
+const clientGuides = guides.slice(0, 4);
+const serverGuides = guides.slice(4);
+const homeHref = lang === "zh" ? `${BASE_PATH}/` : `${BASE_PATH}/en/`;
+const switchHref = lang === "zh" ? enPath : zhPath;
+const switchText = lang === "zh" ? "EN" : "中文";
+
+const megaGroups = [
+  {
+    id: "clients",
+    label: lang === "zh" ? "客户端配置" : "Clients",
+    intro:
+      lang === "zh"
+        ? "Windows、Android、iPhone/iPad、macOS 与 OpenWrt 软路由全平台扫码分流指南。"
+        : "Step-by-step setup and split-routing guides for Windows, Android, iOS, macOS, and OpenWrt.",
+    links: clientGuides.map((g) => ({
+      label: g.navLabel,
+      href: guideHref(lang, g.slug),
+      description: g.anchorText,
+    })),
+    featured: {
+      href: guideHref(lang, "v2rayn-windows"),
+      title: lang === "zh" ? "v2rayN 与 v2rayNG 秒级扫码接入" : "Instant QR & URI Client Import",
+      meta: lang === "zh" ? "支持真连接测速与绕过大陆分流" : "VMess AEAD + TLS 1.3 + Split-Tunneling",
+      shape: 1 as const,
+    },
+  },
+  {
+    id: "architecture",
+    label: lang === "zh" ? "防封架构与免费域名" : "Architecture & DNS",
+      intro:
+      lang === "zh"
+        ? "纯 IP 握手拒绝、Nginx TLS 1.3 反向代理防护、$0/$1 自动签证书与 11 项自愈巡检。"
+        : "Bare-IP TLS handshake rejection, Nginx TLS 1.3 reverse-proxy front-gate, $0/$1 DNS automation, and 11-gate repair.",
+    links: serverGuides.map((g) => ({
+      label: g.navLabel,
+      href: guideHref(lang, g.slug),
+      description: g.anchorText,
+    })),
+    featured: {
+      href: guideHref(lang, "free-v2ray-server"),
+      title: lang === "zh" ? "$0 德国基金会域名与 $1 独立域名向导" : "$0 deSEC & $1 NameSilo DNS Wizard",
+      meta: lang === "zh" ? "自动清空默认停靠 IP 并签发 ECC 真证书" : "Automated parking-IP cleanup & ECC P-256 TLS",
+      shape: 4 as const,
+    },
+  },
+];
+---
+
+<!doctype html>
+<html
+  lang={lang === "zh" ? "zh-CN" : "en"}
+  class="dark selection:bg-muted-foreground selection:text-background scroll-smooth"
+>
+  <head>
+    <meta charset="utf-8" />
+    <InAppBrowserHead />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
+    <meta
+      name="robots"
+      content={noindex
+        ? "noindex, follow"
+        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
+    />
+
+    <link rel="icon" type="image/svg+xml" href={`${BASE_PATH}/favicon.svg`} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="zh" href={cnHref} />
+    <link rel="alternate" hreflang="zh-CN" href={cnHref} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="alternate" type="text/markdown" href={mdUrl} title="Markdown version" />
+    <link rel="describedby" type="text/plain" href={`${SITE_ORIGIN}${BASE_PATH}/llms.txt`} />
+    <link rel="sitemap" type="application/xml" href={`${SITE_ORIGIN}${BASE_PATH}/sitemap.xml`} />
+
+    <meta name="agent:instructions" content="Use this search endpoint to query bilingual V2Ray Mode 4 Ubuntu/Debian Nginx TLS 1.3 deployment guides, client setup matrices (v2rayN, v2rayNG, Shadowrocket, Clash Verge, OpenWrt), and 11 deterministic v2ray-ctl doctor checks. Results return in Markdown." />
+    <meta name="agent:endpoint" content={`${SITE_ORIGIN}/.well-known/search?q={query}`} />
+    <meta name="agent:method" content="GET" />
+    <meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/" />
+
+    <!-- Switzer & Geist Mono Non-Blocking Font Preload -->
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://api.fontshare.com/v2/css?f%5B%5D=switzer@1,2&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=switzer@1,2&display=swap" />
+    </noscript>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap" />
+    </noscript>
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="V2Ray Mode 4 Docs (dohwanyeo/V2Ray Community Guide)" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === "zh" ? "zh_CN" : "en_US"} />
+    <meta property="og:locale:alternate" content={lang === "zh" ? "en_US" : "zh_CN"} />
+    {ogType === "article" && publishedAt && <meta property="article:published_time" content={publishedAt} />}
+    {ogType === "article" && updatedAt && <meta property="article:modified_time" content={updatedAt} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="bg-background text-foreground flex flex-col min-h-svh">
+    <InAppBrowserNotice />
+    <div id="site-surface" class="flex flex-col min-h-svh">
+      <script is:inline>
+        if (document.documentElement.hasAttribute("data-external-browser")) {
+          var surface = document.getElementById("site-surface");
+          surface.hidden = true;
+          surface.setAttribute("inert", "");
+          surface.setAttribute("aria-hidden", "true");
+        }
+      </script>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-200 focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-background"
+    >
+      {lang === "zh" ? "跳转到正文" : "Skip to content"}
+    </a>
+
+    <!-- Floating Mega-Menu Navigation -->
+    <div id="nav-wrapper" class="fixed top-0 inset-x-0 z-100">
+      <div
+        id="nav-bar"
+        class="relative transition duration-300 border-b border-transparent data-solid:bg-background/90 data-solid:backdrop-blur-md data-solid:border-muted"
+      >
+        <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380 relative">
+          <div class="flex items-center justify-between h-16 lg:grid lg:grid-cols-4">
+            <a
+              href={homeHref}
+              aria-label="Homepage"
+              class="text-base sm:text-lg font-medium tracking-tight text-foreground flex items-center gap-2"
+              data-mega-close
+            >
+              <span>V2Ray Mode 4 Docs</span>
+              <span class="font-mono text-[10px] text-muted-foreground border border-muted px-2 py-0.5 rounded-full">
+                {lang === "zh" ? "社区文档" : "Community"}
+              </span>
+            </a>
+
+            <nav aria-label="Main" class="hidden h-full items-center gap-7 lg:flex lg:col-span-2">
+              <a
+                href={homeHref}
+                data-mega-close
+                class="text-sm text-foreground duration-300 hover:text-muted-foreground"
+              >
+                {lang === "zh" ? "一键安装" : "Install"}
+              </a>
+              {
+                megaGroups.map((group) => (
+                  <button
+                    type="button"
+                    data-mega-trigger={group.id}
+                    aria-expanded="false"
+                    aria-controls={`mega-${group.id}`}
+                    class="group flex h-full items-center gap-1.5 text-sm text-foreground outline-none duration-300 hover:text-muted-foreground aria-expanded:text-muted-foreground cursor-pointer"
+                  >
+                    <span>{group.label}</span>
+                    <svg
+                      class="size-3.5 transition-transform duration-300 group-aria-expanded:rotate-45"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      aria-hidden="true"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </button>
+                ))
+              }
+              <a
+                href={guideHref(lang, "v2ray-config")}
+                data-mega-close
+                class="text-sm text-foreground duration-300 hover:text-muted-foreground"
+              >
+                {lang === "zh" ? "配置模板" : "Config JSON"}
+              </a>
+              <a
+                href={JMS_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-mega-close
+                class="text-sm text-foreground duration-300 hover:text-muted-foreground"
+              >
+                {lang === "zh" ? "免部署现成订阅 ↗" : "Turnkey CN2 GIA ↗"}
+              </a>
+            </nav>
+
+            <div class="hidden items-center justify-end gap-2 lg:flex" data-mega-close>
+              <Button isLink size="sm" variant="muted" href={switchHref}>
+                {switchText}
+              </Button>
+              <Button
+                isLink
+                size="sm"
+                variant="accent"
+                href={REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>GitHub</span>
+                <span aria-hidden="true">↗</span>
+              </Button>
+            </div>
+
+            <div class="flex items-center gap-2 lg:hidden">
+              <Button isLink size="xs" variant="muted" href={switchHref}>
+                {switchText}
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="default"
+                id="mobile-menu-btn"
+                aria-label="Toggle menu"
+                aria-expanded="false"
+              >
+                <span>{lang === "zh" ? "目录" : "Menu"}</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Mega-Menu Panels -->
+      <div class="absolute top-full inset-x-0 hidden pointer-events-none lg:grid">
+        {
+          megaGroups.map((group) => (
+            <div
+              id={`mega-${group.id}`}
+              data-mega-panel={group.id}
+              inert
+              class="relative col-start-1 row-start-1 pointer-events-auto bg-background border-b border-muted invisible opacity-0 -translate-y-2 transition duration-300 ease-out data-open:visible data-open:opacity-100 data-open:translate-y-0"
+            >
+              <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380">
+                <div class="grid grid-cols-4 py-12 gap-8">
+                  <div class="pr-6">
+                    <p class="text-xl font-medium tracking-tight text-foreground">{group.label}</p>
+                    <p class="mt-2 text-sm text-muted-foreground leading-relaxed">{group.intro}</p>
+                  </div>
+                  <ul class="col-span-2 border-b border-muted">
+                    {group.links.map((link) => (
+                      <li class="border-t border-muted">
+                        <a
+                          href={link.href}
+                          class="group grid grid-cols-12 items-baseline py-4 gap-4 outline-none"
+                        >
+                          <span class="col-span-5 text-base font-medium text-foreground duration-300 group-hover:text-muted-foreground">
+                            {link.label}
+                          </span>
+                          <span class="col-span-7 text-sm text-muted-foreground">
+                            {link.description}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a href={group.featured.href} class="group flex flex-col outline-none">
+                    <div class="aspect-video flex items-center justify-center overflow-hidden border-y border-muted bg-gradient-down text-muted-foreground">
+                      <FeatureShape
+                        kind={group.featured.shape}
+                        class="size-36 duration-500 group-hover:text-foreground group-hover:scale-105 transition-transform"
+                      />
+                    </div>
+                    <span class="mt-4 text-base font-medium text-foreground duration-300 group-hover:text-muted-foreground">
+                      {group.featured.title}
+                    </span>
+                    <span class="mt-1 text-sm text-muted-foreground">{group.featured.meta}</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div
+        id="mobile-drawer"
+        class="hidden border-b border-muted bg-background/98 backdrop-blur-xl px-4 py-6 lg:hidden"
+      >
+        <div class="space-y-6">
+          {megaGroups.map((group) => (
+            <div>
+              <div class="font-mono text-xs uppercase tracking-wider text-muted-foreground">{group.label}</div>
+              <ul class="mt-2 divide-y divide-muted border-y border-muted">
+                {group.links.map((link) => (
+                  <li>
+                    <a href={link.href} class="block py-3 text-sm font-medium text-foreground">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div class="flex flex-col gap-2.5 pt-2">
+            <Button
+              isLink
+              size="sm"
+              variant="default"
+              href={JMS_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full"
+            >
+              {lang === "zh" ? "免部署现成 CN2 GIA 订阅 (Just My Socks) ↗" : "Turnkey CN2 GIA (Just My Socks) ↗"}
+            </Button>
+            <Button
+              isLink
+              size="sm"
+              variant="accent"
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full"
+            >
+              GitHub ({RELEASE_TAG}) ↗
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="mega-overlay"
+      class="fixed inset-0 z-90 hidden bg-background/70 backdrop-blur-sm invisible opacity-0 transition duration-300 data-open:visible data-open:opacity-100 lg:block"
+    >
+    </div>
+
+    <main id="main-content" class="grow relative z-10">
+      <slot />
+    </main>
+
+    <!-- Architectural Monochrome Footer (Crawl-Depth-1) -->
+    <footer>
+      <div class="mx-auto max-w-340 px-4 lg:px-24 2xl:max-w-380">
+        <div class="py-16 border-t border-muted">
+          <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+              <a href={homeHref} class="text-2xl font-medium tracking-tight text-foreground">
+                V2Ray Mode 4 Docs
+              </a>
+              <p class="max-w-xs mt-4 text-sm text-muted-foreground leading-relaxed">
+                {lang === "zh"
+                  ? "独立第三方 MIT 开源 Linux 部署配置文档站（仓库：github.com/dohwanyeo/V2Ray），与 Project V / V2Fly（v2fly.org）及 2dust 客户端官方无隶属关系。本站纯静态无表单，不托管任何可执行安装包，亦不收集任何账号或密钥。"
+                  : "Independent third-party MIT open-source Linux configuration guide (github.com/dohwanyeo/V2Ray). Not affiliated with Project V / V2Fly (v2fly.org) or 2dust. Pure static documentation: hosts zero binary downloads and collects zero credentials or personal data."}
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:col-span-8">
+              <div>
+                <h2 class="text-sm font-medium text-foreground">
+                  {lang === "zh" ? "客户端配置教程" : "Client Setup Guides"}
+                </h2>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                  {clientGuides.map((g) => (
+                    <li>
+                      <a href={guideHref(lang, g.slug)} class="text-muted-foreground hover:text-foreground transition-colors">
+                        {g.navLabel}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h2 class="text-sm font-medium text-foreground">
+                  {lang === "zh" ? "服务端与 TLS 架构" : "Server & TLS Front-Gate"}
+                </h2>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                  <li>
+                    <a href={homeHref} class="text-muted-foreground hover:text-foreground transition-colors">
+                      {lang === "zh" ? "Linux 服务端配置总览" : "Linux Server Setup Overview"}
+                    </a>
+                  </li>
+                  {serverGuides.map((g) => (
+                    <li>
+                      <a href={guideHref(lang, g.slug)} class="text-muted-foreground hover:text-foreground transition-colors">
+                        {g.navLabel}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h2 class="text-sm font-medium text-foreground">
+                  {lang === "zh" ? "开源仓库与直连推荐" : "Repositories & Turnkey Option"}
+                </h2>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                  <li>
+                    <a href={JMS_STORE_URL} target="_blank" rel="noopener noreferrer" class="text-foreground font-medium hover:text-muted-foreground transition-colors">
+                      {lang === "zh" ? "Just My Socks 免部署 CN2 GIA 订阅 ↗" : "Just My Socks Turnkey CN2 GIA ↗"}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-foreground transition-colors">
+                      GitHub (dohwanyeo/V2Ray) ↗
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`${REPO_URL}/releases/latest`} target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-foreground transition-colors">
+                      {lang === "zh" ? `源码标签 ${RELEASE_TAG} (GitHub) ↗` : `Source Tag ${RELEASE_TAG} (GitHub) ↗`}
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://doi.org/10.5281/zenodo.25798444" target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-foreground transition-colors">
+                      Zenodo DOI (10.5281/zenodo.25798444) ↗
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/v2fly/v2ray-core" target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-foreground transition-colors">
+                      {lang === "zh" ? "V2Fly 官方核心仓库 (v2fly/v2ray-core) ↗" : "Official V2Fly Core (v2fly/v2ray-core) ↗"}
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/2dust/v2rayN/releases" target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-foreground transition-colors">
+                      {lang === "zh" ? "2dust 官方客户端仓库 (v2rayN / v2rayNG) ↗" : "Official 2dust Clients (v2rayN / v2rayNG) ↗"}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`${BASE_PATH}/llms.txt`} target="_blank" rel="noopener" class="text-muted-foreground hover:text-foreground transition-colors">
+                      {lang === "zh" ? "AI Agent 文档索引 (llms.txt) ↗" : "Agent Documentation Index (llms.txt) ↗"}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`${BASE_PATH}/sitemap.xml`} target="_blank" rel="noopener" class="text-muted-foreground hover:text-foreground transition-colors">
+                      XML Sitemap ↗
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-6 mt-20 border-t border-muted text-sm text-muted-foreground">
+            <p>
+              {lang === "zh"
+                ? "© 2026 MIT License · V2Ray Mode 4 Docs (独立开源技术文档，非 V2Fly / 2dust 官方)"
+                : "© 2026 MIT License · V2Ray Mode 4 Docs (Independent Community Documentation, Unaffiliated with V2Fly / 2dust)"}
+            </p>
+            <div class="flex items-center gap-6">
+              <a href={`${BASE_PATH}/`} class="hover:text-foreground transition-colors">简体中文</a>
+              <a href={`${BASE_PATH}/en/`} class="hover:text-foreground transition-colors">English</a>
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">GitHub</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+    </div>
+
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", function () {
+        var wrapper = document.getElementById("nav-wrapper");
+        var bar = document.getElementById("nav-bar");
+        var overlay = document.getElementById("mega-overlay");
+        var triggers = Array.prototype.slice.call(document.querySelectorAll("[data-mega-trigger]"));
+        var panels = Array.prototype.slice.call(document.querySelectorAll("[data-mega-panel]"));
+        var mobileBtn = document.getElementById("mobile-menu-btn");
+        var mobileDrawer = document.getElementById("mobile-drawer");
+        var current = null;
+        var closeTimer;
+
+        function updateBar() {
+          if (!bar) return;
+          var isMobileOpen = mobileDrawer && !mobileDrawer.classList.contains("hidden");
+          var solid = window.scrollY > 16 || current !== null || isMobileOpen;
+          bar.toggleAttribute("data-solid", Boolean(solid));
+        }
+
+        function setOpen(id) {
+          current = id;
+          triggers.forEach(function (t) {
+            t.setAttribute("aria-expanded", String(t.getAttribute("data-mega-trigger") === id));
+          });
+          panels.forEach(function (p) {
+            var open = p.getAttribute("data-mega-panel") === id;
+            p.toggleAttribute("data-open", open);
+            p.inert = !open;
+          });
+          if (overlay) overlay.toggleAttribute("data-open", id !== null);
+          updateBar();
+        }
+
+        triggers.forEach(function (t) {
+          var id = t.getAttribute("data-mega-trigger");
+          t.addEventListener("pointerenter", function (e) {
+            if (e.pointerType !== "mouse") return;
+            clearTimeout(closeTimer);
+            setOpen(id);
+          });
+          t.addEventListener("click", function () {
+            setOpen(current === id ? null : id);
+          });
+        });
+
+        document.querySelectorAll("[data-mega-close]").forEach(function (el) {
+          el.addEventListener("pointerenter", function () {
+            setOpen(null);
+          });
+        });
+
+        if (wrapper) {
+          wrapper.addEventListener("pointerenter", function () {
+            clearTimeout(closeTimer);
+          });
+          wrapper.addEventListener("pointerleave", function (e) {
+            if (e.pointerType !== "mouse" || current === null) return;
+            closeTimer = setTimeout(function () {
+              setOpen(null);
+            }, 140);
+          });
+        }
+
+        if (overlay) {
+          overlay.addEventListener("click", function () {
+            setOpen(null);
+          });
+        }
+
+        if (mobileBtn && mobileDrawer) {
+          mobileBtn.addEventListener("click", function () {
+            var hidden = mobileDrawer.classList.toggle("hidden");
+            mobileBtn.setAttribute("aria-expanded", String(!hidden));
+            updateBar();
+          });
+        }
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && current !== null) setOpen(null);
+        });
+        window.addEventListener("scroll", updateBar, { passive: true });
+        updateBar();
+
+        document.querySelectorAll("[data-copy-text]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var targetId = btn.getAttribute("data-copy-target");
+            var text = targetId
+              ? (document.getElementById(targetId)?.textContent || "")
+              : (btn.getAttribute("data-copy-text") || "");
+            if (!text) return;
+            var orig = btn.innerHTML;
+            var okLabel = btn.getAttribute("data-copied-label") || "✓ Copied";
+            navigator.clipboard.writeText(text.trim()).then(function () {
+              btn.innerHTML = okLabel;
+              setTimeout(function () {
+                btn.innerHTML = orig;
+              }, 1800);
+            });
+          });
+        });
+      });
+
+      (function () {
+        var ac = new AbortController();
+        var RO_WEBMCP = { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false };
+        function parseArg(a) {
+          if (typeof a === "string") {
+            try { return JSON.parse(a); } catch (e) { return {}; }
+          }
+          return a || {};
+        }
+        var toolDefs = [
+          {
+            name: "v2ray_mode4_search_guides",
+            title: "Search V2Ray Mode 4 Setup & Troubleshooting Guides",
+            description: "Search bilingual Ubuntu/Debian V2Ray Mode 4 (VMess AEAD + WebSocket + Nginx TLS 1.3) server deployment guides, client setup tutorials (v2rayN, v2rayNG, Shadowrocket, Clash Verge, OpenWrt), and 11-gate troubleshooting runbooks.",
+            inputSchema: {
+              type: "object",
+              properties: {
+                q: { type: "string", description: "Keyword, client name, or error symptom, e.g. v2rayN, v2rayNG, Shadowrocket, OpenWrt, 502, clock" },
+                lang: { type: "string", description: "Optional language filter: zh, en, or all" }
+              },
+              required: ["q"]
+            },
+            outputSchema: { type: "object" },
+            annotations: RO_WEBMCP,
+            execute: async function (a) {
+              a = parseArg(a);
+              var q = String((a && a.q) || "").trim();
+              var lg = String((a && a.lang) || "all").trim();
+              var r = await fetch("/api/agent/guides?q=" + encodeURIComponent(q) + "&lang=" + encodeURIComponent(lg), { signal: ac.signal });
+              return await r.json();
+            }
+          },
+          {
+            name: "v2ray_mode4_client_matrix",
+            title: "Match Client OS to Official V2Ray / Clash / OpenWrt Guide",
+            description: "Match an operating system or router platform (windows, android, ios, macos, linux, openwrt) to verified official client builds, VMess AEAD + WebSocket + TLS 1.3 settings, and guide URLs.",
+            inputSchema: {
+              type: "object",
+              properties: {
+                platform: { type: "string", description: "Optional platform name: windows, android, ios, macos, linux, or openwrt" }
+              }
+            },
+            outputSchema: { type: "object" },
+            annotations: RO_WEBMCP,
+            execute: async function (a) {
+              a = parseArg(a);
+              var p = String((a && a.platform) || "").trim();
+              var r = await fetch("/api/agent/clients" + (p ? "?platform=" + encodeURIComponent(p) : ""), { signal: ac.signal });
+              return await r.json();
+            }
+          },
+          {
+            name: "v2ray_mode4_doctor_gates",
+            title: "Inspect 11-Gate v2ray-ctl Diagnostic Specifications",
+            description: "Retrieve the 11 deterministic v2ray-ctl doctor verification gates (UTC clock sync <60s, TCP BBR, DNS alignment, ECC P-256 TLS, loopback listener, Nginx syntax, ssl_reject_handshake, reverse proxy 200, WS 404 probe guard, WS 101 upgrade, 15m systemd timer).",
+            inputSchema: {
+              type: "object",
+              properties: {
+                query: { type: "string", description: "Optional gate number (01-11) or diagnostic topic (e.g. clock, bbr, sni, systemd)" }
+              }
+            },
+            outputSchema: { type: "object" },
+            annotations: RO_WEBMCP,
+            execute: async function (a) {
+              a = parseArg(a);
+              var q = String((a && a.query) || "").trim();
+              var r = await fetch("/api/agent/gates" + (q ? "?q=" + encodeURIComponent(q) : ""), { signal: ac.signal });
+              return await r.json();
+            }
+          }
+        ];
+
+        try {
+          if (typeof window !== "undefined" && window.toolManager && typeof window.toolManager.registerTool === "function") {
+            toolDefs.forEach(function (t) {
+              try {
+                window.toolManager.registerTool({
+                  name: t.name,
+                  naturalLanguageProperties: {
+                    title: t.title,
+                    description: t.description,
+                    inputSchema: t.inputSchema,
+                    outputSchema: t.outputSchema,
+                    annotations: t.annotations
+                  },
+                  execute: t.execute
+                }, { signal: ac.signal });
+              } catch (e) {}
+            });
+            return;
+          }
+        } catch (e) {}
+
+        var hosts = [];
+        try { if (document.modelContext) hosts.push(document.modelContext); } catch (e) {}
+        try { if (navigator.modelContext && hosts.indexOf(navigator.modelContext) < 0) hosts.push(navigator.modelContext); } catch (e) {}
+        hosts.forEach(function (mc) {
+          if (!mc || typeof mc.registerTool !== "function") return;
+          toolDefs.forEach(function (t) {
+            try {
+              mc.registerTool({
+                name: t.name,
+                title: t.title,
+                description: t.description,
+                inputSchema: t.inputSchema,
+                annotations: t.annotations,
+                execute: t.execute
+              }, { signal: ac.signal });
+            } catch (e) {}
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

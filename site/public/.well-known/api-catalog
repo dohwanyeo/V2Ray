@@ -1,0 +1,25 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://v2ray.now/api/",
+      "service-desc": [
+        {
+          "href": "https://v2ray.now/openapi.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://v2ray.now/llms.txt",
+          "type": "text/plain"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://v2ray.now/api/health",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}

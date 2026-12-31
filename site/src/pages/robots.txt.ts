@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { BASE_PATH, SPEC_ORIGIN } from "../data/specContent";
+import { SITE_ORIGIN } from "../data/siteContent";
 
 export const GET: APIRoute = () => {
   const aiBots = [
@@ -19,16 +19,13 @@ export const GET: APIRoute = () => {
     "Amazonbot",
   ];
   const signalLine = "Content-Signal: search=yes, ai-input=yes, ai-train=yes";
-  let txt = `User-agent: *\n${signalLine}\nAllow: /\n\n`;
+  let robots = `User-agent: *\n${signalLine}\nAllow: /\n\n`;
   for (const bot of aiBots) {
-    txt += `User-agent: ${bot}\n${signalLine}\nAllow: /\n\n`;
+    robots += `User-agent: ${bot}\n${signalLine}\nAllow: /\n\n`;
   }
-  for (const sbot of ["Googlebot", "Bingbot"]) {
-    txt += `User-agent: ${sbot}\nDisallow: ${BASE_PATH}/index.md\nDisallow: ${BASE_PATH}/*/index.md\nAllow: ${BASE_PATH}/\n\n`;
-  }
-  txt += `Sitemap: ${SPEC_ORIGIN}${BASE_PATH}/sitemap.xml\n`;
-
-  return new Response(txt, {
+  robots += `Agentmap: ${SITE_ORIGIN}/.well-known/ai-catalog.json\n`;
+  robots += `Sitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
+  return new Response(robots, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 };
