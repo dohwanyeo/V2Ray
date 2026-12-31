@@ -1,0 +1,12 @@
+{
+  "env_issue": {
+    "type": "enum",
+    "values": [
+      "debian11_or_older",
+      "ubuntu18_or_older",
+      "centos_rhel",
+      "alpine",
+      "non_root"
+    ]
+  }
+}

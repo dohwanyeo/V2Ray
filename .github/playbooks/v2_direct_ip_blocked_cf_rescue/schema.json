@@ -1,0 +1,9 @@
+{
+  "ssh_reachable": {
+    "type": "enum",
+    "values": [
+      "yes",
+      "no"
+    ]
+  }
+}

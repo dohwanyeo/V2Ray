@@ -1,0 +1,22 @@
+{
+  "cloud_provider": {
+    "type": "enum",
+    "values": [
+      "aws",
+      "oracle",
+      "gcp",
+      "aliyun",
+      "tencent",
+      "generic"
+    ]
+  },
+  "port": {
+    "type": "int",
+    "min": 80,
+    "max": 443,
+    "values": [
+      80,
+      443
+    ]
+  }
+}

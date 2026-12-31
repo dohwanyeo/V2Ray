@@ -1,0 +1,21 @@
+{
+  "conflict_port": {
+    "type": "int",
+    "min": 80,
+    "max": 443,
+    "values": [
+      80,
+      443
+    ]
+  },
+  "occupying_proc": {
+    "type": "enum",
+    "values": [
+      "apache2",
+      "caddy",
+      "nginx",
+      "docker",
+      "unknown"
+    ]
+  }
+}

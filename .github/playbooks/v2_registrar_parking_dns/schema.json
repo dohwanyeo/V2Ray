@@ -1,0 +1,18 @@
+{
+  "dns_track": {
+    "type": "enum",
+    "values": [
+      "namesilo",
+      "desec",
+      "cloudflare",
+      "manual"
+    ]
+  },
+  "gate_id": {
+    "type": "enum",
+    "values": [
+      "03",
+      "04"
+    ]
+  }
+}

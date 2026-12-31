@@ -1,0 +1,10 @@
+{
+  "missing_part": {
+    "type": "enum",
+    "values": [
+      "doctor_full",
+      "distro_arch",
+      "client_symptom"
+    ]
+  }
+}
