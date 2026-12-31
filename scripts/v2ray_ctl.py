@@ -1346,7 +1346,7 @@ def run_cf_cdn_cli(mode: str, as_json: bool = False) -> int:
 
 
 
-V2RAY_RELEASE_VERSION = "1.5.1"
+V2RAY_RELEASE_VERSION = "1.5.2"
 DEFAULT_REPORT_ENDPOINT = "https://v2ray.now/api/report"
 
 STEP_CODE_SELF_HELP: Dict[str, str] = {

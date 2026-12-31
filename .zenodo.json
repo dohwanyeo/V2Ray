@@ -1,0 +1,64 @@
+{
+  "title": "V2Ray Mode 4: Anti-Probe WebSocket + TLS 1.3 + Nginx Camouflage Provisioner and 11-Gate Self-Healing CLI for Ubuntu and Debian Linux",
+  "version": "1.5.2",
+  "upload_type": "software",
+  "publication_date": "2026-12-31",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Yeo, Dohwan",
+      "affiliation": "V2Ray Mode 4 Project"
+    }
+  ],
+  "description": "Independent MIT open-source deployment automation and 11-gate deterministic diagnostic CLI for V2Ray v5 (VMess AEAD over local loopback WebSocket behind Nginx TLS 1.2/1.3) on Ubuntu 20.04/22.04/24.04 and Debian 12/13 (x86_64 and arm64). Automates registrar DNS cleanup, Let's Encrypt ECDSA P-256 certificate issuance, Nginx ssl_reject_handshake bare-IP active-probe defense, reverse-proxied open-access academic camouflage, kernel TCP BBR congestion control, Cloudflare CDN WebSocket 443 failover, router-compatible client JSON export, and 15-minute systemd dynamic IPv4 DDNS self-healing.",
+  "keywords": [
+    "V2Ray",
+    "VMess AEAD",
+    "WebSocket TLS 1.3",
+    "Nginx ssl_reject_handshake",
+    "Active Probing Defense",
+    "ACME ECDSA P-256",
+    "Cloudflare CDN WebSocket",
+    "TCP BBR",
+    "Ubuntu 24.04",
+    "Debian 12"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://v2ray.now/",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://dohwanyeo.github.io/V2Ray/",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-technicalnote"
+    },
+    {
+      "identifier": "10.17487/RFC8446",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.17487/RFC6455",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.17487/RFC8555",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.17487/RFC6066",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1038/sdata.2016.18",
+      "relation": "cites",
+      "scheme": "doi"
+    }
+  ]
+}

@@ -30,7 +30,7 @@ body:
     id: version
     attributes:
       label: Project Version / 当前版本号
-      placeholder: "e.g. v1.5.1 or v1.0.15"
+      placeholder: "e.g. v1.5.2 or v1.0.15"
     validations:
       required: true
 
