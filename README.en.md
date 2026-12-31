@@ -334,6 +334,10 @@ Zero background telemetry by default. An opt-in 8-field sanitized error-code pro
 
 ---
 
+Need troubleshooting help? Submit sanitized `v2ray-ctl doctor` output via the [Structured Diagnostic Issue Form](https://github.com/dohwanyeo/V2Ray/issues/new/choose).
+
+---
+
 ## License
 
 Released under the [MIT License](LICENSE). All deployment scripts, DNS automation wizards, and 11-gate diagnostic controllers are open-source and auditable.
