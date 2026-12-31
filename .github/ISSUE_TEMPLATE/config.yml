@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "V2Ray Mode 4 故障排查手册 / Troubleshooting Guide"
+    url: https://v2ray.now/v2ray-troubleshooting/
+    about: "提交工单前可先对照 11 道确定性门禁与云防火墙自检清单 / Review the 11-gate diagnostic checklist first."

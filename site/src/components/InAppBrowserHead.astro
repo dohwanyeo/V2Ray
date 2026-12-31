@@ -1,0 +1,9 @@
+---
+import { embeddedBrowser } from "../lib/embedded-browser.js";
+import styles from "../../public/css/browser-notice.css?raw";
+const detection = `var embeddedApp = (${embeddedBrowser.toString()})(navigator.userAgent);
+if (embeddedApp) document.documentElement.setAttribute("data-external-browser", embeddedApp);`;
+---
+
+<script is:inline set:html={detection}></script>
+<style is:inline set:html={styles}></style>

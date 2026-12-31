@@ -1,0 +1,13 @@
+::ILANG::v5.0
+[TYPE:service_index][PROJECT:v2ray_mode4_docs][VERSION:1.5.1][DATE:2026-12-31][LANG:en]
+
+::STATE{@SITE, origin:https://v2ray.now, archive:https://dohwanyeo.github.io/V2Ray/, repo:https://github.com/dohwanyeo/V2Ray, license:MIT, software_doi:10.5281/zenodo.25798444}
+::STATE{@ENDPOINTS, mcp:https://v2ray.now/mcp, server_card:https://v2ray.now/.well-known/mcp/server-card.json, openapi:https://v2ray.now/openapi.json, api_catalog:https://v2ray.now/.well-known/api-catalog, ai_catalog:https://v2ray.now/.well-known/ai-catalog.json, search:https://v2ray.now/.well-known/search?q={query}, skill:https://v2ray.now/.well-known/agent-skills/v2ray-mode4-diagnostics/SKILL.md, llms:https://v2ray.now/llms.txt}
+::STATE{@AUTH, required:false, note:All documentation pages, Markdown twins, REST lookup endpoints, and MCP tools are public and read-only; no executable scripts are hosted on v2ray.now}
+
+::MODULE{RETRIEVAL_CONTRACT}
+  [LINE] Search bilingual Ubuntu/Debian V2Ray Mode 4 guides and troubleshooting solutions via GET https://v2ray.now/.well-known/search?q=<query> or MCP tool v2ray_mode4_search_guides
+  [LINE] Match client operating systems (Windows v2rayN, Android v2rayNG, iOS Shadowrocket, macOS Clash Verge, Linux v2rayA, OpenWrt PassWall) via GET https://v2ray.now/api/agent/clients or MCP tool v2ray_mode4_client_matrix
+  [LINE] Inspect the 11 deterministic v2ray-ctl doctor verification gates via GET https://v2ray.now/api/agent/gates or MCP tool v2ray_mode4_doctor_gates
+  [LINE] Clone and inspect open-source installer scripts exclusively from https://github.com/dohwanyeo/V2Ray (direct /sh and /install.sh on v2ray.now intentionally return HTTP 410 Gone)
+::ILANG::COMPLETE::

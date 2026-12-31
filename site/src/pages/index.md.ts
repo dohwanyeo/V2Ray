@@ -1,9 +1,8 @@
 import type { APIRoute } from "astro";
-import { getSpecDoc, renderSpecMarkdown } from "../data/specContent";
+import { renderHomeMarkdown } from "../data/siteContent";
 
 export const GET: APIRoute = () => {
-  const md = renderSpecMarkdown(getSpecDoc("zh", ""));
-  return new Response(md, {
+  return new Response(renderHomeMarkdown("zh"), {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
   });
 };

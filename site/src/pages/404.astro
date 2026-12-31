@@ -1,32 +1,33 @@
 ---
-import "../styles/theme.css";
-import { BASE_PATH, MAIN_SITE_ORIGIN } from "../data/specContent";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import { BASE_PATH } from "../data/siteContent";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>404 Specification Not Found</title>
-    <meta name="robots" content="noindex, follow" />
-    <link rel="icon" type="image/svg+xml" href={`${BASE_PATH}/favicon.svg`} />
-  </head>
-  <body class="min-h-svh flex items-center justify-center bg-background text-foreground p-6 font-sans">
-    <div class="max-w-md rounded-2xl border border-muted bg-surface p-8 text-center">
-      <p class="font-mono text-xs text-accent font-semibold">HTTP 404</p>
-      <h1 class="mt-2 text-xl font-semibold">Specification Endpoint Not Found</h1>
-      <p class="mt-2 text-sm text-muted-foreground">
-        Return to the protocol specification index or visit the official production installer hub.
-      </p>
-      <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-medium">
-        <a href={`${BASE_PATH}/`} class="rounded-lg bg-foreground px-3.5 py-2 text-surface">
-          Specification Index
-        </a>
-        <a href={`${MAIN_SITE_ORIGIN}/`} target="_blank" rel="noopener noreferrer" class="rounded-lg border border-muted px-3.5 py-2 text-foreground">
-          v2ray.now Main Site ↗
-        </a>
-      </div>
+<BaseLayout
+  lang="zh"
+  title="404 · 页面不存在 · V2Ray 文档"
+  description="请求的文档页面不存在。"
+  canonicalPath={`${BASE_PATH}/`}
+  zhPath={`${BASE_PATH}/`}
+  enPath={`${BASE_PATH}/en/`}
+  markdownPath={`${BASE_PATH}/index.md`}
+  noindex={true}
+  jsonLd={{ "@context": "https://schema.org", "@type": "WebPage", name: "404 Not Found" }}
+>
+  <div class="mx-auto max-w-xl px-4 pt-40 pb-28 text-center">
+    <div class="font-mono text-xs uppercase tracking-widest text-muted-foreground">HTTP 404 // ROUTE NOT FOUND</div>
+    <h1 class="mt-4 text-3xl font-medium tracking-tight text-foreground">未找到该文档页面</h1>
+    <p class="mt-3 text-sm text-muted-foreground">
+      页面路径可能已更新，请返回一键部署文档首页或前往英文目录。
+    </p>
+    <div class="mt-8 flex items-center justify-center gap-3">
+      <Button isLink size="base" variant="accent" href={`${BASE_PATH}/`}>
+        返回中文首页
+      </Button>
+      <Button isLink size="base" variant="muted" href={`${BASE_PATH}/en/`}>
+        English Overview
+      </Button>
     </div>
-  </body>
-</html>
+  </div>
+</BaseLayout>

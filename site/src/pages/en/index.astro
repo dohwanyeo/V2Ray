@@ -1,71 +1,65 @@
 ---
-import SpecShell from "../../layouts/SpecShell.astro";
-import SpecArticle from "../../components/SpecArticle.astro";
-import {
-  BASE_PATH,
-  MAIN_SITE_ORIGIN,
-  RELEASE_TAG,
-  REPO_URL,
-  SPEC_ORIGIN,
-  getSpecDoc,
-  specHref,
-} from "../../data/specContent";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LandingView from "../../components/LandingView.astro";
+import { BASE_PATH, HOME_DATA, RELEASE_TAG, REPO_URL, SITE_ORIGIN } from "../../data/siteContent";
 
-const doc = getSpecDoc("en", "");
-const zhPath = specHref("zh", "");
-const enPath = specHref("en", "");
-const mdPath = `${BASE_PATH}/en/index.md`;
-
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: doc.h1,
-    description: doc.description,
-    inLanguage: "en-US",
-    dateModified: doc.updatedAt,
-    proficiencyLevel: "Expert",
-    url: `${SPEC_ORIGIN}${enPath}`,
-    isPartOf: {
-      "@type": "SoftwareSourceCode",
-      name: "V2Ray Mode 4 Controller",
-      version: RELEASE_TAG,
-      codeRepository: REPO_URL,
-      targetProduct: {
-        "@type": "SoftwareApplication",
-        name: "V2Ray Mode 4 One-Click Deployment Stack",
-        url: `${MAIN_SITE_ORIGIN}/en/`,
-      },
+const h = HOME_DATA.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_ORIGIN}${BASE_PATH}/en/#website`,
+      url: `${SITE_ORIGIN}${BASE_PATH}/en/`,
+      name: "V2Ray Mode 4 Docs (Independent Community Guide)",
+      inLanguage: ["en", "zh-CN"],
     },
-    sameAs: [REPO_URL, `${MAIN_SITE_ORIGIN}/en/`],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "V2Ray Mode 4 Engineering Spec",
-        item: `${SPEC_ORIGIN}${enPath}`,
-      },
-    ],
-  },
-];
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": `${SITE_ORIGIN}${BASE_PATH}/en/#source`,
+      name: "dohwanyeo/V2Ray",
+      codeRepository: REPO_URL,
+      programmingLanguage: ["Bash", "Python"],
+      runtimePlatform: "Linux (Ubuntu 20.04+, Debian 12+)",
+      version: RELEASE_TAG,
+      license: "https://opensource.org/licenses/MIT",
+      isBasedOn: "https://github.com/v2fly/v2ray-core",
+      author: { "@type": "Person", name: "Yeo, Dohwan", url: "https://github.com/dohwanyeo" },
+      description: h.metaDesc,
+    },
+    {
+      "@type": "HowTo",
+      name: h.stepsTitle,
+      description: h.stepsSub,
+      step: h.steps.map((s, idx) => ({
+        "@type": "HowToStep",
+        position: idx + 1,
+        name: `Step ${s.step}`,
+        text: `${s.user} (${s.auto})`,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: h.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
+};
 ---
 
-<SpecShell
+<BaseLayout
   lang="en"
-  activeSlug=""
-  title={doc.seoTitle}
-  description={doc.description}
-  keywords={doc.keywords}
-  updatedAt={doc.updatedAt}
-  canonicalPath={enPath}
-  zhPath={zhPath}
-  enPath={enPath}
-  markdownPath={mdPath}
+  title={h.metaTitle}
+  description={h.metaDesc}
+  keywords={["v2ray", "v2ray server", "v2ray install script", "v2ray ubuntu", "vmess websocket tls", "v2ray config"]}
+  canonicalPath={`${BASE_PATH}/en/`}
+  zhPath={`${BASE_PATH}/`}
+  enPath={`${BASE_PATH}/en/`}
+  markdownPath={`${BASE_PATH}/en/index.md`}
   jsonLd={jsonLd}
 >
-  <SpecArticle doc={doc} markdownHref={mdPath} />
-</SpecShell>
+  <LandingView lang="en" />
+</BaseLayout>

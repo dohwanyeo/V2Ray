@@ -2,5 +2,10 @@ node_modules/
 site/node_modules/
 site/dist/
 site/.astro/
+site/.cloudflare/
+site/.wrangler/
+site-pages/node_modules/
+site-pages/dist/
+site-pages/.astro/
 __pycache__/
 *.pyc

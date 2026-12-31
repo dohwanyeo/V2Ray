@@ -1,0 +1,38 @@
+#wxguard { display: none; }
+html[data-external-browser] #wxguard { display: grid; }
+html[data-external-browser] #site-surface { display: none !important; }
+.browser-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  box-sizing: border-box;
+  overflow: auto;
+  justify-items: center;
+  align-items: start;
+  padding: clamp(90px, 18vh, 180px) 28px 32px;
+  background: #ffffff;
+  color: #20251f;
+  text-align: center;
+}
+.browser-arrow {
+  position: absolute;
+  top: max(13px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+}
+.browser-instructions { max-width: 26em; }
+.notice-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 18px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.browser-notice h1,
+.browser-notice h2 {
+  margin: 20px 0 10px;
+  font: 600 clamp(23px, 5vw, 32px)/1.35 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.browser-notice p {
+  margin: 0;
+  color: #545a52;
+  font: 400 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}

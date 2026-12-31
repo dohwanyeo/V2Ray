@@ -1,21 +1,31 @@
 ---
-import RedirectStub from "../../../components/RedirectStub.astro";
-import { LEGACY_V120_REDIRECTS, MIGRATED_USER_SLUGS, mainSiteGuideUrl } from "../../../data/specContent";
+import { BASE_PATH, LEGACY_REDIRECTS, SITE_ORIGIN } from "../../../data/siteContent";
 
 export function getStaticPaths() {
-  return LEGACY_V120_REDIRECTS.map((r) => {
-    const m = MIGRATED_USER_SLUGS.find((x) => x.slug === r.newSlug);
-    return {
-      params: { oldSlug: r.oldSlug },
-      props: {
-        targetUrl: mainSiteGuideUrl("en", r.newSlug),
-        anchorLabel: m ? m.enAnchor : "Official V2Ray Guide",
-      },
-    };
-  });
+  return LEGACY_REDIRECTS.map((r) => ({
+    params: { oldSlug: r.oldSlug },
+    props: { targetPath: `${BASE_PATH}/en/${r.newSlug}/` },
+  }));
 }
 
-const { targetUrl, anchorLabel } = Astro.props;
+interface Props {
+  targetPath: string;
+}
+
+const { targetPath } = Astro.props;
+const targetUrl = `${SITE_ORIGIN}${targetPath}`;
 ---
 
-<RedirectStub lang="en" targetUrl={targetUrl} anchorLabel={anchorLabel} />
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={targetUrl} />
+    <meta http-equiv="refresh" content={`0;url=${targetPath}`} />
+    <title>Page Moved</title>
+  </head>
+  <body>
+    <p><a href={targetPath}>Continue to updated documentation page</a></p>
+  </body>
+</html>

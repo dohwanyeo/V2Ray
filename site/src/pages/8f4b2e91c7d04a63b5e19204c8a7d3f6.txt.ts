@@ -1,8 +1,8 @@
 import type { APIRoute } from "astro";
-import { INDEXNOW_KEY } from "../data/specContent";
+import { INDEXNOW_KEY } from "../data/siteContent";
 
 export const GET: APIRoute = () => {
-  return new Response(INDEXNOW_KEY + "\n", {
+  return new Response(INDEXNOW_KEY, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 };

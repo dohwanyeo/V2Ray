@@ -1,0 +1,16 @@
+{
+  "name": "v2ray-now",
+  "main": "./worker/index.mjs",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "v2ray.now/*", "zone_name": "v2ray.now" },
+    { "pattern": "www.v2ray.now/*", "zone_name": "v2ray.now" }
+  ]
+}

@@ -1,18 +1,15 @@
-import type { APIRoute, GetStaticPaths } from "astro";
-import { getSpecsByLang, renderSpecMarkdown, type SpecDoc } from "../../../data/specContent";
+import type { APIRoute } from "astro";
+import { getGuide, getGuidesByLang, renderGuideMarkdown } from "../../../data/siteContent";
 
-export const getStaticPaths: GetStaticPaths = () => {
-  return getSpecsByLang("en")
-    .filter((d) => d.slug !== "")
-    .map((doc) => ({
-      params: { slug: doc.slug },
-      props: { doc },
-    }));
-};
+export function getStaticPaths() {
+  return getGuidesByLang("en").map((g) => ({
+    params: { slug: g.slug },
+  }));
+}
 
-export const GET: APIRoute = ({ props }) => {
-  const doc = (props as { doc: SpecDoc }).doc;
-  return new Response(renderSpecMarkdown(doc), {
+export const GET: APIRoute = ({ params }) => {
+  const guide = getGuide("en", String(params.slug));
+  return new Response(renderGuideMarkdown(guide), {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
   });
 };

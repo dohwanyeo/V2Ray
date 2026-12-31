@@ -2,8 +2,7 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  site: "https://dohwanyeo.github.io",
-  base: "/V2Ray",
+  site: "https://v2ray.now",
   trailingSlash: "always",
   output: "static",
   build: {
