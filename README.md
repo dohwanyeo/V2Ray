@@ -335,6 +335,12 @@ v2ray-ctl compat on
 
 ---
 
+## 隐私与零默认遥测说明
+
+默认零后台遥测；仅交互式终端执行失败时提供可选的 8 字段脱敏错误码上报（默认 `N` 关闭，支持 `--no-report` 或 `V2RAY_NO_REPORT=1` 永久关闭），详见 [docs/PRIVACY.md](docs/PRIVACY.md)。
+
+---
+
 ## 开源许可
 
 本项目基于 [MIT License](LICENSE) 开源发布，全部一键部署脚本、双轨自动域名向导与 11 项确定性自愈源码均公开可审计。

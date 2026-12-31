@@ -289,5 +289,107 @@ class TestV2RayController(unittest.TestCase):
         self.assertIn("cf zones settings edit websockets --zone example.com", joined)
 
 
+    def test_failure_hook_non_tty_zero_network(self) -> None:
+        sent = []
+        with tempfile.NamedTemporaryFile("w+", encoding="utf-8", delete=False) as tf:
+            tf.write("y\n")
+            fake_tty = tf.name
+        try:
+            # 1) Non-TTY stdin -> 0 calls even if fake tty answers 'y'
+            self.assertFalse(
+                vc.maybe_prompt_and_send_failure_report(
+                    "EXT_TLS_443_TIMEOUT", "DOCTOR_GATE_FAIL", "port 443 failed",
+                    tty_path=fake_tty, stdin_isatty=False, stdout_isatty=True,
+                    http_sender=lambda u, b: sent.append((u, b)),
+                )
+            )
+            # 2) Non-TTY stdout -> 0 calls
+            self.assertFalse(
+                vc.maybe_prompt_and_send_failure_report(
+                    "EXT_TLS_443_TIMEOUT", "DOCTOR_GATE_FAIL", "port 443 failed",
+                    tty_path=fake_tty, stdin_isatty=True, stdout_isatty=False,
+                    http_sender=lambda u, b: sent.append((u, b)),
+                )
+            )
+            # 3) --no-report & V2RAY_NO_REPORT=1 -> 0 calls
+            self.assertFalse(
+                vc.maybe_prompt_and_send_failure_report(
+                    "EXT_TLS_443_TIMEOUT", "DOCTOR_GATE_FAIL", "port 443 failed",
+                    no_report=True, tty_path=fake_tty, stdin_isatty=True, stdout_isatty=True,
+                    http_sender=lambda u, b: sent.append((u, b)),
+                )
+            )
+            old_env = os.environ.get("V2RAY_NO_REPORT")
+            os.environ["V2RAY_NO_REPORT"] = "1"
+            try:
+                self.assertFalse(
+                    vc.maybe_prompt_and_send_failure_report(
+                        "EXT_TLS_443_TIMEOUT", "DOCTOR_GATE_FAIL", "port 443 failed",
+                        tty_path=fake_tty, stdin_isatty=True, stdout_isatty=True,
+                        http_sender=lambda u, b: sent.append((u, b)),
+                    )
+                )
+            finally:
+                if old_env is None:
+                    os.environ.pop("V2RAY_NO_REPORT", None)
+                else:
+                    os.environ["V2RAY_NO_REPORT"] = old_env
+            self.assertEqual(sent, [])
+        finally:
+            os.unlink(fake_tty)
+
+    def test_failure_hook_sanitization_zero_leak(self) -> None:
+        dirty = (
+            "Failed on 198.51.100.88 and 2001:db8:85a3::1 host node1.secret-domain.org "
+            "uuid 550e8400-e29b-41d4-a716-446655440000 vmess://eyJhZGQiOiIxLjEuMS4xIn0= "
+            "vless://abc@1.1.1.1:443 ss://abcd@1.2.3.4:8388 trojan://pw@a.com:443 "
+            "Bearer eyJhbGciOiJSUzI1NiJ9 sk_test_SecretKey123456 https://sub.secret.net/api"
+        )
+        sent = []
+
+        # Default Enter (N) -> prints JSON first, sends ZERO requests
+        with tempfile.NamedTemporaryFile("w+", encoding="utf-8", delete=False) as tf_n:
+            tf_n.write("\n")
+            tty_n = tf_n.name
+        try:
+            res_n = vc.maybe_prompt_and_send_failure_report(
+                "EXT_TLS_443_TIMEOUT", "DOCTOR_GATE_FAIL", dirty,
+                tty_path=tty_n, stdin_isatty=True, stdout_isatty=True,
+                http_sender=lambda u, b: sent.append((u, b)),
+            )
+            self.assertFalse(res_n)
+            self.assertEqual(sent, [])
+            printed_n = open(tty_n, "r", encoding="utf-8").read()
+            self.assertIn('"schema_version": "1.0"', printed_n)
+        finally:
+            os.unlink(tty_n)
+
+        # Explicit 'y' -> sends exact 8-field sanitized JSON with ZERO sensitive tokens
+        with tempfile.NamedTemporaryFile("w+", encoding="utf-8", delete=False) as tf_y:
+            tf_y.write("y\n")
+            tty_y = tf_y.name
+        try:
+            res_y = vc.maybe_prompt_and_send_failure_report(
+                "EXT_TLS_443_TIMEOUT", "DOCTOR_GATE_FAIL", dirty,
+                tty_path=tty_y, stdin_isatty=True, stdout_isatty=True,
+                http_sender=lambda u, b: sent.append((u, b)),
+            )
+            self.assertTrue(res_y)
+            self.assertEqual(len(sent), 1)
+            raw_json = sent[0][1].decode("utf-8")
+            obj = json.loads(raw_json)
+            self.assertEqual(
+                sorted(obj.keys()),
+                sorted(["schema_version", "project", "version", "platform_or_distro", "arch", "step_code", "error_class", "error_line_normalized"]),
+            )
+            for forbidden in (
+                "198.51.100.88", "2001:db8", "secret-domain.org", "550e8400-e29b",
+                "vmess://", "vless://", "ss://", "trojan://", "Bearer ", "sk_test_", "https://",
+            ):
+                self.assertNotIn(forbidden, raw_json)
+        finally:
+            os.unlink(tty_y)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
