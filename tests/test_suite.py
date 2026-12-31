@@ -1,3 +1,5 @@
+import shutil
+import time
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Automated unit test suite for V2Ray Mode 4 installer & control plane."""
@@ -389,6 +391,53 @@ class TestV2RayController(unittest.TestCase):
                 self.assertNotIn(forbidden, raw_json)
         finally:
             os.unlink(tty_y)
+
+
+    def test_failure_hook_timeout_and_v2ray_domain_skip(self) -> None:
+        sent = []
+        # 1) V2RAY_DOMAIN set -> skips immediately without even opening tty_path!
+        old_dom = os.environ.get("V2RAY_DOMAIN")
+        os.environ["V2RAY_DOMAIN"] = "agent-deploy.example.com"
+        try:
+            self.assertFalse(
+                vc.maybe_prompt_and_send_failure_report(
+                    "CERT_ACME_80_FAIL", "DOCTOR_GATE_FAIL", "acme failed",
+                    tty_path="/nonexistent/tty/must_not_open",
+                    stdin_isatty=True, stdout_isatty=True,
+                    http_sender=lambda u, b: sent.append((u, b)),
+                )
+            )
+            self.assertEqual(sent, [])
+        finally:
+            if old_dom is None:
+                os.environ.pop("V2RAY_DOMAIN", None)
+            else:
+                os.environ["V2RAY_DOMAIN"] = old_dom
+
+        # 2) Read timeout (POSIX FIFO with open writer sending nothing) -> returns False (default N) after timeout with ZERO network calls!
+        if hasattr(os, "mkfifo"):
+            fifo_dir = tempfile.mkdtemp(prefix="v2ray_fifo_")
+            fifo_path = os.path.join(fifo_dir, "tty_in_fifo")
+            out_path = os.path.join(fifo_dir, "tty_out_screen")
+            os.mkfifo(fifo_path)
+            rw_fd = os.open(fifo_path, os.O_RDWR | os.O_NONBLOCK)
+            try:
+                t_start = time.monotonic()
+                res_tmo = vc.maybe_prompt_and_send_failure_report(
+                    "EXT_TLS_443_TIMEOUT", "DOCTOR_GATE_FAIL", "timeout test",
+                    tty_path=out_path, tty_in_path=fifo_path,
+                    stdin_isatty=True, stdout_isatty=True,
+                    http_sender=lambda u, b: sent.append((u, b)),
+                    timeout_sec=1.1,
+                )
+                elapsed = time.monotonic() - t_start
+                self.assertFalse(res_tmo)
+                self.assertEqual(sent, [])
+                self.assertGreaterEqual(elapsed, 0.95)
+                self.assertLess(elapsed, 4.0)
+            finally:
+                os.close(rw_fd)
+                shutil.rmtree(fifo_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":

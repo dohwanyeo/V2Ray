@@ -27,6 +27,7 @@ ok()    { echo -e "${GREEN}[完成]${PLAIN} $*"; }
 warn()  { echo -e "${YELLOW}[提示]${PLAIN} $*"; }
 OPT_REPORT="0"
 OPT_NO_REPORT="0"
+OPT_AGENT_DOMAIN="0"
 V2RAY_CUR_STEP="INSTALL_PREFLIGHT"
 V2RAY_RELEASE_VER="1.5.1"
 
@@ -55,6 +56,7 @@ v2ray_sanitize_err_line() {
 v2ray_maybe_report_failure() {
     local raw_msg="$1"
     [[ "${OPT_NO_REPORT}" == "1" ]] && return 0
+    [[ -n "${V2RAY_DOMAIN:-}" || "${OPT_AGENT_DOMAIN}" == "1" ]] && return 0
     [[ "${V2RAY_NO_REPORT:-0}" == "1" && "${OPT_REPORT}" != "1" ]] && return 0
     local tty_target="/dev/tty"
     if [[ -n "${V2RAY_TEST_TTY_FILE:-}" ]]; then
@@ -85,8 +87,9 @@ v2ray_maybe_report_failure() {
         printf '是否匿名上报上述 8 字段错误码以协助改进兼容性？(默认 N) [y/N]: '
     } >"${tty_target}" 2>/dev/null || return 0
 
+    local tmo="${V2RAY_REPORT_TIMEOUT_SEC:-20}"
     local ans=""
-    read -r ans <"${tty_target}" 2>/dev/null || ans=""
+    read -r -t "${tmo}" ans <"${tty_target}" 2>/dev/null || ans="N"
     if [[ "${ans}" =~ ^[Yy]$ ]]; then
         local ep="${V2RAY_REPORT_ENDPOINT:-https://v2ray.now/api/report}"
         curl -4fsSL --connect-timeout 4 --max-time 5 -X POST \
@@ -561,6 +564,7 @@ main() {
         case "$1" in
             --report) OPT_REPORT="1"; shift ;;
             --no-report) OPT_NO_REPORT="1"; shift ;;
+            --domain|--domain=*) OPT_AGENT_DOMAIN="1"; filtered_args+=("$1"); shift ;;
             *) filtered_args+=("$1"); shift ;;
         esac
     done
