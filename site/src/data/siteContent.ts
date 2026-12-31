@@ -272,14 +272,14 @@ export const GUIDES: GuideArticle[] = [
     code: "CLIENT // WINDOWS",
     navLabel: "v2rayN Windows 配置",
     anchorText: "v2rayN Windows 客户端架构说明与分流配置教程",
-    seoTitle: "v2rayN Windows配置教程 (2dust官方包选择/真连接测速/分流)",
+    seoTitle: "v2rayN Windows 10/11 配置教程 (官方包选择/真连接测速/TUN断网修复)",
     h1: "v2rayN Windows 10/11 客户端配置与分流完整教程 (2dust 官方版本说明)",
     description:
-      "独立社区配置指南：详解如何在 2dust/v2rayN 官方 GitHub 仓库选择对应 Windows 64 位压缩包、导入 vmess:// 节点链接、Ctrl+R 真连接延迟测速、开启系统代理分流及退出后断网修复。",
-    readingTime: "5 分钟实操",
+      "独立社区配置指南：详解如何在 2dust/v2rayN 官方 GitHub 仓库选择对应 Windows 64 位压缩包、导入 vmess:// 节点链接、Ctrl+R 真连接测速、排查 TUN 模式无法上网及退出后断网修复。",
+    readingTime: "6 分钟实操",
     publishedAt: "2026-12-11",
     updatedAt: "2026-12-31",
-    keywords: ["v2rayn", "v2rayn 教程", "v2ray for windows", "v2rayn 配置", "v2rayn 真连接延迟"],
+    keywords: ["v2rayn", "v2rayn 教程", "v2ray for windows", "v2rayn tun模式无法上网", "v2rayn 真连接延迟"],
     relatedSlugs: ["v2rayng-android", "v2ray-config", "v2ray-troubleshooting"],
     sections: [
       {
@@ -328,8 +328,21 @@ export const GUIDES: GuideArticle[] = [
         },
       },
       {
+        id: "tun-mode-and-wsl-troubleshooting",
+        heading: "4. 开启 TUN 虚拟网卡模式后无法上网或局域网失联怎么修？",
+        paragraphs: [
+          "日常浏览网页优先使用底部的“自动配置系统代理”即可。只有在使用不遵循系统代理的命令行工具、UWP 应用或外服游戏时，才需打开窗口底部的“启用 TUN”开关。",
+          "如果打开 TUN 后出现浏览器全部打不开或本地 WSL2、Docker、局域网共享打印机连不上，按下面三项逐一核对即可解决：",
+        ],
+        bullets: [
+          "必须管理员权限启动：创建 Windows Wintun 虚拟网卡需要系统管理员令牌。先彻底退出托盘里的 v2rayN，右键 v2rayN.exe 选择“以管理员身份运行”再开 TUN。",
+          "避免双代理死循环：开启 TUN 模式时，建议将底部“系统代理”切为“清除系统代理”，由虚拟网卡统一按绕过大陆规则接管流量。",
+          "放行本地开发网段：若电脑装有 WSL2 或 Docker Desktop，在 v2rayN“参数设置 -> TUN 模式设置”中关闭 Strict Route（严格路由），确保 172.16.0.0/12 与 192.168.0.0/16 保留在直连路由表内。",
+        ],
+      },
+      {
         id: "build-dedicated-server",
-        heading: "4. 还没有稳定的独享节点？2 分钟自建多年不封服务器",
+        heading: "5. 还没有稳定的独享节点？2 分钟自建多年不封服务器",
         paragraphs: [
           "网上公开分享的免费节点往往几百人挤同一台机器，晚高峰卡顿且随时失效。买一台便宜海外 Ubuntu VPS，配一个 1 美元 NameSilo 独立域名（结账用优惠码 NSCHINA 立减 $1，支付宝约 7 元）或 0 元德国 deSEC 免费域名，执行一行脚本即可拥有完全独享的满速节点：",
         ],
@@ -342,6 +355,8 @@ export const GUIDES: GuideArticle[] = [
     ],
     faqs: [
       { q: "v2rayN 显示真连接延迟 -1 (超时)，但服务器体检全绿怎么办？", a: "90% 是 Windows 电脑系统时间慢了或快了超过 60 秒。右键任务栏右下角时间 -> 调整日期和时间 -> 点击“立即同步”，VMess AEAD 要求两端 UTC 时间误差在 60 秒内。" },
+      { q: "为什么升级新版 v2rayN 后旧节点报错 alterId 非零不支持？", a: "V2Ray v5 与新版 Xray 核心已全面废弃不安全的旧版 MD5 认证，强制要求 alterId 等于 0（即启用 VMess AEAD）。双击该节点将额外 ID (alterId) 改为 0，或在服务端同步升级为标准 AEAD 配置即可。" },
+      { q: "开启 TUN 模式后网页正常，但国内微信传文件变慢怎么处理？", a: "确认路由模式已设为“绕过大陆 (Whitelist)”并点击顶部“设置 -> 更新 GeoSite 与 GeoIP 数据文件”，让最新国内应用域名与网段直走物理网卡。" },
     ],
   },
   {
@@ -350,10 +365,10 @@ export const GUIDES: GuideArticle[] = [
     code: "CLIENT // ANDROID",
     navLabel: "v2rayNG 安卓配置",
     anchorText: "v2rayNG 安卓官方 APK 架构选择与扫码分流教程",
-    seoTitle: "v2rayNG安卓扫码配置教程 (2dust官方APK架构与分流)",
+    seoTitle: "v2rayNG安卓配置教程 (arm64官方APK选择/扫码分流/订阅更新失败)",
     h1: "v2rayNG 安卓客户端架构说明与扫码分流完整指南 (2dust 官方源)",
     description:
-      "独立社区配置指南：详解在 2dust/v2rayNG 官方 GitHub Releases 区分 arm64-v8a 与 universal 架构包、扫描 VPS 终端二维码导入节点、设置绕过局域网及大陆地址分流与锁屏断联排查。",
+      "独立社区配置指南：详解在 2dust/v2rayNG 官方 GitHub Releases 区分 arm64-v8a 与 universal 架构包、扫描 VPS 终端二维码导入节点、解决更新订阅失败与分应用代理绕过网银。",
     readingTime: "5 分钟实操",
     publishedAt: "2026-12-11",
     updatedAt: "2026-12-31",
@@ -395,9 +410,18 @@ export const GUIDES: GuideArticle[] = [
           "若刚连上就显示无网络且服务器端 v2ray-ctl doctor 为 11/11 全绿，请打开手机系统“日期和时间”，关闭再重新打开“自动设置时间”，消除超过 60 秒的时钟误差。",
         ],
       },
+      {
+        id: "subscription-fail-and-per-app-proxy",
+        heading: "4. v2rayNG 点击“更新订阅失败”与分应用代理绕过网银设置",
+        paragraphs: [
+          "许多安卓用户在节点失效后点击菜单里的“更新当前组订阅（通过代理）”，结果一直弹出 io exception 或失败提示。因为当前代理本身已经不通，走代理拉取订阅自然形成死锁。此时应点击“更新当前组订阅（不通过代理）”；若家里的宽带 DNS 污染了订阅域名，可临时切到手机 5G 流量更新一次即可拉下最新节点。",
+          "如果手机里装有手机银行、12306 或企业考勤 App，建议进入 v2rayNG“设置 -> 分应用代理”，勾选开启并选择“绕过模式”，把银行与国内政务办公 App 勾进去，让它们彻底绕开安卓 VPN 虚拟网卡接口。",
+        ],
+      },
     ],
     faqs: [
       { q: "除了 v2rayNG，安卓手机还能用哪些客户端连接本脚本节点？", a: "FlClash、Clash Meta for Android 以及 Karing 均原生兼容。运行 v2ray-ctl info 会同时输出现成的 Clash Meta (Mihomo) 单行 YAML 配置。" },
+      { q: "v2rayNG 右下角显示已连接，但测试真连接延迟报 io exception / EOF 怎么办？", a: "优先检查两处：一是校准手机系统自动网络时间（误差需小于 60 秒）；二是检查云服务器网页后台防火墙安全组是否已放行入站 TCP 443 端口。" },
     ],
   },
   {
@@ -500,10 +524,19 @@ export const GUIDES: GuideArticle[] = [
           body: "许多软路由主板的电池没电或无硬件 RTC 时钟，断电重启瞬间系统时间会回到初始年份，导致 VMess AEAD 60 秒时间戳校验失败。请务必在 OpenWrt 系统 -> 系统 -> 时间同步中启用 NTP 客户端并填好国内可用 NTP 服务器（如 ntp.aliyun.com）。",
         },
       },
+      {
+        id: "router-dual-outbound-json",
+        heading: "3. 路由器 JSON 配置框直贴：兼容经典 vnext 与 Xray 26.12+ 平铺格式",
+        paragraphs: [
+          "部分硬路由与新版软路由透明代理面板提供原生出站 JSON 粘贴框。注意从 Xray 26.12 版本起，上游移除了历史遗留的 allowInsecure 字段，并要求 VMess 出站采用平铺字段（settings 直接写 address、port、id），而 V2Ray v5 与早期 Xray 内核仍使用 settings.vnext 嵌套数组。",
+          "在服务端运行 v2ray-ctl info（v1.5.1 及以上版本）会直接输出核对好 TLS SNI 与 WebSocket 路径的客户端出站 JSON，不写任何废弃字段，可直接粘贴进路由器面板完成预检并上线。",
+        ],
+      },
     ],
     faqs: [
       { q: "OpenWrt 开启代理后国内视频加载变慢怎么优化？", a: "在 PassWall 或 OpenClash 中开启绕过中国大陆 IP（China IP 绕过）并使用国内 DNS 解析大陆域名列表，海外域名才走远程代理解析防污染。" },
       { q: "老路由器插件自带的 V2Ray 内核低于 4.28 连不上怎么办？", a: "在服务器上运行 v2ray-ctl compat on，新老客户端就能共用同一个节点，链接不用换。不需要时运行 v2ray-ctl compat off 关掉。" },
+      { q: "升级路由器 Xray 核心到 26.12+ 后报 vnext 或 allowInsecure 错误怎么解决？", a: "删除客户端出站 JSON 里的 allowInsecure 字段（正规证书默认严格校验无需该键），并将 VMess 出站 settings.vnext 改为平铺的 address、port、id 结构，或直接运行服务端 v2ray-ctl info 复制新版客户端 JSON。" },
     ],
   },
   {
@@ -621,8 +654,57 @@ server {
         },
       },
       {
+        id: "client-outbound-dual-json",
+        heading: "3. 客户端与路由器出站 JSON 模板（经典 vnext 与 Xray 26.12+ 平铺对照）",
+        paragraphs: [
+          "如果你在 Linux 命令行或路由器透明网关上手动编写客户端 outbound 配置，请务必省略已废弃的 allowInsecure 字段（正规 ECC 真证书默认开启严格校验），并按本地核心版本选择对应结构（服务端运行 v2ray-ctl info 可一键生成真实参数版本）：",
+        ],
+        code: {
+          label: "客户端 VMess + WebSocket + TLS 1.3 出站 JSON（vnext 与 Xray 26.12+ 平铺双写法）",
+          lang: "json",
+          content: `// 写法 A：V2Ray v5 及 Xray <= 26.11 通用经典 vnext 结构
+{
+  "tag": "proxy",
+  "protocol": "vmess",
+  "settings": {
+    "vnext": [
+      {
+        "address": "your-domain.top",
+        "port": 443,
+        "users": [{ "id": "YOUR-GENERATED-UUID-V4", "alterId": 0, "security": "auto" }]
+      }
+    ]
+  },
+  "streamSettings": {
+    "network": "ws",
+    "security": "tls",
+    "tlsSettings": { "serverName": "your-domain.top" },
+    "wsSettings": { "path": "/archive/stream-9f2a1c4b8e", "headers": { "Host": "your-domain.top" } }
+  }
+}
+
+// 写法 B：Xray 26.12+ 新版平铺 settings 结构（streamSettings 相同）
+{
+  "tag": "proxy",
+  "protocol": "vmess",
+  "settings": {
+    "address": "your-domain.top",
+    "port": 443,
+    "id": "YOUR-GENERATED-UUID-V4",
+    "security": "auto"
+  },
+  "streamSettings": {
+    "network": "ws",
+    "security": "tls",
+    "tlsSettings": { "serverName": "your-domain.top" },
+    "wsSettings": { "path": "/archive/stream-9f2a1c4b8e" }
+  }
+}`,
+        },
+      },
+      {
         id: "automate-all-in-one-line",
-        heading: "3. 不用手工复制改文件：一行脚本全自动生成并跑通 11 项体检",
+        heading: "4. 不用手工复制改文件：一行脚本全自动生成并跑通 11 项体检",
         paragraphs: [
           "手工维护上面两套配置再加上申请续签 ECC 证书极易写错括号或权限。直接运行本项目的一键脚本，会在 60 秒内为你自动生成随机高熵 UUID、随机秘密路径、签发证书、渲染上述防扫配置并跑完 11 项实测校验：",
         ],
@@ -643,7 +725,7 @@ server {
     code: "GUIDE // $0 & $1 SETUP",
     navLabel: "免费自建节点与 $1 域名",
     anchorText: "0 元免费域名与 1 美元独立域名自建独享 V2Ray 节点教程",
-    seoTitle: "0元免费自建V2Ray独享节点教程 (免费VPS与域名签证书)",
+    seoTitle: "0元免费自建V2Ray独享节点教程 (甲骨文ARM防火墙与免费域名签证书)",
     h1: "如何低成本或 0 元自建独享 V2Ray 节点？（告别危险的公共免费节点）",
     description:
       "剖析网上公开免费 vmess 节点的流量劫持与秒封原因，手把手教你用免费云主机额度配合 0 元德国 deSEC 基金会域名或 1 美元 NameSilo 支付宝独立域名搭建专属高速服务器。",
@@ -702,9 +784,26 @@ server {
           content: `帮我给 VPS 203.0.113.88 部署 dohwanyeo/V2Ray 节点：先用本地 cf CLI 在我的 Cloudflare 域名 example.com 下创建灰云直连 A 记录 docs.example.com 指向该 IP（如有旧冲突记录先清理），然后 SSH 登录克隆 https://github.com/dohwanyeo/V2Ray.git 执行 V2RAY_DOMAIN=docs.example.com bash install.sh 并确认 11 项体检全绿。`,
         },
       },
+      {
+        id: "oracle-cloud-dual-firewall-checklist",
+        heading: "5. 甲骨文云 Oracle Cloud 免费 ARM64 / AMD 实例双层防火墙放行清单",
+        paragraphs: [
+          "甲骨文云永久免费套餐（Oracle Cloud Always Free，尤其是 4 核 24G 内存的 Ampere A1 ARM64 实例）非常适合跑 V2Ray Mode 4。但 80% 的新手装完发现服务器 11/11 全绿、外部手机电脑却全部超时，原因在于甲骨文官方 Ubuntu 镜像默认有“网页安全列表 + 系统内置 iptables 拒绝链”两道独立防火墙：",
+        ],
+        bullets: [
+          "第一道（甲骨文网页控制台）：进入“网络 -> 虚拟云网络 (VCN) -> 子网 -> 默认安全列表 -> 添加入站规则”，源 CIDR 填 0.0.0.0/0，IP 协议选 TCP，目的地端口范围填 80,443 并保存。",
+          "第二道（Ubuntu 系统内部预设 REJECT 规则）：甲骨文原厂 Ubuntu 镜像在 INPUT 链末尾自带一条 icmp-host-prohibited 拦截规则。运行本项目 install.sh 时会自动将 TCP 80 与 443 插入放行并持久化；你也可以随时用下方命令现场确认规则在位。",
+        ],
+        code: {
+          label: "在甲骨文 Ubuntu 实例核验系统层 80/443 入站放行状态",
+          lang: "bash",
+          content: "sudo iptables -S INPUT | grep -E 'dport (80|443)\\b'",
+        },
+      },
     ],
     faqs: [
       { q: "甲骨文 ARM64 (aarch64) 免费服务器能直接跑这个一键脚本吗？", a: "100% 原生支持！脚本会自动识别 aarch64 / arm64 架构并拉取对应的 V2Ray v5 ARM64 核心与 BBR 加速参数。注意在甲骨文网页后台的“虚拟云网络 -> 安全列表”里放行入站 TCP 80 与 443 端口即可。" },
+      { q: "甲骨文云实例重启系统后，之前手工开的端口失效连不上了怎么办？", a: "手工运行 iptables 命令但未持久化时，重启会恢复出厂拦截规则。SSH 登录后运行一次 sudo v2ray-ctl fix（或重新执行 install.sh），脚本会自动补齐 80/443 放行规则并写入持久化配置。" },
     ],
   },
   {
@@ -713,7 +812,7 @@ server {
     code: "OPS // DOCTOR & AI REPAIR",
     navLabel: "连不上与封 IP 排障手册",
     anchorText: "V2Ray 连不上与换 IP 自动同步 DNS 排障手册",
-    seoTitle: "V2Ray连不上与IP被封排障手册 (11项体检与换IP同步)",
+    seoTitle: "V2Ray连不上与IP被封排障手册 (403证书/502报错/换IP同步/橙云复活)",
     h1: "V2Ray 连不上、超时或 VPS 换 IP 怎么排查修复？(11 项自愈与零留存 AI 手册)",
     description:
       "系统梳理自建 V2Ray 节点连不上的全链路排查法：使用 v2ray-ctl doctor 3 秒定位防火墙安全组、60 秒时钟偏移、证书过期或换 IP 解析失步，并用美国零留存无审计 AI 自动修复。",
@@ -741,6 +840,8 @@ v2ray-ctl fix       # 自动校准时间、更新换 IP 后的 DNS 解析、续�
             ["11/11 全绿，但手机电脑全超时", "云厂商网页防火墙安全组拦了 443，或客户端本机时间偏了 > 60 秒", "去云后台安全组放行 TCP 80/443，并在手机电脑点“自动同步时间”"],
             ["03. dns_ipv4_alignment 报 FAIL", "你的 VPS 刚换了新公网 IP，域名还指着旧 IP", "运行一行 v2ray-ctl fix，自动通过 DNS API 秒级改指新 IP"],
             ["01. utc_clock_sync 报 FAIL", "VPS 系统时间漂移超过 60 秒触发 AEAD 拒连", "运行 v2ray-ctl fix 自动校准 systemd-timesyncd 标准 UTC 时间"],
+            ["04. 签发证书报 403 Forbidden", "加固镜像默认 umask 077 导致验证目录无 Nginx 读取权限，或域名误开了旧 CDN 拦截", "更新至 v1.5.1+ 运行 v2ray-ctl fix（自动修正 0755 目录权限并重签 ECC 证书）"],
+            ["套 Cloudflare 橙云后循环重定向", "Cloudflare SSL/TLS 停在默认的 Flexible（半程明文）导致 80->443 死循环", "用 cf zones settings edit ssl 设为 strict（Full Strict 严格全程加密）"],
           ],
         },
       },
@@ -775,6 +876,8 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
     ],
     faqs: [
       { q: "如何判断我的 VPS IP 是不是在搬买来之前就已经被封了？", a: "如果能正常 SSH 登录海外 VPS，说明 IP 本身没被彻底阻断；若 SSH 都连不上但云后台显示机器开机运行中，说明该 IP 的 22 端口在国内受阻，可在云面板免费更换一个新弹性公网 IP，再通过控制台执行 v2ray-ctl fix 自动把域名同步到新 IP。" },
+      { q: "安装或续签 Let's Encrypt 证书时报 403 Forbidden / Invalid response 怎么修？", a: "部分云厂商加固系统默认设置了严格 umask 077，导致新建的 ACME HTTP-01 验证目录权限为 0700，Nginx worker (www-data) 无法读取验证文件而返回 403。升级至 v1.5.1 及以上版本执行 sudo v2ray-ctl fix，程序会自动修正验证路径 0755 遍历权限并完成签发；若使用 deSEC 或 Cloudflare DNS-01 模式则完全不受 80 端口影响。" },
+      { q: "日志或客户端提示 502 Bad Gateway 与 400 Bad Request 分别是什么原因？", a: "502 Bad Gateway 代表前置 Nginx 正常收到了请求，但内环 127.0.0.1 上的 v2ray.service 未启动或端口不一致，执行 sudo v2ray-ctl fix 会立即拉起并对齐内环端口；400 Bad Request 或握手秒断通常代表客户端与服务器 UTC 时间相差超过 60 秒，或连接路径写错。" },
     ],
   },
 
@@ -840,9 +943,18 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
           body: "If Windows loses power or v2rayN is killed abruptly, Windows System Proxy can stay pointed at an inactive local port. Open Windows Settings -> Network & Internet -> Proxy and toggle Use a proxy server off.",
         },
       },
+      {
+        id: "tun-mode-and-wsl-troubleshooting",
+        heading: "4. Fixing v2rayN TUN Virtual Adapter No-Internet & WSL2 / LAN Conflicts",
+        paragraphs: [
+          "Standard web browsing only needs System Proxy mode. Enable the bottom TUN toggle only when routing CLI tools, UWP apps, or games that ignore Windows system proxy settings.",
+          "If enabling TUN drops browser connectivity or breaks local WSL2 / Docker / LAN printer access, check three items: launch v2rayN.exe as Administrator so Windows allows Wintun adapter creation; set System Proxy to Clear system proxy while TUN is active to avoid double-proxying; and disable Strict Route in TUN Settings so private 172.16.0.0/12 and 192.168.0.0/16 subnets stay direct.",
+        ],
+      },
     ],
     faqs: [
       { q: "Why does Real Delay (Ctrl+R) return -1 timeout even when my VPS passes 11/11 checks?", a: "VMess AEAD requires your Windows PC clock to match UTC within 60 seconds. Right-click the Windows taskbar clock -> Adjust date and time -> click Sync now." },
+      { q: "Why do older imported nodes fail with a non-zero alterId error on modern v2rayN?", a: "V2Ray v5 and current Xray cores removed legacy MD5 authentication and require alterId = 0 (VMess AEAD). Edit the node in v2rayN and set alterId to 0." },
     ],
   },
   {
@@ -896,9 +1008,18 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
           "If connections fail immediately while v2ray-ctl doctor is 11/11 green on the server, toggle Automatic date & time off and back on in Android system settings.",
         ],
       },
+      {
+        id: "subscription-fail-and-per-app-proxy",
+        heading: "4. Fixing Subscription Update Failures & Banking App Bypass",
+        paragraphs: [
+          "When all current nodes are offline, tapping 'Update current group subscription (via proxy)' in v2rayNG fails with an IO exception because the proxy tunnel itself is down. Tap 'Update subscription (without proxy)' instead, or refresh once over mobile cellular data if local Wi-Fi DNS blocks the feed host.",
+          "For mobile banking or corporate MDM apps that dislike VPN interfaces, enable Settings -> Per-App Proxy in Bypass mode and check those domestic apps so they route directly over the physical network interface.",
+        ],
+      },
     ],
     faqs: [
       { q: "Which other Android clients work with this V2Ray server?", a: "FlClash, Clash Meta for Android, and Karing work out of the box using either the vmess:// QR code or the single-line Mihomo YAML output from v2ray-ctl info." },
+      { q: "Why does v2rayNG show connected at the bottom right while real delay tests return io exception?", a: "Sync automatic network time on your Android phone (within 60 seconds of UTC) and confirm inbound TCP 443 is allowed in your cloud provider's web Security Group." },
     ],
   },
   {
@@ -1001,10 +1122,18 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
           body: "Most OpenWrt routers lack a battery-backed RTC clock and boot with an outdated timestamp after power outages, causing VMess AEAD 60s auth failures. Enable NTP client sync under System -> System -> Time Synchronization.",
         },
       },
+      {
+        id: "router-dual-outbound-json",
+        heading: "3. Router Outbound JSON Export: Classic vnext vs Xray 26.12+ Flat Schema",
+        paragraphs: [
+          "Starting with Xray 26.12, upstream removed the deprecated allowInsecure field and requires a flat VMess outbound settings object (address, port, id directly under settings), whereas V2Ray v5 and earlier Xray releases expect settings.vnext. Running v2ray-ctl info (v1.5.1+) prints ready-to-paste client outbound JSON omitting deprecated fields so router transparent-proxy panels pass preflight cleanly.",
+        ],
+      },
     ],
     faqs: [
       { q: "Does VMess over WebSocket + TLS support UDP gaming and DNS queries on OpenWrt?", a: "Yes. V2Ray multiplexes UDP packets cleanly inside the authenticated WebSocket TLS tunnel (udp: true is pre-enabled in our Clash Meta output)." },
       { q: "My router plugin ships a V2Ray core older than 4.28 and cannot connect. What should I do?", a: "Run v2ray-ctl compat on on the server. Old and new clients then share the same node and the import link stays the same. Run v2ray-ctl compat off to turn it off." },
+      { q: "How do I fix vnext or allowInsecure errors after updating a router's Xray binary to 26.12+?", a: "Remove the deprecated allowInsecure key from tlsSettings and switch VMess settings.vnext to the flat address/port/id object printed by v2ray-ctl info." },
     ],
   },
   {
@@ -1120,8 +1249,57 @@ server {
         },
       },
       {
+        id: "client-outbound-dual-json",
+        heading: "3. Client & Router Outbound JSON Templates (Classic vnext vs Xray 26.12+ Flat Schema)",
+        paragraphs: [
+          "When writing client outbound configurations for headless Linux boxes or router transparent-proxy panels, omit the deprecated allowInsecure field (genuine Let's Encrypt ECC certificates verify cleanly by default) and pick the schema matching your client core version (or run v2ray-ctl info on the server to print populated blocks):",
+        ],
+        code: {
+          label: "Client VMess + WebSocket + TLS 1.3 Outbound JSON (vnext vs Xray 26.12+ Flat)",
+          lang: "json",
+          content: `// Schema A: V2Ray v5 & Xray <= 26.11 classic vnext structure
+{
+  "tag": "proxy",
+  "protocol": "vmess",
+  "settings": {
+    "vnext": [
+      {
+        "address": "your-domain.top",
+        "port": 443,
+        "users": [{ "id": "YOUR-GENERATED-UUID-V4", "alterId": 0, "security": "auto" }]
+      }
+    ]
+  },
+  "streamSettings": {
+    "network": "ws",
+    "security": "tls",
+    "tlsSettings": { "serverName": "your-domain.top" },
+    "wsSettings": { "path": "/archive/stream-9f2a1c4b8e", "headers": { "Host": "your-domain.top" } }
+  }
+}
+
+// Schema B: Xray 26.12+ flat outbound settings structure
+{
+  "tag": "proxy",
+  "protocol": "vmess",
+  "settings": {
+    "address": "your-domain.top",
+    "port": 443,
+    "id": "YOUR-GENERATED-UUID-V4",
+    "security": "auto"
+  },
+  "streamSettings": {
+    "network": "ws",
+    "security": "tls",
+    "tlsSettings": { "serverName": "your-domain.top" },
+    "wsSettings": { "path": "/archive/stream-9f2a1c4b8e" }
+  }
+}`,
+        },
+      },
+      {
         id: "automate-all-in-one-line",
-        heading: "3. Generate, Provision ECC TLS & Audit Automatically in One Command",
+        heading: "4. Generate, Provision ECC TLS & Audit Automatically in One Command",
         paragraphs: [
           "Instead of editing JSON and Nginx files by hand, run our automated installer to randomize ports and paths, issue Let's Encrypt ECC P-256 certs, render these exact files, and verify all 11 health gates:",
         ],
@@ -1200,9 +1378,17 @@ server {
           content: `Deploy dohwanyeo/V2Ray on my VPS 203.0.113.88: use my local cf CLI on zone example.com to create a grey-cloud A record docs.example.com pointing to 203.0.113.88 (delete any conflicting records first), then SSH in to clone https://github.com/dohwanyeo/V2Ray.git, run V2RAY_DOMAIN=docs.example.com bash install.sh, and verify 11/11 doctor checks pass.`,
         },
       },
+      {
+        id: "oracle-cloud-dual-firewall-checklist",
+        heading: "5. Oracle Cloud Free-Tier Dual-Layer Firewall Checklist (VCN + Ubuntu iptables)",
+        paragraphs: [
+          "Oracle Cloud Always-Free Ampere ARM64 and AMD instances enforce two independent packet filters out of the box: (1) the VCN Subnet Security List in the Oracle web console (where you must add an Ingress Rule allowing 0.0.0.0/0 to TCP ports 80 and 443), and (2) a preloaded OS-level iptables REJECT rule inside Oracle's Ubuntu image. Our install.sh inserts persistent TCP 80/443 ACCEPT rules before that REJECT line automatically; verify anytime with sudo iptables -S INPUT | grep -E 'dport (80|443)\\b'.",
+        ],
+      },
     ],
     faqs: [
       { q: "Does this script run natively on Oracle Cloud Always-Free Ampere ARM64 instances?", a: "Yes. Both x86_64 and arm64 (aarch64) are supported out of the box. Remember to allow inbound TCP 80 and 443 in your Oracle Cloud VCN Security List." },
+      { q: "Why did port 443 stop responding after rebooting my Oracle Cloud Ubuntu VM?", a: "Manual iptables edits without persistence reset to Oracle's default icmp-host-prohibited rule on reboot. Run sudo v2ray-ctl fix over SSH to re-apply and persist TCP 80/443 ingress rules." },
     ],
   },
   {
@@ -1239,6 +1425,8 @@ v2ray-ctl fix       # Sync clock, update dynamic IP in DNS, renew certs & reload
             ["11/11 [PASS] on VPS, client times out", "Cloud web firewall blocking TCP 443, or client clock skewed > 60s", "Open TCP 80/443 in cloud Security Group & sync client network time"],
             ["03. dns_ipv4_alignment FAIL", "VPS public IPv4 changed; domain still points to old IP", "Run v2ray-ctl fix to push current IPv4 via NameSilo/deSEC/Cloudflare API"],
             ["01. utc_clock_sync FAIL", "VPS UTC clock drifted > 60s, breaking VMess AEAD auth", "Run v2ray-ctl fix to resync systemd-timesyncd"],
+            ["04. ACME cert issuance 403 Forbidden", "Hardened image umask 077 created 0700 webroot unreadable by Nginx worker", "Update to v1.5.1+ and run v2ray-ctl fix (restores 0755 traversal & re-issues ECC cert)"],
+            ["ERR_TOO_MANY_REDIRECTS on Cloudflare", "Cloudflare SSL/TLS left on Flexible instead of Full (Strict)", "Set cf zones settings edit ssl to strict"],
           ],
         },
       },
@@ -1273,6 +1461,8 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
     ],
     faqs: [
       { q: "Can I use v2ray-ctl doctor and automatic dynamic IP DNS sync without an AI API key?", a: "Yes. All 11 health checks, the 15-minute systemd timer, and automatic DNS IPv4 updates run 100% locally in Python with zero external AI dependency." },
+      { q: "How do I fix a 403 Forbidden error during Let's Encrypt HTTP-01 certificate issuance?", a: "Hardened Linux images with umask 077 can create 0700 ACME challenge directories that Nginx workers cannot traverse. Upgrade to v1.5.1+ and run sudo v2ray-ctl fix to enforce 0755 webroot permissions, or use Track A / Track B DNS-01 issuance." },
+      { q: "What is the difference between Nginx 502 Bad Gateway and 400 Bad Request on WebSocket?", a: "502 Bad Gateway indicates the loopback v2ray.service daemon is stopped or listening on a mismatched port (fixed immediately by sudo v2ray-ctl fix); 400 Bad Request or immediate handshake drop indicates >60s UTC clock skew or a mismatched WebSocket path." },
     ],
   },
 ];
