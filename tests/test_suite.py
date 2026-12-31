@@ -1,5 +1,3 @@
-import shutil
-import time
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Automated unit test suite for V2Ray Mode 4 installer & control plane."""
@@ -8,7 +6,9 @@ import base64
 import datetime
 import json
 import os
+import shutil
 import sys
+import time
 import tempfile
 import unittest
 
