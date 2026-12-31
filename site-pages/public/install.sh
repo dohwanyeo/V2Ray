@@ -25,7 +25,81 @@ PLAIN="\033[0m"
 info()  { echo -e "${CYAN}[信息]${PLAIN} $*"; }
 ok()    { echo -e "${GREEN}[完成]${PLAIN} $*"; }
 warn()  { echo -e "${YELLOW}[提示]${PLAIN} $*"; }
-fatal() { echo -e "${RED}[错误]${PLAIN} $*" >&2; exit 1; }
+OPT_REPORT="0"
+OPT_NO_REPORT="0"
+OPT_AGENT_DOMAIN="0"
+V2RAY_CUR_STEP="INSTALL_PREFLIGHT"
+V2RAY_RELEASE_VER="1.5.2"
+
+v2ray_step_guidance() {
+    case "$1" in
+        OS_OR_ROOT_CHECK) echo "请使用 sudo -i 切换 root，并确认系统为 Ubuntu 20.04+ 或 Debian 12+。" ;;
+        APT_DEPENDENCY_INSTALL) echo "请检查软件源连通性；Debian 11 等停服系统请升级至 Debian 12+ 或 Ubuntu 22.04/24.04。" ;;
+        DOMAIN_OR_ACME_CERT) echo "请确认域名 A 记录直指本机公网 IPv4，且云安全组已放行入站 TCP 80 与 443。" ;;
+        *) echo "可运行 v2ray-ctl doctor 查看 11 项确定性门禁自检结果。" ;;
+    esac
+}
+
+v2ray_sanitize_err_line() {
+    printf '%s' "$1" | tr '\r\n\t"' '    ' | sed -E \
+        -e 's#(vmess|vless|ss|trojan|hysteria2?)://[^ ]+#<URI>#gi' \
+        -e 's#Bearer[[:space:]]+[A-Za-z0-9._~+/=-]+#<TOKEN>#gi' \
+        -e 's#sk_[A-Za-z0-9_-]{8,}#<TOKEN>#g' \
+        -e 's#[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}#<UUID>#g' \
+        -e 's#https?://[^ ]+#<URL>#gi' \
+        -e 's#([0-9]{1,3}\.){3}[0-9]{1,3}#<IPV4>#g' \
+        -e 's#([0-9a-fA-F]{0,4}:){2,}[0-9a-fA-F:]+#<IPV6>#g' \
+        -e 's#[A-Za-z0-9._-]+\.(com|net|org|io|ai|now|dev|top|xyz|cn|uk|jp|de|us|info|biz|me|sh|app|store|cloud|edu|gov)#<DOMAIN>#gi' \
+        | cut -c1-160
+}
+
+v2ray_maybe_report_failure() {
+    local raw_msg="$1"
+    [[ "${OPT_NO_REPORT}" == "1" ]] && return 0
+    [[ -n "${V2RAY_DOMAIN:-}" || "${OPT_AGENT_DOMAIN}" == "1" ]] && return 0
+    [[ "${V2RAY_NO_REPORT:-0}" == "1" && "${OPT_REPORT}" != "1" ]] && return 0
+    local tty_target="/dev/tty"
+    if [[ -n "${V2RAY_TEST_TTY_FILE:-}" ]]; then
+        tty_target="${V2RAY_TEST_TTY_FILE}"
+    else
+        [[ -t 0 && -t 1 ]] || return 0
+        { : <"${tty_target}" && : >"${tty_target}"; } 2>/dev/null || return 0
+    fi
+
+    local distro="linux"
+    if [[ -r /etc/os-release ]]; then
+        # shellcheck disable=SC1091
+        distro="$(. /etc/os-release && printf '%s-%s' "${ID:-linux}" "${VERSION_ID:-0}")"
+    fi
+    local arch_now
+    arch_now="$(uname -m 2>/dev/null || echo unknown)"
+    local norm_line
+    norm_line="$(v2ray_sanitize_err_line "${raw_msg}")"
+    [[ -n "${norm_line// /}" ]] || norm_line="ERR_INSTALL_ABORTED"
+
+    local payload
+    payload=$(printf '{"schema_version":"1.0","project":"v2ray","version":"%s","platform_or_distro":"%s","arch":"%s","step_code":"%s","error_class":"INSTALL_FATAL","error_line_normalized":"%s"}' \
+        "${V2RAY_RELEASE_VER}" "${distro}" "${arch_now}" "${V2RAY_CUR_STEP}" "${norm_line}")
+
+    {
+        printf '\n[本地自救提示] %s\n' "$(v2ray_step_guidance "${V2RAY_CUR_STEP}")"
+        printf '[待上报 8 字段脱敏 JSON 原文]\n%s\n' "${payload}"
+        printf '是否匿名上报上述 8 字段错误码以协助改进兼容性？(默认 N) [y/N]: '
+    } >"${tty_target}" 2>/dev/null || return 0
+
+    local tmo="${V2RAY_REPORT_TIMEOUT_SEC:-20}"
+    local ans=""
+    read -r -t "${tmo}" ans <"${tty_target}" 2>/dev/null || ans="N"
+    if [[ "${ans}" =~ ^[Yy]$ ]]; then
+        local ep="${V2RAY_REPORT_ENDPOINT:-https://v2ray.now/api/report}"
+        curl -4fsSL --connect-timeout 4 --max-time 5 -X POST \
+            -H "Content-Type: application/json" \
+            --data-binary "${payload}" \
+            "${ep}" >/dev/null 2>&1 || true
+    fi
+}
+
+fatal() { echo -e "${RED}[错误]${PLAIN} $*" >&2; v2ray_maybe_report_failure "$*"; exit 1; }
 
 # /dev/tty exists even without a terminal, so try to open it instead of testing that the file is there
 have_tty() { { : </dev/tty; } 2>/dev/null; }
@@ -485,6 +559,16 @@ show_menu() {
 }
 
 main() {
+    local filtered_args=()
+    while [[ "$#" -gt 0 ]]; do
+        case "$1" in
+            --report) OPT_REPORT="1"; shift ;;
+            --no-report) OPT_NO_REPORT="1"; shift ;;
+            --domain|--domain=*) OPT_AGENT_DOMAIN="1"; filtered_args+=("$1"); shift ;;
+            *) filtered_args+=("$1"); shift ;;
+        esac
+    done
+    set -- "${filtered_args[@]}"
     case "${1:-}" in
         --install)   run_full_install ;;
         --domain)

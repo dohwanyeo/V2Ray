@@ -36,8 +36,8 @@ export const SPEC_ORIGIN = "https://dohwanyeo.github.io";
 export const BASE_PATH = "/V2Ray";
 export const MAIN_SITE_ORIGIN = "https://v2ray.now";
 export const REPO_URL = "https://github.com/dohwanyeo/V2Ray";
-export const RELEASE_TAG = "v1.5.1";
-export const ZENODO_DOI = "10.5281/zenodo.25798444";
+export const RELEASE_TAG = "v1.5.2";
+export const ZENODO_DOI = "10.5281/zenodo.25839696";
 export const NAMESILO_URL = "https://www.namesilo.com/?rid=041c026wk";
 export const NAMESILO_COUPON = "NSCHINA";
 export const MORSE_URL = "https://trymorse.ai/r/7umqje95";
@@ -130,7 +130,7 @@ export const SPEC_DOCS: SpecDoc[] = [
     h1: "V2Ray Mode 4 开源防探测架构规范与工程不变量白皮书",
     description:
       "面向系统架构师与 Linux 运维工程师的 V2Ray Mode 4 技术白皮书：定义 Nginx TLS 1.3 前置分流状态机、127.0.0.1 内环隔离契约与 11 项确定性验收不变量。",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     readingTime: "8 分钟技术规范",
     keywords: [
       "v2ray mode 4 架构规范",
@@ -250,7 +250,7 @@ export const SPEC_DOCS: SpecDoc[] = [
     h1: "v2ray-ctl CLI 运维命令参考、退出码与 11 项 JSON 遥测字典",
     description:
       "完整定义 v2ray-ctl 命令行工具的子命令参数、POSIX 退出状态码、doctor --json 结构化遥测字段以及本机正则脱敏后的零留存 AI 诊断协议。",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     readingTime: "9 分钟接口手册",
     keywords: [
       "v2ray-ctl 命令参考",
@@ -372,7 +372,7 @@ def redact_telemetry(raw: str, domain: str, ipv4: str, ws_path: str) -> str:
     h1: "主动端口扫描与 TLS SNI 证书泄露防御：Nginx ssl_reject_handshake 协议级拆解",
     description:
       "从数据包握手层面拆解全网 IPv4 扫描器与主动探测系统的识别机制，对比裸奔纯 IP、自签证书与 Nginx ssl_reject_handshake 真站反代架构的抗封锁表现。",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     readingTime: "10 分钟协议分析",
     keywords: [
       "nginx ssl_reject_handshake v2ray",
@@ -493,7 +493,7 @@ curl -sI https://node.your-private-domain.example/ | head -n 5`,
     h1: "ACME ECC P-256 真证书自动化签发与 15 分钟动态 IPv4 DDNS 状态机规范",
     description:
       "详解 NameSilo XML API 默认停靠记录自动清洗算法、德国 deSEC 基金会免费域名自动化注册流、Let's Encrypt ECDSA P-256 签发与动态公网 IP 漂移自愈机制。",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     readingTime: "9 分钟工程规范",
     keywords: [
       "acme.sh ecc p-256 自动续签",
@@ -597,7 +597,7 @@ WantedBy=timers.target`,
     h1: "V2Ray Mode 4 Anti-Probe Architecture Specification & System Invariants",
     description:
       "Open-source V2Ray Mode 4 engineering whitepaper: Nginx TLS 1.3 3-lane state machine, 127.0.0.1 loopback AEAD contract, and 11 deterministic health gates.",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     readingTime: "8 min specification",
     keywords: [
       "v2ray mode 4 architecture",
@@ -717,7 +717,7 @@ WantedBy=timers.target`,
     h1: "v2ray-ctl CLI Command Reference, Exit Codes & 11-Gate JSON Telemetry Schema",
     description:
       "Complete v2ray-ctl CLI reference for Ubuntu & Debian: POSIX exit codes, 11-gate doctor --json telemetry schema, client JSON export, and cf-cdn rescue.",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     readingTime: "9 min CLI reference",
     keywords: [
       "v2ray-ctl cli reference",
@@ -839,7 +839,7 @@ def redact_telemetry(raw: str, domain: str, ipv4: str, ws_path: str) -> str:
     h1: "Active Port-Scan & TLS SNI Certificate Leak Defense: Nginx ssl_reject_handshake Analysis",
     description:
       "Packet-level TLS 1.3 SNI anti-probe specification: Nginx ssl_reject_handshake bare-IP rejection, active probing threat model, and WebSocket 404 guards.",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     readingTime: "10 min security analysis",
     keywords: [
       "nginx ssl_reject_handshake v2ray",
@@ -960,7 +960,7 @@ curl -sI https://node.your-private-domain.example/ | head -n 5`,
     h1: "Automated ACME ECC P-256 Provisioning & 15-Minute Dynamic IPv4 DDNS State Machine",
     description:
       "Automated ACME ECDSA P-256 certificate issuance, NameSilo parking-record purge, deSEC DNS-01 onboarding, and 15-minute dynamic IPv4 DDNS state machine.",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     readingTime: "9 min specification",
     keywords: [
       "acme.sh ecc p-256 automation",

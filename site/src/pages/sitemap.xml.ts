@@ -7,7 +7,7 @@ export const GET: APIRoute = () => {
     {
       zh: `${SITE_ORIGIN}${BASE_PATH}/`,
       en: `${SITE_ORIGIN}${BASE_PATH}/en/`,
-      lastmod: "2026-12-30",
+      lastmod: "2026-12-31",
       priority: "1.0",
     },
     ...zhGuides.map((g) => ({

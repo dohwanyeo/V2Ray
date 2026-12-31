@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
       items.push(
         `  <url>`,
         `    <loc>${loc}</loc>`,
-        `    <lastmod>2026-12-30</lastmod>`,
+        `    <lastmod>2026-12-31</lastmod>`,
         `    <changefreq>weekly</changefreq>`,
         `    <priority>${prio}</priority>`,
         `    <xhtml:link rel="alternate" hreflang="zh" href="${zhUrl}" />`,

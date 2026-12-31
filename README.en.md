@@ -10,7 +10,7 @@
 
 [![Official Website](https://img.shields.io/badge/WEBSITE-V2RAY.NOW-111827?style=for-the-badge&logo=cloudflare&logoColor=white)](https://v2ray.now/en/)
 [![Protocol Spec](https://img.shields.io/badge/CLI%20%26%20SPEC-GITHUB.IO-3546DF?style=for-the-badge&logo=readthedocs&logoColor=white)](https://dohwanyeo.github.io/V2Ray/en/)
-[![Software DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25798444-0284C7?style=for-the-badge)](https://doi.org/10.5281/zenodo.25798444)
+[![Software DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25839696-0284C7?style=for-the-badge)](https://doi.org/10.5281/zenodo.25839696)
 [![Release](https://img.shields.io/github/v/release/dohwanyeo/V2Ray?style=for-the-badge&label=RELEASE&color=1D4ED8&logo=github&logoColor=white)](https://github.com/dohwanyeo/V2Ray/releases/latest)
 [![CI Gate](https://img.shields.io/github/actions/workflow/status/dohwanyeo/V2Ray/ci.yml?branch=main&style=for-the-badge&label=CI%20AUDIT&logo=githubactions&logoColor=white)](https://github.com/dohwanyeo/V2Ray/actions/workflows/ci.yml)
 [![V2Ray v5 AEAD](https://img.shields.io/badge/V2RAY%20CORE-V5%20AEAD-0369A1?style=for-the-badge&logo=v2ray&logoColor=white)](#01-three-lane-traffic-isolation-architecture)
@@ -241,7 +241,7 @@ All deployments use modern **VMess AEAD (`alterId: 0`) + WebSocket + TLS 1.3**, 
 - **[v2ray-ctl CLI Command Reference, POSIX Exit Codes & 11-Gate JSON Schema](https://dohwanyeo.github.io/V2Ray/en/cli-reference/)**
 - **[Nginx ssl_reject_handshake Active Probing & TLS SNI Leak Analysis](https://dohwanyeo.github.io/V2Ray/en/sni-probe-defense/)**
 - **[Automated ACME ECDSA P-256 Provisioning & 15-Minute Dynamic IPv4 DDNS Spec](https://dohwanyeo.github.io/V2Ray/en/acme-dns01-spec/)**
-- **[Zenodo Permanent Software Archive (`v1.5.1` DOI: `10.5281/zenodo.25798444`)](https://doi.org/10.5281/zenodo.25798444)**
+- **[Zenodo Permanent Software Archive (`v1.5.2` DOI: `10.5281/zenodo.25839696`)](https://doi.org/10.5281/zenodo.25839696)**
 - **[Public Read-Only Streamable HTTP MCP Server (`v2ray.now/mcp`)](https://v2ray.now/.well-known/mcp/server-card.json)**: Exposes `v2ray_mode4_search_guides`, `v2ray_mode4_client_matrix`, and `v2ray_mode4_doctor_gates` for AI coding agents.
 
 > [!WARNING]
