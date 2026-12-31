@@ -1421,34 +1421,53 @@ def maybe_prompt_and_send_failure_report(
     stdin_isatty: Optional[bool] = None,
     stdout_isatty: Optional[bool] = None,
     http_sender=None,
+    timeout_sec: Optional[float] = None,
+    tty_in_path: Optional[str] = None,
 ) -> bool:
+    import select as _select
     if no_report or os.environ.get("V2RAY_NO_REPORT", "0") == "1":
+        return False
+    # P1-c: Non-interactive AI agent flow (V2RAY_DOMAIN set) skips prompt without touching /dev/tty
+    if os.environ.get("V2RAY_DOMAIN", "").strip():
         return False
     in_ok = sys.stdin.isatty() if stdin_isatty is None else bool(stdin_isatty)
     out_ok = sys.stdout.isatty() if stdout_isatty is None else bool(stdout_isatty)
     if not in_ok or not out_ok:
         return False
 
+    eff_timeout = float(os.environ.get("V2RAY_REPORT_TIMEOUT_SEC", "20")) if timeout_sec is None else float(timeout_sec)
+    payload = build_failure_report_payload(step_code, error_class, raw_error_line)
+    payload_json = json.dumps(payload, ensure_ascii=False)
+    if len(payload_json.encode("utf-8")) > 4096:
+        return False
+    hint = STEP_CODE_SELF_HELP.get(payload["step_code"], STEP_CODE_SELF_HELP["DOCTOR_GATE_FAIL"])
+
     try:
-        tty_r = open(tty_path, "r", encoding="utf-8", errors="replace")
-        tty_w = open(tty_path, "a", encoding="utf-8", errors="replace")
+        with open(tty_path, "a", encoding="utf-8", errors="replace") as tty_w:
+            tty_w.write(f"\n[本地自救提示] {hint}\n")
+            tty_w.write(f"[待上报 8 字段脱敏 JSON 原文]\n{payload_json}\n")
+            tty_w.write("是否匿名上报上述 8 字段错误码以协助改进兼容性？(默认 N，20s 超时跳过) [y/N]: ")
+            tty_w.flush()
     except OSError:
         return False
 
+    ans = "N"
+    read_target = tty_in_path or tty_path
     try:
-        payload = build_failure_report_payload(step_code, error_class, raw_error_line)
-        payload_json = json.dumps(payload, ensure_ascii=False)
-        if len(payload_json.encode("utf-8")) > 4096:
-            return False
-        hint = STEP_CODE_SELF_HELP.get(payload["step_code"], STEP_CODE_SELF_HELP["DOCTOR_GATE_FAIL"])
-        tty_w.write(f"\n[本地自救提示] {hint}\n")
-        tty_w.write(f"[待上报 8 字段脱敏 JSON 原文]\n{payload_json}\n")
-        tty_w.write("是否匿名上报上述 8 字段错误码以协助改进兼容性？(默认 N) [y/N]: ")
-        tty_w.flush()
-        ans = tty_r.readline()
-    finally:
-        tty_r.close()
-        tty_w.close()
+        if hasattr(os, "O_NONBLOCK"):
+            rfd = os.open(read_target, os.O_RDONLY | os.O_NONBLOCK)
+            try:
+                rlist, _, _ = _select.select([rfd], [], [], eff_timeout)
+                if rlist:
+                    raw_chunk = os.read(rfd, 128).decode("utf-8", errors="replace")
+                    ans = raw_chunk.splitlines()[0] if raw_chunk else "N"
+            finally:
+                os.close(rfd)
+        else:
+            with open(read_target, "r", encoding="utf-8", errors="replace") as tty_r:
+                ans = tty_r.readline()
+    except OSError:
+        return False
 
     if (ans or "").strip().lower() != "y":
         return False
