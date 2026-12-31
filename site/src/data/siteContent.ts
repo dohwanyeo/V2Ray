@@ -32,7 +32,7 @@ export const SITE_ORIGIN = "https://v2ray.now";
 export const BASE_PATH = "";
 export const COMPANION_SPEC_URL = "https://dohwanyeo.github.io/V2Ray";
 export const REPO_URL = "https://github.com/dohwanyeo/V2Ray";
-export const RELEASE_TAG = "v1.5.1";
+export const RELEASE_TAG = "v1.5.2";
 export const NAMESILO_URL = "https://www.namesilo.com/?rid=041c026wk";
 export const NAMESILO_COUPON = "NSCHINA";
 export const MORSE_URL = "https://trymorse.ai/r/7umqje95";
@@ -41,7 +41,7 @@ export const INDEXNOW_KEY = "8f4b2e91c7d04a63b5e19204c8a7d3f6";
 
 export const INSTALL_COMMANDS = {
   main: "git clone https://github.com/dohwanyeo/V2Ray.git && cd V2Ray && sudo bash install.sh",
-  release: "curl -fsSLO https://raw.githubusercontent.com/dohwanyeo/V2Ray/v1.5.1/install.sh && less install.sh",
+  release: "curl -fsSLO https://raw.githubusercontent.com/dohwanyeo/V2Ray/v1.5.2/install.sh && less install.sh",
   mirror: "bash <(curl -fsSL https://raw.githubusercontent.com/dohwanyeo/V2Ray/main/install.sh)",
 };
 
@@ -89,7 +89,7 @@ export const HOME_DATA = {
     ],
     installTabs: [
       { id: "main", label: "GitHub 克隆部署 (推荐先审源码)", cmd: INSTALL_COMMANDS.main },
-      { id: "release", label: "拉取 v1.5.1 脚本审阅", cmd: INSTALL_COMMANDS.release },
+      { id: "release", label: "拉取 v1.5.2 脚本审阅", cmd: INSTALL_COMMANDS.release },
       { id: "mirror", label: "GitHub Raw 自动化源", cmd: INSTALL_COMMANDS.mirror },
     ],
     stepsTitle: "Linux VPS 0 到 5 步标准 TLS 部署清单",
@@ -186,7 +186,7 @@ export const HOME_DATA = {
     ],
     installTabs: [
       { id: "main", label: "Clone from GitHub (Inspect First)", cmd: INSTALL_COMMANDS.main },
-      { id: "release", label: "Fetch v1.5.1 Script (Audit)", cmd: INSTALL_COMMANDS.release },
+      { id: "release", label: "Fetch v1.5.2 Script (Audit)", cmd: INSTALL_COMMANDS.release },
       { id: "mirror", label: "GitHub Raw Source", cmd: INSTALL_COMMANDS.mirror },
     ],
     stepsTitle: "How to Configure V2Ray Mode 4 on Ubuntu or Debian (0-to-5 Checklist)",
@@ -278,7 +278,7 @@ export const GUIDES: GuideArticle[] = [
       "独立社区配置指南：详解如何在 2dust/v2rayN 官方 GitHub 仓库选择对应 Windows 64 位压缩包、导入 vmess:// 节点链接、Ctrl+R 真连接延迟测速、开启系统代理分流及退出后断网修复。",
     readingTime: "5 分钟实操",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2rayn", "v2rayn 教程", "v2ray for windows", "v2rayn 配置", "v2rayn 真连接延迟"],
     relatedSlugs: ["v2rayng-android", "v2ray-config", "v2ray-troubleshooting"],
     sections: [
@@ -356,7 +356,7 @@ export const GUIDES: GuideArticle[] = [
       "独立社区配置指南：详解在 2dust/v2rayNG 官方 GitHub Releases 区分 arm64-v8a 与 universal 架构包、扫描 VPS 终端二维码导入节点、设置绕过局域网及大陆地址分流与锁屏断联排查。",
     readingTime: "5 分钟实操",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2rayng", "v2ray ng", "v2ray android", "v2rayng 配置", "v2rayng 教程"],
     relatedSlugs: ["v2rayn-windows", "v2ray-ios-mac", "v2ray-troubleshooting"],
     sections: [
@@ -412,7 +412,7 @@ export const GUIDES: GuideArticle[] = [
       "苹果全生态 V2Ray 客户端接入教程：涵盖 iOS 小火箭 Shadowrocket 与 Karing 扫码分流设置，以及 Apple Silicon M1-M4 MacBook 安装 Clash Verge Rev / FlClash / v2rayN 导入方法。",
     readingTime: "5 分钟实操",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2ray ios", "v2ray mac", "v2ray macbook", "shadowrocket 教程", "小火箭 v2ray"],
     relatedSlugs: ["v2rayn-windows", "v2rayng-android", "v2ray-config"],
     sections: [
@@ -464,7 +464,7 @@ export const GUIDES: GuideArticle[] = [
       "面向 Ubuntu/Debian/Arch Linux 桌面与 OpenWrt 软路由的全家桶透明网关教程：涵盖 v2rayA 网页端、luci-app-v2ray、PassWall 与 OpenClash 接入 VMess+WS+TLS 节点完整参数。",
     readingTime: "6 分钟精读",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2ray linux", "v2ray ubuntu", "openwrt v2ray", "luci-app-v2ray", "v2raya"],
     relatedSlugs: ["v2ray-config", "v2ray-troubleshooting", "free-v2ray-server"],
     sections: [
@@ -518,7 +518,7 @@ export const GUIDES: GuideArticle[] = [
       "提供可直接对照审计的 V2Ray v5 服务端 config.json、客户端配置字段说明以及带 ssl_reject_handshake 纯 IP 握手拦截与开放文献站反向代理的 Nginx 生产级配置模板。",
     readingTime: "7 分钟精读",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2ray config", "v2ray 配置", "vmess ws tls", "v2ray nginx 配置", "ssl_reject_handshake"],
     relatedSlugs: ["free-v2ray-server", "v2ray-troubleshooting", "v2rayn-windows"],
     sections: [
@@ -649,7 +649,7 @@ server {
       "剖析网上公开免费 vmess 节点的流量劫持与秒封原因，手把手教你用免费云主机额度配合 0 元德国 deSEC 基金会域名或 1 美元 NameSilo 支付宝独立域名搭建专属高速服务器。",
     readingTime: "6 分钟实操",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["免费 v2ray 节点", "free v2ray server", "namesilo 优惠码", "cloudflare cf cli v2ray", "自建梯子"],
     relatedSlugs: ["v2ray-config", "v2rayn-windows", "v2rayng-android"],
     sections: [
@@ -719,7 +719,7 @@ server {
       "系统梳理自建 V2Ray 节点连不上的全链路排查法：使用 v2ray-ctl doctor 3 秒定位防火墙安全组、60 秒时钟偏移、证书过期或换 IP 解析失步，并用美国零留存无审计 AI 自动修复。",
     readingTime: "6 分钟精读",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2ray 连不上", "vps ip 被封", "cloudflare cf cli 救活被墙ip", "vps 换ip 域名同步", "v2ray-ctl doctor"],
     relatedSlugs: ["v2ray-config", "v2rayn-windows", "free-v2ray-server"],
     sections: [
@@ -791,7 +791,7 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
       "Step-by-step v2rayN Windows 10/11 setup guide: choose the official 2dust SelfContained build, import VMess TLS 1.3 URIs, and enable TUN split routing.",
     readingTime: "5 min setup",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2rayn", "v2ray for windows", "v2ray windows", "v2rayn configuration", "v2rayn setup"],
     relatedSlugs: ["v2rayng-android", "v2ray-config", "v2ray-troubleshooting"],
     sections: [
@@ -857,7 +857,7 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
       "Official 2dust v2rayNG Android setup guide: pick the arm64-v8a APK, scan terminal VMess WebSocket TLS 1.3 QR codes, and configure per-app split routing.",
     readingTime: "5 min setup",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2rayng", "v2ray ng", "v2ray android", "v2rayng setup", "v2rayng github"],
     relatedSlugs: ["v2rayn-windows", "v2ray-ios-mac", "v2ray-troubleshooting"],
     sections: [
@@ -913,7 +913,7 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
       "Configure V2Ray VMess WebSocket TLS 1.3 on iPhone and iPad with Shadowrocket or Karing, and on Apple Silicon macOS with Clash Verge Rev split routing.",
     readingTime: "5 min setup",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2ray ios", "v2ray mac", "v2ray macbook", "shadowrocket v2ray", "clash verge rev mac"],
     relatedSlugs: ["v2rayn-windows", "v2rayng-android", "v2ray-config"],
     sections: [
@@ -965,7 +965,7 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
       "Connect Ubuntu/Debian/Arch Linux workstations (v2rayA, FlClash) and OpenWrt home routers (PassWall, OpenClash, luci-app-v2ray) as a transparent LAN gateway.",
     readingTime: "6 min read",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2ray linux", "v2ray ubuntu", "openwrt v2ray", "luci-app-v2ray", "v2raya setup"],
     relatedSlugs: ["v2ray-config", "v2ray-troubleshooting", "free-v2ray-server"],
     sections: [
@@ -1019,7 +1019,7 @@ cf zones settings edit websockets --zone example.com --body '{"value":"on"}'`,
       "Production V2Ray v5 config.json reference: annotated VMess AEAD loopback server, client outbound JSON, and Nginx TLS 1.3 ssl_reject_handshake front-gate.",
     readingTime: "7 min read",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2ray config", "v2ray configuration", "vmess", "v2ray nginx websocket tls", "ssl_reject_handshake"],
     relatedSlugs: ["free-v2ray-server", "v2ray-troubleshooting", "v2rayn-windows"],
     sections: [
@@ -1148,7 +1148,7 @@ server {
       "Build a private V2Ray TLS 1.3 server on free-tier cloud VPS instances using $0 deSEC DNS-01 certificates, $1 NameSilo domains, or Cloudflare cf CLI.",
     readingTime: "6 min setup",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["free v2ray server", "free vmess", "cloudflare cf cli v2ray", "namesilo promo code", "desec free domain"],
     relatedSlugs: ["v2ray-config", "v2rayn-windows", "v2rayng-android"],
     sections: [
@@ -1217,7 +1217,7 @@ server {
       "Fix V2Ray connection timeouts, 60s VMess AEAD clock skew, cloud firewall blocks, and blocked VPS IPs using 11-gate v2ray-ctl doctor and cf CLI rescue.",
     readingTime: "6 min read",
     publishedAt: "2026-12-11",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     keywords: ["v2ray troubleshooting", "v2ray connection timeout", "cloudflare cf cli rescue", "v2ray-ctl doctor"],
     relatedSlugs: ["v2ray-config", "v2rayn-windows", "free-v2ray-server"],
     sections: [

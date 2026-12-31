@@ -29,7 +29,7 @@ export const GET: APIRoute = () => {
     `- Agent Skill (SKILL.md): ${SITE_ORIGIN}${BASE_PATH}/.well-known/agent-skills/v2ray-mode4-diagnostics/SKILL.md`,
     `- Auditable GitHub Source Repository: ${REPO_URL}`,
     `- Latest GitHub Source Release (${RELEASE_TAG}): ${REPO_URL}/releases/tag/${RELEASE_TAG}`,
-    `- Zenodo Permanent Software Archive (DOI): https://doi.org/10.5281/zenodo.25798444`,
+    `- Zenodo Permanent Software Archive (DOI): https://doi.org/10.5281/zenodo.25839696`,
     `- Protocol & CLI Engineering Whitepaper: https://dohwanyeo.github.io/V2Ray/`,
     `- Official Upstream V2Fly Core: https://github.com/v2fly/v2ray-core`,
     `- Official Upstream 2dust Clients: https://github.com/2dust/v2rayN and https://github.com/2dust/v2rayNG`,

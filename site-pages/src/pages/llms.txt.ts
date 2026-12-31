@@ -13,7 +13,7 @@ export const GET: APIRoute = () => {
     `Official Documentation & End-User Guides: ${MAIN_SITE_ORIGIN}/`,
     `Public Read-Only Streamable HTTP MCP Server: ${MAIN_SITE_ORIGIN}/mcp`,
     `Source Repository: ${REPO_URL}`,
-    `Zenodo Permanent Software Archive (DOI): https://doi.org/10.5281/zenodo.25798444`,
+    `Zenodo Permanent Software Archive (DOI): https://doi.org/10.5281/zenodo.25839696`,
     "",
     "## English Technical Specifications",
     ...enSpecs.map((d) => {

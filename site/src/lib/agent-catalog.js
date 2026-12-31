@@ -1,8 +1,8 @@
-// Read-only catalog & MCP tool definitions for v2ray.now (v1.5.1)
+// Read-only catalog & MCP tool definitions for v2ray.now (v1.5.2)
 export const SITE_ORIGIN = "https://v2ray.now";
 export const REPO_URL = "https://github.com/dohwanyeo/V2Ray";
-export const RELEASE_TAG = "v1.5.1";
-export const ZENODO_DOI = "10.5281/zenodo.25798444";
+export const RELEASE_TAG = "v1.5.2";
+export const ZENODO_DOI = "10.5281/zenodo.25839696";
 
 export const RO_ANNOTATIONS = {
   readOnlyHint: true,
@@ -215,7 +215,7 @@ export const GUIDE_CATALOG = [
     title: "V2Ray Mode 4 服务端配置与 VPS 部署文档 (Nginx TLS 1.3 分流)",
     summary:
       "Ubuntu 20.04-24.04 与 Debian 12-13 开源 V2Ray Mode 4 部署总览：VMess AEAD + WebSocket + Nginx TLS 1.3 前置分流、ssl_reject_handshake 纯 IP 防扫、$0/$1 自动域名签 ECC 证书、TCP BBR 与 11 项自愈巡检。",
-    keywords: "v2ray install ubuntu debian vmess websocket nginx tls 1.3 bbr namesilo desec cf cli v1.5.1",
+    keywords: "v2ray install ubuntu debian vmess websocket nginx tls 1.3 bbr namesilo desec cf cli v1.5.2",
     url: `${SITE_ORIGIN}/`,
     md_url: `${SITE_ORIGIN}/index.md`,
   },
@@ -225,7 +225,7 @@ export const GUIDE_CATALOG = [
     title: "V2Ray Mode 4 Docs: Ubuntu & Debian Nginx TLS 1.3 Server Setup",
     summary:
       "Independent MIT open-source V2Ray v5 server deployment guide for Ubuntu 20.04+ and Debian 12+: VMess AEAD + WebSocket + Nginx TLS 1.3 front-gate, bare-IP handshake rejection, $0 deSEC / $1 NameSilo DNS automation, and 11-gate self-healing.",
-    keywords: "v2ray server setup linux ubuntu debian vmess websocket tls 1.3 nginx bbr namesilo desec cf cli v1.5.1",
+    keywords: "v2ray server setup linux ubuntu debian vmess websocket tls 1.3 nginx bbr namesilo desec cf cli v1.5.2",
     url: `${SITE_ORIGIN}/en/`,
     md_url: `${SITE_ORIGIN}/en/index.md`,
   },
