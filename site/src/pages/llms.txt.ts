@@ -1,17 +1,19 @@
 import type { APIRoute } from "astro";
-import { BASE_PATH, MAIN_SITE_ORIGIN, REPO_URL, SPEC_ORIGIN, getSpecsByLang, specHref } from "../data/specContent";
+import { BASE_PATH, MAIN_SITE_ORIGIN, RELEASE_TAG, REPO_URL, SPEC_ORIGIN, getSpecsByLang, specHref } from "../data/specContent";
 
 export const GET: APIRoute = () => {
   const enSpecs = getSpecsByLang("en");
   const zhSpecs = getSpecsByLang("zh");
 
   const lines = [
-    "# V2Ray Mode 4 Protocol & v2ray-ctl CLI Specification",
+    `# V2Ray Mode 4 Protocol & v2ray-ctl CLI Specification (${RELEASE_TAG})`,
     "",
     "> Open-source architecture whitepaper, Nginx ssl_reject_handshake threat model, ACME ECDSA P-256 DDNS state machine, and v2ray-ctl 11-gate JSON telemetry specification.",
     "",
-    `Official Production Installer & End-User Guides: ${MAIN_SITE_ORIGIN}/`,
+    `Official Documentation & End-User Guides: ${MAIN_SITE_ORIGIN}/`,
+    `Public Read-Only Streamable HTTP MCP Server: ${MAIN_SITE_ORIGIN}/mcp`,
     `Source Repository: ${REPO_URL}`,
+    `Zenodo Permanent Software Archive (DOI): https://doi.org/10.5281/zenodo.25798444`,
     "",
     "## English Technical Specifications",
     ...enSpecs.map((d) => {

@@ -200,6 +200,8 @@ const copyDoneText = lang === "zh" ? "已复制" : "Copied";
               {sec.citations.map((c) => (
                 <a
                   href={c.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   class="group flex flex-col gap-1 rounded-xl border border-muted bg-background/45 p-4 transition-colors duration-200 hover:border-accent/50 hover:bg-background/80"
                 >
                   <div class="flex items-center justify-between gap-2">
@@ -223,7 +225,7 @@ const copyDoneText = lang === "zh" ? "已复制" : "Copied";
           {lang === "zh" ? `最后校订: ${doc.updatedAt}` : `Last verified: ${doc.updatedAt}`}
         </span>
         <div class="flex items-center gap-4">
-          <a href={mainSiteGuideUrl(lang)} class="font-medium text-accent hover:underline">
+          <a href={mainSiteGuideUrl(lang)} target="_blank" rel="noopener noreferrer" class="font-medium text-accent hover:underline">
             {lang === "zh" ? "生产安装与客户端主站 (v2ray.now)" : "Production Installer & Client Hub (v2ray.now)"}
           </a>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="hover:text-foreground">

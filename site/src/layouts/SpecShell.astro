@@ -32,7 +32,7 @@ const {
   title,
   description,
   keywords = [],
-  updatedAt = "2026-12-11",
+  updatedAt = "2026-12-30",
   canonicalPath,
   zhPath,
   enPath,
@@ -149,6 +149,8 @@ const mainInstallerUrl = mainSiteGuideUrl(lang);
         <nav class="hidden items-center gap-6 lg:flex" aria-label="Primary">
           <a
             href={mainInstallerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             class="text-sm font-medium text-accent transition-colors duration-200 hover:opacity-80"
           >
             {lang === "zh" ? "生产一键安装主站 (v2ray.now) ↗" : "Official Installer & Guides (v2ray.now) ↗"}
@@ -216,7 +218,7 @@ const mainInstallerUrl = mainSiteGuideUrl(lang);
           })}
         </div>
         <div class="mt-4 border-t border-muted pt-3 flex flex-col gap-2 text-xs">
-          <a href={mainInstallerUrl} class="font-medium text-accent">
+          <a href={mainInstallerUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-accent">
             {lang === "zh" ? "前往生产安装主站 v2ray.now ↗" : "Go to Official Installer Hub v2ray.now ↗"}
           </a>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="text-muted-foreground">
@@ -262,6 +264,8 @@ const mainInstallerUrl = mainSiteGuideUrl(lang);
                 </p>
                 <a
                   href={mainInstallerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   class="mt-2.5 inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:text-accent"
                 >
                   <span>{MAIN_SITE_ORIGIN.replace("https://", "")}</span>
@@ -272,7 +276,7 @@ const mainInstallerUrl = mainSiteGuideUrl(lang);
           </div>
 
           <div class="flex items-center justify-between border-t border-muted px-4 py-3">
-            <span class="font-mono text-[11px] text-muted-foreground">MIT · {RELEASE_TAG}</span>
+            <a href="https://doi.org/10.5281/zenodo.25798444" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] text-muted-foreground hover:text-foreground">MIT · {RELEASE_TAG} · DOI</a>
             <div class="flex w-fit items-center gap-0.5 rounded-lg border border-muted bg-surface p-0.5" role="group" aria-label="Theme">
               <button
                 type="button"

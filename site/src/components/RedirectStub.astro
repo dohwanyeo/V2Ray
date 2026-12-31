@@ -31,7 +31,7 @@ const { lang, targetUrl, anchorLabel } = Astro.props;
       <p class="mt-2 text-sm text-muted-foreground">
         {lang === "zh" ? "该终端教程已统一迁移至官方生产主站：" : "This end-user tutorial is canonically hosted on the official main site:"}
       </p>
-      <a href={targetUrl} class="mt-4 inline-block text-sm font-semibold text-accent underline underline-offset-4">
+      <a href={targetUrl} target="_blank" rel="noopener noreferrer" class="mt-4 inline-block text-sm font-semibold text-accent underline underline-offset-4">
         {anchorLabel} ↗
       </a>
     </div>

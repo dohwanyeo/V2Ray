@@ -10,6 +10,7 @@
 
 [![Official Website](https://img.shields.io/badge/WEBSITE-V2RAY.NOW-111827?style=for-the-badge&logo=cloudflare&logoColor=white)](https://v2ray.now/)
 [![Protocol Spec](https://img.shields.io/badge/CLI%20%26%20SPEC-GITHUB.IO-3546DF?style=for-the-badge&logo=readthedocs&logoColor=white)](https://dohwanyeo.github.io/V2Ray/)
+[![Software DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25798444-0284C7?style=for-the-badge)](https://doi.org/10.5281/zenodo.25798444)
 [![Release](https://img.shields.io/github/v/release/dohwanyeo/V2Ray?style=for-the-badge&label=RELEASE&color=1D4ED8&logo=github&logoColor=white)](https://github.com/dohwanyeo/V2Ray/releases/latest)
 [![CI Gate](https://img.shields.io/github/actions/workflow/status/dohwanyeo/V2Ray/ci.yml?branch=main&style=for-the-badge&label=CI%20AUDIT&logo=githubactions&logoColor=white)](https://github.com/dohwanyeo/V2Ray/actions/workflows/ci.yml)
 [![V2Ray v5 AEAD](https://img.shields.io/badge/V2RAY%20CORE-V5%20AEAD-0369A1?style=for-the-badge&logo=v2ray&logoColor=white)](#01-三层流量隔离与防封架构)
@@ -22,7 +23,7 @@
 </p>
 
 <p>
-  <a href="#30-秒一键安装">⚡ 30 秒一键安装</a> ·
+  <a href="#github-源码克隆与安装">⚡ 源码克隆安装</a> ·
   <a href="#00-新手-0-到-5-步照做清单">🧭 0 到 5 步清单</a> ·
   <a href="#01-三层流量隔离与防封架构">🛡️ 三层防封架构</a> ·
   <a href="#02-双轨全自动域名与真证书方案">🌐 双轨自动域名</a> ·
@@ -239,6 +240,8 @@ v2ray-ctl chat      # 启动内置中文 AI 排障工程师，用大白话提问
 - **[v2ray-ctl CLI 子命令退出码与 doctor --json 遥测结构字典](https://dohwanyeo.github.io/V2Ray/cli-reference/)**
 - **[Nginx ssl_reject_handshake 主动探测与 SNI 证书防泄露协议拆解](https://dohwanyeo.github.io/V2Ray/sni-probe-defense/)**
 - **[ACME ECC P-256 真证书签发与 15 分钟动态 IPv4 DDNS 状态机规范](https://dohwanyeo.github.io/V2Ray/acme-dns01-spec/)**
+- **[Zenodo 永久软件归档 (`v1.5.1` DOI: `10.5281/zenodo.25798444`)](https://doi.org/10.5281/zenodo.25798444)**
+- **[公开只读 Streamable HTTP MCP 检索服务 (`v2ray.now/mcp`)](https://v2ray.now/.well-known/mcp/server-card.json)**：向 AI 编程助手公开 `v2ray_mode4_search_guides`、`v2ray_mode4_client_matrix` 与 `v2ray_mode4_doctor_gates` 三个免认证只读工具。
 
 > [!WARNING]
 > **60 秒系统时间同步提醒**：VMess AEAD 认证协议要求你的手机或电脑与服务器的 UTC 标准时间误差不超过 **60 秒**。安装脚本已自动锁死服务器时钟同步；若 `v2ray-ctl doctor` 显示 11 项全绿而客户端连不上，请先在手机或电脑系统设置里关闭再重开一次“自动设置时间”。
