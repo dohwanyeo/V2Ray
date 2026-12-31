@@ -1,0 +1,11 @@
+{
+  "client_app": {
+    "type": "enum",
+    "values": [
+      "v2rayn",
+      "clash_verge",
+      "flclash",
+      "generic"
+    ]
+  }
+}

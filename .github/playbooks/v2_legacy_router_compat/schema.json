@@ -1,0 +1,10 @@
+{
+  "client_kind": {
+    "type": "enum",
+    "values": [
+      "legacy_merlin",
+      "openwrt_json",
+      "old_v2ray_core"
+    ]
+  }
+}

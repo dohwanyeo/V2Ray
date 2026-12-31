@@ -1,0 +1,21 @@
+{
+  "drift_side": {
+    "type": "enum",
+    "values": [
+      "client",
+      "server",
+      "both"
+    ]
+  },
+  "client_os": {
+    "type": "enum",
+    "values": [
+      "windows",
+      "android",
+      "ios",
+      "macos",
+      "linux",
+      "generic"
+    ]
+  }
+}
