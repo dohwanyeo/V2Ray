@@ -14,7 +14,7 @@ During normal operation, successful installs, `curl ... | bash` pipelines, `cron
 | :--- | :--- | :--- |
 | `schema_version` | 固定协议版本 / Fixed schema version | `"1.0"` |
 | `project` | 固定项目标识 / Project identifier | `"v2ray"` |
-| `version` | 脚本版本号 / Release version | `"1.5.1"` |
+| `version` | 脚本版本号 / Release version | `"1.5.2"` |
 | `platform_or_distro` | 发行版代号 / OS distribution ID | `"ubuntu-24.04"` |
 | `arch` | CPU 架构 / CPU architecture | `"x86_64"` / `"arm64"` |
 | `step_code` | 故障步骤枚举码 / Deterministic step code | `"EXT_TLS_443_TIMEOUT"` |

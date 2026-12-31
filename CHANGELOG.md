@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [v1.5.2] · 2026-12-31
+
+### Added
+- **Opt-in 8-field sanitized failure reporting (`install.sh` and `v2ray-ctl doctor` / `fix`)**: when installation or a health check fails inside an interactive TTY (`/dev/tty` openable), the CLI prints a locally sanitized 8-field JSON payload (`schema_version`, `project`, `version`, `platform_or_distro`, `arch`, `step_code`, `error_class`, `error_line_normalized`) and prompts `[y/N]` with a 20-second read timeout defaulting to `N`. Normal operation, `curl ... | bash` pipes, `cron` jobs, `systemd` timers, and non-interactive `V2RAY_DOMAIN` / `--domain` runs send zero telemetry (`docs/PRIVACY.md`).
+- **Structured diagnostic Issue intake and automated playbook triage**: added `.github/ISSUE_TEMPLATE/01-diagnostic-report.yml`, deterministic bilingual diagnostic playbooks covering common deployment and client connectivity failures (cloud firewall TCP 80/443 blocks, VMess AEAD 60-second UTC clock drift, Cloudflare CDN Orange-Cloud WebSocket 443 failover, registrar parking DNS records, Windows residual system proxy settings, and router outbound JSON compatibility), and Draft PR verification gates.
+- **Academic software citation metadata (`CITATION.cff` and `.zenodo.json`)**: added Citation File Format `1.2.0` and Zenodo DataCite archival metadata linking the canonical documentation portal (`https://v2ray.now/`), protocol engineering specifications (`https://dohwanyeo.github.io/V2Ray/`), and core IETF transport standards (`RFC 8446`, `RFC 6455`, `RFC 8555`, `RFC 6066`).
+
 ## [v1.5.1] · 2026-12-30
 
 ### Added
